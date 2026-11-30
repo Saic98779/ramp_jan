@@ -1,0 +1,193 @@
+<!-- Page filters -->
+<div class="panel filter-panel">
+    <div class="filter-grid">
+        <ng-container *ngFor="let d of dims">
+            <label class="select" *ngIf="!(isAgencyUser && d === 'agencyName')" [class.active]="filters[d]">
+                <span>{{ filterLabels[d] }}</span>
+                <select [ngModel]="filters[d]" (ngModelChange)="setFilter(d, $event)">
+                    <option [ngValue]="null">All</option>
+                    <option *ngFor="let o of options[d]" [ngValue]="o">{{ o }}</option>
+                </select>
+            </label>
+        </ng-container>
+    </div>
+    <div class="chips" *ngIf="activeFilters.length">
+        <span class="chips-label">Filtered by</span>
+        <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
+                [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
+            <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="text-btn" (click)="clearFilters()">Clear all</button>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+    <div class="kpi kpi-hero" style="--c1:#22d3ee;--c2:#3b82f6">
+        <div class="kpi-head"><i class="fas fa-rupee-sign"></i><span>Total non-training expenditure</span></div>
+        <div class="kpi-value" [title]="formatInr(kpis.total)">{{ formatInr(kpis.total) }}</div>
+        <div class="kpi-foot">{{ loading ? 'Loading…' : formatCount(kpis.entries) + ' bills, payments & purchases' }}</div>
+    </div>
+    <div class="kpi" [style.--c1]="categoryColors['Expenditure bills']" [style.--c2]="categoryColors['Expenditure bills']">
+        <div class="kpi-head"><i class="fas fa-file-invoice"></i><span>Expenditure bills</span></div>
+        <div class="kpi-value" [title]="formatInr(kpis.bills)">{{ compactInr(kpis.bills) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.bills, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ share(kpis.bills, kpis.total) | number:'1.0-1' }}% of spend</div>
+    </div>
+    <div class="kpi" [style.--c1]="categoryColors['Resource salaries']" [style.--c2]="categoryColors['Resource salaries']">
+        <div class="kpi-head"><i class="fas fa-user-tie"></i><span>Resource salaries</span></div>
+        <div class="kpi-value" [title]="formatInr(kpis.salaries)">{{ compactInr(kpis.salaries) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.salaries, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ share(kpis.salaries, kpis.total) | number:'1.0-1' }}% of spend</div>
+    </div>
+    <div class="kpi" [style.--c1]="categoryColors['Travel & transport']" [style.--c2]="categoryColors['Travel & transport']">
+        <div class="kpi-head"><i class="fas fa-route"></i><span>Travel &amp; transport</span></div>
+        <div class="kpi-value" [title]="formatInr(kpis.travel)">{{ compactInr(kpis.travel) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.travel, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ share(kpis.travel, kpis.total) | number:'1.0-1' }}% of spend</div>
+    </div>
+    <div class="kpi" [style.--c1]="categoryColors['Consumables']" [style.--c2]="categoryColors['Consumables']">
+        <div class="kpi-head"><i class="fas fa-boxes"></i><span>Consumables</span></div>
+        <div class="kpi-value" [title]="formatInr(kpis.consumables)">{{ compactInr(kpis.consumables) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.consumables, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ share(kpis.consumables, kpis.total) | number:'1.0-1' }}% of spend</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="grid">
+    <div class="panel span-8">
+        <div class="panel-head">
+            <div>
+                <h2>Expenditure by {{ budgetBy === 'agencyName' ? 'agency' : 'activity' }} and category</h2>
+                <p>Each bar split by spend category · click a segment to filter</p>
+            </div>
+        </div>
+        <div #agencyCategoryChart class="chart h-420"></div>
+    </div>
+
+    <div class="panel span-4">
+        <div class="panel-head">
+            <div><h2>Spend by category</h2><p>Click a slice to filter</p></div>
+        </div>
+        <div #categoryChart class="chart h-420"></div>
+    </div>
+
+    <!-- Budget utilisation -->
+    <div class="panel span-12 fy-bar">
+        <div class="panel-head">
+            <div>
+                <h2>Budget utilisation</h2>
+                <p>Spend in the financial year against the budget set in non-training targets</p>
+            </div>
+            <div class="seg" role="group" aria-label="Financial year" *ngIf="fys.length">
+                <button type="button" *ngFor="let y of fys" [class.on]="fy === y" (click)="setFy(y)">{{ fyLabel(y) }}</button>
+            </div>
+        </div>
+        <div class="util-layout">
+            <div class="util-gauge">
+                <div #gaugeChart class="chart h-300"></div>
+                <div class="util-figures">
+                    <div><span>Budget</span><b>{{ formatInr(utilisation.budget) }}</b></div>
+                    <div><span>Spent</span><b>{{ formatInr(utilisation.spend) }}</b></div>
+                    <div><span>Balance</span><b [class.over]="utilisation.spend > utilisation.budget">{{ formatInr(utilisation.budget - utilisation.spend) }}</b></div>
+                </div>
+            </div>
+            <div class="util-bars">
+                <div class="util-caption">Budget vs spend by {{ budgetBy === 'agencyName' ? 'agency' : 'activity' }} · red = over budget · click to filter</div>
+                <div #budgetChart class="chart h-340"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel span-7">
+        <div class="panel-head">
+            <div><h2>Spend by activity and sub-activity</h2><p>Tile size = spend · click an activity to zoom, a sub-activity to filter</p></div>
+        </div>
+        <div #subActivityChart class="chart h-380"></div>
+    </div>
+
+    <div class="panel span-5">
+        <div class="panel-head">
+            <div><h2>Bill verification</h2><p>Spend by review status · click to filter</p></div>
+        </div>
+        <div #statusChart class="chart h-380"></div>
+    </div>
+
+    <div class="panel span-12">
+        <div class="panel-head">
+            <div><h2>Monthly non-training expenditure</h2><p>By bill / payment date, stacked by category · drag the slider to move through time</p></div>
+        </div>
+        <div #trendChart class="chart h-340"></div>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Non-training expenditure information</h2>
+            <p>{{ visibleMatrix.length | number }} agency · activity · sub-activity combinations</p>
+        </div>
+        <div class="table-tools">
+            <label class="search">
+                <i class="fas fa-search"></i>
+                <input type="search" placeholder="Search agency, activity…" [(ngModel)]="tableSearch" (ngModelChange)="onSearchChange()" aria-label="Search non-training expenditure">
+            </label>
+            <button type="button" class="hud-btn wide" (click)="exportTable()"><i class="fas fa-file-excel"></i> Export</button>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="hud-table">
+            <thead>
+                <tr>
+                    <th class="sno">#</th>
+                    <th *ngIf="!isAgencyUser" (click)="sortBy('agencyName')" [class.sorted]="sortKey === 'agencyName'">Agency <i class="fas" [ngClass]="sortIcon('agencyName')"></i></th>
+                    <th (click)="sortBy('activityName')" [class.sorted]="sortKey === 'activityName'">Activity <i class="fas" [ngClass]="sortIcon('activityName')"></i></th>
+                    <th (click)="sortBy('subActivityName')" [class.sorted]="sortKey === 'subActivityName'">Sub activity <i class="fas" [ngClass]="sortIcon('subActivityName')"></i></th>
+                    <th class="num" (click)="sortBy('bills')" [class.sorted]="sortKey === 'bills'">Bills <i class="fas" [ngClass]="sortIcon('bills')"></i></th>
+                    <th class="num" (click)="sortBy('salaries')" [class.sorted]="sortKey === 'salaries'">Salaries <i class="fas" [ngClass]="sortIcon('salaries')"></i></th>
+                    <th class="num" (click)="sortBy('travel')" [class.sorted]="sortKey === 'travel'">Travel <i class="fas" [ngClass]="sortIcon('travel')"></i></th>
+                    <th class="num" (click)="sortBy('consumables')" [class.sorted]="sortKey === 'consumables'">Consumables <i class="fas" [ngClass]="sortIcon('consumables')"></i></th>
+                    <th class="num exp-col" (click)="sortBy('amount')" [class.sorted]="sortKey === 'amount'">Total <i class="fas" [ngClass]="sortIcon('amount')"></i></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let m of pagedMatrix; let i = index">
+                    <td class="sno">{{ page * pageSize + i + 1 }}</td>
+                    <td *ngIf="!isAgencyUser"><button type="button" class="cell-link" (click)="toggleFilter('agencyName', m.agencyName)">{{ m.agencyName }}</button></td>
+                    <td><button type="button" class="cell-link" (click)="toggleFilter('activityName', m.activityName)">{{ m.activityName }}</button></td>
+                    <td class="muted">{{ m.subActivityName }}</td>
+                    <td class="num">{{ compactInr(m.bills) }}</td>
+                    <td class="num">{{ compactInr(m.salaries) }}</td>
+                    <td class="num">{{ compactInr(m.travel) }}</td>
+                    <td class="num">{{ compactInr(m.consumables) }}</td>
+                    <td class="num exp-col">
+                        <div class="exp-cell">
+                            <span class="exp-bar"><i [style.width.%]="share(m.amount, maxMatrixAmount)"></i></span>
+                            {{ formatInr(m.amount) }}
+                        </div>
+                    </td>
+                </tr>
+                <tr *ngIf="!pagedMatrix.length">
+                    <td [attr.colspan]="isAgencyUser ? 8 : 9" class="empty">{{ loading ? 'Loading…' : 'No non-training expenditure for the selected filters.' }}</td>
+                </tr>
+            </tbody>
+            <tfoot *ngIf="pagedMatrix.length">
+                <tr>
+                    <td [attr.colspan]="isAgencyUser ? 3 : 4">Total · all filtered rows</td>
+                    <td class="num">{{ compactInr(kpis.bills) }}</td>
+                    <td class="num">{{ compactInr(kpis.salaries) }}</td>
+                    <td class="num">{{ compactInr(kpis.travel) }}</td>
+                    <td class="num">{{ compactInr(kpis.consumables) }}</td>
+                    <td class="num exp-col">{{ formatInr(kpis.total) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="pager" *ngIf="pageCount > 1">
+        <button type="button" class="hud-btn" (click)="goToPage(page - 1)" [disabled]="page === 0" aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>
+        <span>Page <b>{{ page + 1 }}</b> / {{ pageCount }}</span>
+        <button type="button" class="hud-btn" (click)="goToPage(page + 1)" [disabled]="page >= pageCount - 1" aria-label="Next page"><i class="fas fa-chevron-right"></i></button>
+    </div>
+</div>

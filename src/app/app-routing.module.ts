@@ -22,6 +22,7 @@ import { ShgTrainingStatusComponent } from './PIA/shg-training-status/shg-traini
 import { MsmeCouncellorRegisterationComponent } from './PIA/msme-councellor-registeration/msme-councellor-registeration.component';
 import { ViewMsmeCouncellorDataComponent } from './PIA/view-msme-councellor-data/view-msme-councellor-data.component';
 import { GlobalDashboardComponent } from './Dashboard/global-dashboard/global-dashboard.component';
+import { DashboardCopyComponent } from './Dashboard/dashboard-copy/dashboard-copy.component';
 import { ViewParticipantComponent } from './PIA/view-participant/view-participant.component';
 import { ProgramSessionsComponent } from './PIA/program-sessions/program-sessions.component';
 import { AllParticipantsVerificationComponent } from './CALL_CENTER/all-participants-verification/all-participants-verification.component';
@@ -299,6 +300,11 @@ const routes: Routes = [
         component: GlobalDashboardComponent,
         canActivate: [AuthGuard],
         // data: { roles:  [Role.AGENCY_MANAGER,Role.AGENCY_EXECUTOR,Role.DATA_ENTRY,Role.SERP,Role.MEPMA,Role.CALL_CENTER,Role.Admin,Role.SPIU,Role.DIC,Role.FINANCE] }
+    },
+    {
+        path: 'dashboard-copy',
+        component: DashboardCopyComponent,
+        canActivate: [AuthGuard],
     },
     {
         path: 'notification-viewer-update',

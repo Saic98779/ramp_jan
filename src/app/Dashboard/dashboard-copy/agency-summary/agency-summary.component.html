@@ -1,0 +1,145 @@
+<!-- Agency selector -->
+<div class="panel agency-panel" *ngIf="!isAgencyUser">
+    <div class="panel-head">
+        <div><h2>Select an agency</h2><p>Pick an agency to focus every panel below · click again to see all agencies</p></div>
+    </div>
+    <div class="agency-strip">
+        <button type="button" class="agency-card" [class.on]="!selectedAgency" (click)="selectAgency(null)">
+            <span class="ac-name">All agencies</span>
+            <span class="ac-value">{{ agencies.length }} <small>agencies</small></span>
+            <span class="ac-bar"><i style="width:100%"></i></span>
+        </button>
+        <button type="button" class="agency-card" *ngFor="let a of agencies" [class.on]="selectedAgency === a.name" (click)="selectAgency(a.name)"
+                [attr.aria-pressed]="selectedAgency === a.name">
+            <span class="ac-name" [title]="a.name">{{ a.name }}</span>
+            <span class="ac-value">{{ formatCount(a.programs) }} <small>programs</small></span>
+            <span class="ac-bar"><i [style.width.%]="share(a.programs, maxPrograms)"></i></span>
+        </button>
+    </div>
+</div>
+
+<!-- Scorecard -->
+<div class="scope-title">
+    <span class="scope-tag">{{ selectedAgency ? 'Agency' : 'Portfolio' }}</span>
+    <h2>{{ scope.name }}</h2>
+    <span class="scope-sync" *ngIf="loadingDemographics"><i class="fas fa-circle-notch fa-spin"></i> loading participant profile…</span>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi" style="--c1:#22d3ee;--c2:#3b82f6">
+        <div class="kpi-head"><i class="fas fa-chalkboard-teacher"></i><span>Programs</span></div>
+        <div class="kpi-value">{{ formatCount(scope.programs) }}</div>
+        <div class="kpi-foot">{{ scope.activities }} activities · {{ scope.districts }} districts</div>
+    </div>
+    <div class="kpi" style="--c1:#c084fc;--c2:#6366f1">
+        <div class="kpi-head"><i class="fas fa-users"></i><span>Participants</span></div>
+        <div class="kpi-value">{{ formatCount(scope.participants) }}</div>
+        <div class="kpi-foot">{{ scope.perProgram | number:'1.0-1' }} per program</div>
+    </div>
+    <div class="kpi" style="--c1:#34d399;--c2:#0d9488">
+        <div class="kpi-head"><i class="fas fa-rupee-sign"></i><span>Expenditure</span></div>
+        <div class="kpi-value" [title]="formatInr(scope.expenditure)">{{ compactInr(scope.expenditure) }}</div>
+        <div class="kpi-foot">{{ compactInr(scope.costPerParticipant) }} per participant</div>
+    </div>
+    <div class="kpi" style="--c1:#fbbf24;--c2:#f97316">
+        <div class="kpi-head"><i class="fas fa-check-double"></i><span>Approval rate</span></div>
+        <div class="kpi-value">{{ scope.approvedRate | number:'1.0-1' }}%</div>
+        <div class="kpi-bar"><i [style.width.%]="scope.approvedRate"></i></div>
+    </div>
+    <div class="kpi" style="--c1:#f472b6;--c2:#db2777">
+        <div class="kpi-head"><i class="fas fa-female"></i><span>Women</span></div>
+        <div class="kpi-value">{{ scope.womenShare | number:'1.0-1' }}%</div>
+        <div class="kpi-foot">{{ formatCount(scope.women) }} women participants</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="grid">
+    <div class="panel span-5">
+        <div class="panel-head">
+            <div>
+                <h2>Agency profile</h2>
+                <p>{{ selectedAgency ? 'Selected agency vs the average agency' : 'Three largest agencies' }} · each axis scaled to the best agency</p>
+            </div>
+        </div>
+        <div #radarChart class="chart h-420"></div>
+    </div>
+
+    <div class="panel span-7">
+        <div class="panel-head">
+            <div><h2>Participants by agency</h2><p>Split by gender{{ isAgencyUser ? '' : ' · click a bar to select the agency' }}</p></div>
+        </div>
+        <div #genderChart class="chart h-420"></div>
+    </div>
+
+    <div class="panel span-6">
+        <div class="panel-head">
+            <div><h2>Social category</h2><p>Share of {{ selectedAgency || 'all' }} participants</p></div>
+        </div>
+        <div #categoryChart class="chart h-300"></div>
+    </div>
+
+    <div class="panel span-6">
+        <div class="panel-head">
+            <div><h2>Inclusion</h2><p>Share of {{ selectedAgency || 'all' }} participants</p></div>
+        </div>
+        <div class="rings-layout">
+            <div #ringsChart class="chart h-300 rings-chart"></div>
+            <ul class="rings-legend">
+                <li style="--c1:#f472b6">
+                    <span class="rl-dot"></span>
+                    <span class="rl-label">Women</span>
+                    <span class="rl-value">{{ scope.womenShare | number:'1.0-1' }}%</span>
+                </li>
+                <li style="--c1:#fbbf24">
+                    <span class="rl-dot"></span>
+                    <span class="rl-label">Aspirants <small>(no enterprise yet)</small></span>
+                    <span class="rl-value">{{ scope.aspirantShare | number:'1.0-1' }}%</span>
+                </li>
+                <li style="--c1:#34d399">
+                    <span class="rl-dot"></span>
+                    <span class="rl-label">Persons with disability</span>
+                    <span class="rl-value">{{ scope.pwdShare | number:'1.0-1' }}%</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- League table -->
+<div class="panel" *ngIf="!isAgencyUser">
+    <div class="panel-head">
+        <div><h2>Agency league table</h2><p>Click a column to rank · click a row to select the agency</p></div>
+    </div>
+    <div class="table-wrap">
+        <table class="hud-table">
+            <thead>
+                <tr>
+                    <th class="sno">#</th>
+                    <th (click)="sortBy('name')" [class.sorted]="sortKey === 'name'">Agency <i class="fas" [ngClass]="sortIcon('name')"></i></th>
+                    <th class="num" (click)="sortBy('programs')" [class.sorted]="sortKey === 'programs'">Programs <i class="fas" [ngClass]="sortIcon('programs')"></i></th>
+                    <th class="num" (click)="sortBy('participants')" [class.sorted]="sortKey === 'participants'">Participants <i class="fas" [ngClass]="sortIcon('participants')"></i></th>
+                    <th class="num" (click)="sortBy('expenditure')" [class.sorted]="sortKey === 'expenditure'">Expenditure <i class="fas" [ngClass]="sortIcon('expenditure')"></i></th>
+                    <th class="num" (click)="sortBy('costPerParticipant')" [class.sorted]="sortKey === 'costPerParticipant'">₹ / participant <i class="fas" [ngClass]="sortIcon('costPerParticipant')"></i></th>
+                    <th class="num" (click)="sortBy('womenShare')" [class.sorted]="sortKey === 'womenShare'">Women <i class="fas" [ngClass]="sortIcon('womenShare')"></i></th>
+                    <th class="num" (click)="sortBy('approvedRate')" [class.sorted]="sortKey === 'approvedRate'">Approval <i class="fas" [ngClass]="sortIcon('approvedRate')"></i></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let a of league; let i = index" class="clickable" [class.selected]="selectedAgency === a.name" (click)="selectAgency(a.name)">
+                    <td class="sno"><span class="rank" [class.top]="i < 3">{{ i + 1 }}</span></td>
+                    <td>{{ a.name }}</td>
+                    <td class="num"><div class="bar-cell"><span class="mini-bar cyan"><i [style.width.%]="share(a.programs, maxOf('programs'))"></i></span>{{ formatCount(a.programs) }}</div></td>
+                    <td class="num"><div class="bar-cell"><span class="mini-bar violet"><i [style.width.%]="share(a.participants, maxOf('participants'))"></i></span>{{ formatCount(a.participants) }}</div></td>
+                    <td class="num"><div class="bar-cell"><span class="mini-bar emerald"><i [style.width.%]="share(a.expenditure, maxOf('expenditure'))"></i></span>{{ compactInr(a.expenditure) }}</div></td>
+                    <td class="num">{{ a.participants ? compactInr(a.costPerParticipant) : '—' }}</td>
+                    <td class="num">{{ a.womenShare | number:'1.0-1' }}%</td>
+                    <td class="num">{{ a.approvedRate | number:'1.0-1' }}%</td>
+                </tr>
+                <tr *ngIf="!league.length">
+                    <td colspan="8" class="empty">No agencies in the selected date range.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

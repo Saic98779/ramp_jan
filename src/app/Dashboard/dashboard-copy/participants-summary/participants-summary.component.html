@@ -1,0 +1,100 @@
+<!-- Page filters -->
+<div class="panel filter-panel">
+    <div class="filter-grid">
+        <ng-container *ngFor="let d of dims">
+            <label class="select" *ngIf="!(isAgencyUser && d === 'agencyName')" [class.active]="filters[d]">
+                <span>{{ filterLabels[d] }}</span>
+                <select [ngModel]="filters[d]" (ngModelChange)="setFilter(d, $event)">
+                    <option [ngValue]="null">All</option>
+                    <option *ngFor="let o of options[d]" [ngValue]="o">{{ o }}</option>
+                </select>
+            </label>
+        </ng-container>
+    </div>
+    <div class="chips" *ngIf="activeFilters.length">
+        <span class="chips-label">Filtered by</span>
+        <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
+                [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
+            <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="text-btn" (click)="clearFilters()">Clear all</button>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+    <div class="kpi" style="--c1:#22d3ee;--c2:#3b82f6">
+        <div class="kpi-head"><i class="fas fa-users"></i><span>Participants</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.total) }}</div>
+        <div class="kpi-foot">{{ loading ? 'Loading…' : kpis.categories + ' social categories' }}</div>
+    </div>
+    <div class="kpi" style="--c1:#f472b6;--c2:#db2777">
+        <div class="kpi-head"><i class="fas fa-female"></i><span>Women</span></div>
+        <div class="kpi-value">{{ share(kpis.women, kpis.total) | number:'1.0-1' }}%</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.women, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ formatCount(kpis.women) }} women</div>
+    </div>
+    <div class="kpi" style="--c1:#34d399;--c2:#0d9488">
+        <div class="kpi-head"><i class="fas fa-wheelchair"></i><span>Persons with disability</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.pwd) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.pwd, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ share(kpis.pwd, kpis.total) | number:'1.0-2' }}% of participants</div>
+    </div>
+    <div class="kpi" style="--c1:#fbbf24;--c2:#f97316">
+        <div class="kpi-head"><i class="fas fa-seedling"></i><span>Aspirants</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.aspirants) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.aspirants, kpis.total)"></i></div>
+        <div class="kpi-foot">no enterprise linked yet</div>
+    </div>
+    <div class="kpi" style="--c1:#c084fc;--c2:#6366f1">
+        <div class="kpi-head"><i class="fas fa-industry"></i><span>From enterprises</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.enterprises) }}</div>
+        <div class="kpi-bar"><i [style.width.%]="share(kpis.enterprises, kpis.total)"></i></div>
+        <div class="kpi-foot">{{ share(kpis.enterprises, kpis.total) | number:'1.0-1' }}% linked to an organization</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="grid">
+    <div class="panel span-7">
+        <div class="panel-head">
+            <div><h2>Participants by organization type</h2><p>Click a bar to filter · scroll for more</p></div>
+        </div>
+        <div #orgTypeChart class="chart h-340"></div>
+    </div>
+
+    <div class="panel span-5">
+        <div class="panel-head">
+            <div><h2>Participants by social category</h2><p>Click a slice to filter</p></div>
+        </div>
+        <div #categoryChart class="chart h-340"></div>
+    </div>
+
+    <div class="panel" [ngClass]="isAgencyUser ? 'span-6' : 'span-4'">
+        <div class="panel-head">
+            <div><h2>Disability</h2><p>Share of participants with a disability · click to filter</p></div>
+        </div>
+        <div #disabilityChart class="chart h-300"></div>
+    </div>
+
+    <div class="panel" [ngClass]="isAgencyUser ? 'span-6' : 'span-4'">
+        <div class="panel-head">
+            <div><h2>Gender</h2><p>Click a slice to filter</p></div>
+        </div>
+        <div #genderChart class="chart h-300"></div>
+    </div>
+
+    <div class="panel span-4" [class.d-none]="isAgencyUser">
+        <div class="panel-head">
+            <div><h2>Participants by agency</h2><p>Click a bar to filter</p></div>
+        </div>
+        <div #agencyChart class="chart h-300"></div>
+    </div>
+
+    <div class="panel span-12">
+        <div class="panel-head">
+            <div><h2>Social category × organization type</h2><p>Participants in each combination · brighter = more participants</p></div>
+        </div>
+        <div #heatmapChart class="chart h-380"></div>
+    </div>
+</div>

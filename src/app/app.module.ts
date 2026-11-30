@@ -36,6 +36,12 @@ import { CaptureOutcomeDynamicComponent } from './PIA/capture-outcome-dynamic/ca
 import { ESDPTrainingComponent } from './PIA/esdp-training/esdp-training.component';
 import { ShgTrainingStatusComponent } from './PIA/shg-training-status/shg-training-status.component';
 import { GlobalDashboardComponent } from './Dashboard/global-dashboard/global-dashboard.component';
+import { DashboardCopyComponent } from './Dashboard/dashboard-copy/dashboard-copy.component';
+import { AgencySummaryComponent } from './Dashboard/dashboard-copy/agency-summary/agency-summary.component';
+import { ParticipantsSummaryComponent } from './Dashboard/dashboard-copy/participants-summary/participants-summary.component';
+import { ProgramsScheduleComponent } from './Dashboard/dashboard-copy/programs-schedule/programs-schedule.component';
+import { ExpenditureSummaryComponent } from './Dashboard/dashboard-copy/expenditure-summary/expenditure-summary.component';
+import { NonTrainingSummaryComponent } from './Dashboard/dashboard-copy/non-training-summary/non-training-summary.component';
 import { MsmeCouncellorRegisterationComponent } from './PIA/msme-councellor-registeration/msme-councellor-registeration.component';
 import { ViewParticipantComponent } from './PIA/view-participant/view-participant.component';
 import { GetOutcomeComponent } from './PIA/get-outcome/get-outcome.component';
@@ -184,6 +190,12 @@ import { Tgtpc10HandholdingComponent } from './PIA/tgtpc10-handholding/tgtpc10-h
         ESDPTrainingComponent,
         ShgTrainingStatusComponent,
         GlobalDashboardComponent,
+        DashboardCopyComponent,
+        AgencySummaryComponent,
+        ParticipantsSummaryComponent,
+        ProgramsScheduleComponent,
+        ExpenditureSummaryComponent,
+        NonTrainingSummaryComponent,
         MsmeCouncellorRegisterationComponent,
         ViewParticipantComponent,
         GetOutcomeComponent,

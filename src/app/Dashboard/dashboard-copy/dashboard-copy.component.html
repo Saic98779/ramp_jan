@@ -1,0 +1,290 @@
+<main class="hud">
+    <div class="hud-bg" aria-hidden="true">
+        <div class="glow glow-a"></div>
+        <div class="glow glow-b"></div>
+        <div class="scanline"></div>
+    </div>
+
+    <section class="hud-inner">
+
+        <!-- Header -->
+        <header class="hud-header">
+            <div class="hud-brand">
+                <div class="reactor" aria-hidden="true"><span></span></div>
+                <div>
+                    <div class="eyebrow">RAMP · Telangana · Command centre</div>
+                    <h1 class="hud-title">{{ dashboardTitle }}</h1>
+                    <div class="hud-sub">
+                        <span class="live"><i></i>{{ loading ? 'Syncing' : 'Live' }}</span>
+                        <span *ngIf="lastUpdated">Data as of {{ lastUpdated | date:'dd MMM yyyy, h:mm a' }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-meta">
+                <div class="clock-block">
+                    <span #clock class="clock">--:--:--</span>
+                    <span class="date">{{ today | date:'EEEE, d MMMM yyyy' }}</span>
+                </div>
+                <button type="button" class="hud-btn" (click)="loadData()" [disabled]="loading" title="Reload data">
+                    <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filters -->
+        <div class="panel filter-panel">
+            <div class="filter-top">
+                <div class="seg view-tabs" role="tablist" aria-label="Dashboard page">
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'overview'" [class.on]="view === 'overview'" (click)="view = 'overview'">
+                        <i class="fas fa-th-large"></i> Overview</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'agency'" [class.on]="view === 'agency'" (click)="view = 'agency'">
+                        <i class="fas fa-building"></i> Agency summary</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'participants'" [class.on]="view === 'participants'" (click)="view = 'participants'">
+                        <i class="fas fa-user-friends"></i> Participants summary</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'schedule'" [class.on]="view === 'schedule'" (click)="view = 'schedule'">
+                        <i class="fas fa-calendar-alt"></i> Programs schedule</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'expenditure'" [class.on]="view === 'expenditure'" (click)="view = 'expenditure'">
+                        <i class="fas fa-rupee-sign"></i> Training expenditure</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'nonTraining'" [class.on]="view === 'nonTraining'" (click)="view = 'nonTraining'">
+                        <i class="fas fa-briefcase"></i> Non-training expenditure</button>
+                </div>
+                <div class="seg" role="group" aria-label="Date range">
+                    <button type="button" *ngFor="let p of presets" [class.on]="activePreset === p.key" (click)="applyPreset(p.key)">{{ p.label }}</button>
+                </div>
+                <label class="date-input">
+                    <span>From</span>
+                    <input type="date" [(ngModel)]="dateFrom" (change)="onDateChange()" [max]="dateTo || null">
+                </label>
+                <label class="date-input">
+                    <span>To</span>
+                    <input type="date" [(ngModel)]="dateTo" (change)="onDateChange()" [min]="dateFrom || null">
+                </label>
+            </div>
+            <div class="filter-grid" *ngIf="view === 'overview'">
+                <ng-container *ngFor="let d of dims">
+                    <label class="select" *ngIf="!(isAgencyUser && d === 'agencyName')" [class.active]="filters[d]">
+                        <span>{{ filterLabels[d] }}</span>
+                        <select [ngModel]="filters[d]" (ngModelChange)="setFilter(d, $event)">
+                            <option [ngValue]="null">All</option>
+                            <option *ngFor="let o of options[d]" [ngValue]="o">{{ o }}</option>
+                        </select>
+                    </label>
+                </ng-container>
+            </div>
+            <div class="chips" *ngIf="view === 'overview' && activeFilters.length">
+                <span class="chips-label">Filtered by</span>
+                <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
+                        [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
+                    <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
+                </button>
+                <button type="button" class="text-btn" (click)="clearFilters()">Clear all</button>
+            </div>
+        </div>
+
+        <div class="hud-error" *ngIf="error">
+            <i class="fas fa-exclamation-triangle"></i> {{ error }}
+            <button type="button" class="text-btn" (click)="loadData()">Retry</button>
+        </div>
+
+        <!-- Overview page -->
+        <div [class.d-none]="view !== 'overview'">
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi" style="--c1:#22d3ee;--c2:#3b82f6" *ngIf="!isAgencyUser">
+                <div class="kpi-head"><i class="fas fa-building"></i><span>Agencies</span></div>
+                <div class="kpi-value">{{ formatCount(animatedKpis.agencies) }}</div>
+                <div class="kpi-bar"><i [style.width.%]="share(kpis.agencies, totals.agencies)"></i></div>
+                <div class="kpi-foot">of {{ totals.agencies }} in range</div>
+            </div>
+            <div class="kpi" style="--c1:#fbbf24;--c2:#f97316">
+                <div class="kpi-head"><i class="fas fa-layer-group"></i><span>Activities</span></div>
+                <div class="kpi-value">{{ formatCount(animatedKpis.activities) }}</div>
+                <div class="kpi-bar"><i [style.width.%]="share(kpis.activities, totals.activities)"></i></div>
+                <div class="kpi-foot">of {{ totals.activities }} in range</div>
+            </div>
+            <div class="kpi" style="--c1:#f472b6;--c2:#db2777">
+                <div class="kpi-head"><i class="fas fa-sitemap"></i><span>Sub activities</span></div>
+                <div class="kpi-value">{{ formatCount(animatedKpis.subActivities) }}</div>
+                <div class="kpi-bar"><i [style.width.%]="share(kpis.subActivities, totals.subActivities)"></i></div>
+                <div class="kpi-foot">of {{ totals.subActivities }} in range</div>
+            </div>
+            <div class="kpi" style="--c1:#22d3ee;--c2:#3b82f6">
+                <div class="kpi-head"><i class="fas fa-chalkboard-teacher"></i><span>Programs</span></div>
+                <div class="kpi-value">{{ formatCount(animatedKpis.programs) }}</div>
+                <div #sparkPrograms class="spark"></div>
+            </div>
+            <div class="kpi" style="--c1:#c084fc;--c2:#6366f1">
+                <div class="kpi-head"><i class="fas fa-users"></i><span>Participants</span></div>
+                <div class="kpi-value">{{ formatCount(animatedKpis.participants) }}</div>
+                <div #sparkParticipants class="spark"></div>
+                <div class="kpi-foot">{{ avgParticipants | number:'1.0-1' }} per program</div>
+            </div>
+            <div class="kpi kpi-hero" style="--c1:#34d399;--c2:#0d9488">
+                <div class="kpi-head"><i class="fas fa-rupee-sign"></i><span>Total expenditure</span></div>
+                <div class="kpi-value" [title]="formatInr(kpis.expenditure)">{{ formatInr(animatedKpis.expenditure) }}</div>
+                <div #sparkExpenditure class="spark"></div>
+                <div class="kpi-foot">{{ compactInr(kpis.programs ? kpis.expenditure / kpis.programs : 0) }} per program</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid">
+            <div class="panel span-7" [class.d-none]="isAgencyUser">
+                <div class="panel-head">
+                    <div><h2>Programs by agency</h2><p>Click a bar to focus the whole dashboard</p></div>
+                    <button type="button" class="toggle" [class.on]="agencyLogScale" (click)="toggleAgencyScale()"
+                            title="Log scale keeps smaller agencies visible next to the largest">
+                        <i></i> Log scale
+                    </button>
+                </div>
+                <div #agencyProgramsChart class="chart h-380"></div>
+            </div>
+
+            <div class="panel span-5">
+                <div class="panel-head">
+                    <div><h2>Program pipeline</h2><p>Programs that reached each lifecycle stage</p></div>
+                </div>
+                <div #pipelineChart class="chart h-380"></div>
+            </div>
+
+            <div class="panel span-8" [class.d-none]="isAgencyUser">
+                <div class="panel-head">
+                    <div><h2>Expenditure share by agency</h2><p>Tile size = spend · click a tile to filter</p></div>
+                </div>
+                <div #agencyTreemapChart class="chart h-340"></div>
+            </div>
+
+            <div class="panel span-4 gauge-panel" [class.span-12]="isAgencyUser">
+                <div class="panel-head">
+                    <div><h2>Expenditure approval rate</h2><p>Programs at or beyond "Expenditure Approved"</p></div>
+                </div>
+                <div #gaugeChart class="chart h-300"></div>
+            </div>
+
+            <div class="panel span-12">
+                <div class="panel-head">
+                    <div><h2>Monthly trend</h2><p>By program start month · drag the slider to travel through time</p></div>
+                    <div class="seg" role="group" aria-label="Trend metric">
+                        <button type="button" *ngFor="let m of trendMetrics" [class.on]="trendMetric === m.key" (click)="setTrendMetric(m.key)">{{ m.label }}</button>
+                    </div>
+                </div>
+                <div #trendChart class="chart h-340"></div>
+            </div>
+
+            <div class="panel span-12">
+                <div class="panel-head">
+                    <div><h2>Program flow</h2><p>How each agency's programs spread across activities · hover a band to trace it · click a node to filter</p></div>
+                </div>
+                <div #flowChart class="chart h-460"></div>
+            </div>
+
+            <div class="panel span-5">
+                <div class="panel-head">
+                    <div><h2>Participants by activity</h2><p>Click a bar to filter · scroll for more</p></div>
+                </div>
+                <div #activityParticipantsChart class="chart h-380"></div>
+            </div>
+
+            <div class="panel span-7">
+                <div class="panel-head">
+                    <div><h2>Programs by district</h2><p>Click a bar to filter by district</p></div>
+                </div>
+                <div #districtChart class="chart h-380"></div>
+            </div>
+        </div>
+
+        <!-- Activity information table -->
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Activity information</h2>
+                    <p>{{ visibleTableRows.length | number }} agency · activity · sub-activity combinations</p>
+                </div>
+                <div class="table-tools">
+                    <label class="search">
+                        <i class="fas fa-search"></i>
+                        <input type="search" placeholder="Search…" [(ngModel)]="tableSearch" (ngModelChange)="onSearchChange()" aria-label="Search activity table">
+                    </label>
+                    <button type="button" class="hud-btn wide" (click)="exportTable()"><i class="fas fa-file-excel"></i> Export</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="hud-table">
+                    <thead>
+                        <tr>
+                            <th class="sno">#</th>
+                            <th *ngIf="!isAgencyUser" (click)="sortBy('agencyName')" [class.sorted]="sortKey === 'agencyName'">Agency
+                                <i class="fas" [ngClass]="sortKey === 'agencyName' ? (sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"></i></th>
+                            <th (click)="sortBy('activityName')" [class.sorted]="sortKey === 'activityName'">Activity
+                                <i class="fas" [ngClass]="sortKey === 'activityName' ? (sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"></i></th>
+                            <th (click)="sortBy('subActivityName')" [class.sorted]="sortKey === 'subActivityName'">Sub activity
+                                <i class="fas" [ngClass]="sortKey === 'subActivityName' ? (sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"></i></th>
+                            <th class="num" (click)="sortBy('programs')" [class.sorted]="sortKey === 'programs'">Programs
+                                <i class="fas" [ngClass]="sortKey === 'programs' ? (sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"></i></th>
+                            <th class="num" (click)="sortBy('participants')" [class.sorted]="sortKey === 'participants'">Participants
+                                <i class="fas" [ngClass]="sortKey === 'participants' ? (sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"></i></th>
+                            <th class="num exp-col" (click)="sortBy('expenditure')" [class.sorted]="sortKey === 'expenditure'">Expenditure
+                                <i class="fas" [ngClass]="sortKey === 'expenditure' ? (sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let r of pagedTableRows; let i = index">
+                            <td class="sno">{{ page * pageSize + i + 1 }}</td>
+                            <td *ngIf="!isAgencyUser"><button type="button" class="cell-link" (click)="toggleFilter('agencyName', r.agencyName)">{{ r.agencyName }}</button></td>
+                            <td><button type="button" class="cell-link" (click)="toggleFilter('activityName', r.activityName)">{{ r.activityName }}</button></td>
+                            <td class="muted">{{ r.subActivityName }}</td>
+                            <td class="num">{{ formatCount(r.programs) }}</td>
+                            <td class="num">{{ formatCount(r.participants) }}</td>
+                            <td class="num exp-col">
+                                <div class="exp-cell">
+                                    <span class="exp-bar"><i [style.width.%]="share(r.expenditure, maxTableExpenditure)"></i></span>
+                                    {{ formatInr(r.expenditure) }}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!pagedTableRows.length">
+                            <td [attr.colspan]="isAgencyUser ? 6 : 7" class="empty">{{ loading ? 'Loading…' : 'No data for the selected filters.' }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot *ngIf="pagedTableRows.length">
+                        <tr>
+                            <td [attr.colspan]="isAgencyUser ? 3 : 4">Total · all filtered rows</td>
+                            <td class="num">{{ formatCount(kpis.programs) }}</td>
+                            <td class="num">{{ formatCount(kpis.participants) }}</td>
+                            <td class="num exp-col">{{ formatInr(kpis.expenditure) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="pager" *ngIf="pageCount > 1">
+                <button type="button" class="hud-btn" (click)="goToPage(page - 1)" [disabled]="page === 0" aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>
+                <span>Page <b>{{ page + 1 }}</b> / {{ pageCount }}</span>
+                <button type="button" class="hud-btn" (click)="goToPage(page + 1)" [disabled]="page >= pageCount - 1" aria-label="Next page"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+        </div>
+
+        <!-- Agency summary page -->
+        <app-agency-summary *ngIf="view === 'agency'" [facts]="facts" [demographics]="demographics"
+                            [loadingDemographics]="loadingDemographics" [isAgencyUser]="isAgencyUser"></app-agency-summary>
+
+        <!-- Participants summary page -->
+        <app-participants-summary *ngIf="view === 'participants'" [demographics]="demographics"
+                                  [loading]="loadingDemographics" [isAgencyUser]="isAgencyUser"></app-participants-summary>
+
+        <!-- Programs schedule page (loads its own program list) -->
+        <app-programs-schedule *ngIf="view === 'schedule'" [dateFrom]="dateFrom" [dateTo]="dateTo"
+                               [isAgencyUser]="isAgencyUser" [agencyId]="loginsessionDetails?.agencyId ?? null"></app-programs-schedule>
+
+        <!-- Training expenditure summary page (loads its own expenditure rows) -->
+        <app-expenditure-summary *ngIf="view === 'expenditure'" [dateFrom]="dateFrom" [dateTo]="dateTo"
+                                 [isAgencyUser]="isAgencyUser" [agencyId]="loginsessionDetails?.agencyId ?? null"></app-expenditure-summary>
+
+        <!-- Non-training expenditure page (loads its own spend and budget rows) -->
+        <app-non-training-summary *ngIf="view === 'nonTraining'" [dateFrom]="dateFrom" [dateTo]="dateTo"
+                                  [isAgencyUser]="isAgencyUser" [agencyId]="loginsessionDetails?.agencyId ?? null"></app-non-training-summary>
+    </section>
+</main>

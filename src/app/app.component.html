@@ -302,6 +302,9 @@
                   <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin,Role.SPIU,Role.FINANCE,Role.DIC]">
                     <a class="dropdown-item" routerLink="/global-dashboard" routerLinkActive="active">Dashboard</a>
                   </li>
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin,Role.SPIU,Role.FINANCE,Role.DIC]">
+                    <a class="dropdown-item" routerLink="/dashboard-copy" routerLinkActive="active">Dashboard (New)</a>
+                  </li>
                   <!-- Program Participation Verification -->
                   <li *appHasRole="[Role.CALL_CENTER]">
                     <a class="dropdown-item" routerLink="/participant-details" routerLinkActive="active">Program Participation

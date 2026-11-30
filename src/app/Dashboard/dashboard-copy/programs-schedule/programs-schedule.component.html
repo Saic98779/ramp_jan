@@ -1,0 +1,176 @@
+<!-- Page filters -->
+<div class="panel filter-panel">
+    <div class="filter-top">
+        <div class="seg window-seg" role="group" aria-label="Schedule window">
+            <button type="button" *ngFor="let w of windows" [class.on]="window === w.key" (click)="setWindow(w.key)">{{ w.label }}</button>
+        </div>
+    </div>
+    <div class="filter-grid">
+        <ng-container *ngFor="let d of dims">
+            <label class="select" *ngIf="!(isAgencyUser && d === 'agencyName')" [class.active]="filters[d]">
+                <span>{{ filterLabels[d] }}</span>
+                <select [ngModel]="filters[d]" (ngModelChange)="setFilter(d, $event)">
+                    <option [ngValue]="null">All</option>
+                    <option *ngFor="let o of options[d]" [ngValue]="o">{{ o }}</option>
+                </select>
+            </label>
+        </ng-container>
+    </div>
+    <div class="chips" *ngIf="activeFilters.length || selectedDay || window !== 'all'">
+        <span class="chips-label">Showing</span>
+        <button type="button" class="chip" *ngIf="window !== 'all'" (click)="setWindow('all')">
+            <span>Window</span> {{ windowLabel }} <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="chip" *ngIf="selectedDay" (click)="selectDay(null)">
+            <span>Day</span> {{ selectedDay | date:'d MMM yyyy' }} <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
+                [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
+            <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="text-btn" (click)="clearFilters()">Clear all</button>
+    </div>
+</div>
+
+<!-- KPIs (click to switch the window) -->
+<div class="kpi-grid">
+    <button type="button" class="kpi kpi-btn" style="--c1:#22d3ee;--c2:#3b82f6" [class.on]="window === 'all'" (click)="setWindow('all')">
+        <div class="kpi-head"><i class="fas fa-calendar-alt"></i><span>Scheduled</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.total) }}</div>
+        <div class="kpi-foot">{{ loading ? 'Loading…' : 'programs in range' }}</div>
+    </button>
+    <button type="button" class="kpi kpi-btn" style="--c1:#fbbf24;--c2:#f97316" [class.on]="window === 'today'" (click)="setWindow('today')">
+        <div class="kpi-head"><i class="fas fa-bolt"></i><span>Starting today</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.today) }}</div>
+        <div class="kpi-foot">{{ todayLabel }}</div>
+    </button>
+    <button type="button" class="kpi kpi-btn" style="--c1:#c084fc;--c2:#6366f1" [class.on]="window === 'week'" (click)="setWindow('week')">
+        <div class="kpi-head"><i class="fas fa-forward"></i><span>Next 7 days</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.week) }}</div>
+        <div class="kpi-foot">starting this week</div>
+    </button>
+    <button type="button" class="kpi kpi-btn" style="--c1:#34d399;--c2:#0d9488" [class.on]="window === 'running'" (click)="setWindow('running')">
+        <div class="kpi-head"><i class="fas fa-play-circle"></i><span>Running now</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.running) }}</div>
+        <div class="kpi-foot">in progress today</div>
+    </button>
+    <button type="button" class="kpi kpi-btn" style="--c1:#94a3b8;--c2:#475569" [class.on]="window === 'past'" (click)="setWindow('past')">
+        <div class="kpi-head"><i class="fas fa-flag-checkered"></i><span>Completed</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.past) }}</div>
+        <div class="kpi-foot">end date passed</div>
+    </button>
+    <button type="button" class="kpi kpi-btn" style="--c1:#f87171;--c2:#dc2626" [class.on]="window === 'overdue'" (click)="setWindow('overdue')">
+        <div class="kpi-head"><i class="fas fa-exclamation-triangle"></i><span>Overdue</span></div>
+        <div class="kpi-value">{{ formatCount(kpis.overdue) }}</div>
+        <div class="kpi-foot">flagged overdue</div>
+    </button>
+</div>
+
+<!-- Calendar + agenda -->
+<div class="grid">
+    <div class="panel span-12">
+        <div class="panel-head">
+            <div><h2>Schedule calendar</h2><p>Programs starting each day · click a day to list its programs</p></div>
+            <div class="seg" role="group" aria-label="Calendar year" *ngIf="years.length > 1">
+                <button type="button" *ngFor="let y of years" [class.on]="year === y" (click)="setYear(y)">{{ y }}</button>
+            </div>
+        </div>
+        <div #calendarChart class="chart h-260"></div>
+    </div>
+
+    <div class="panel span-7">
+        <div class="panel-head">
+            <div>
+                <h2>{{ agendaIsPast ? 'Most recent programs' : 'Up next' }}</h2>
+                <p>{{ agendaIsPast ? 'Nothing upcoming for these filters · showing the latest' : 'The next programs to start' }}</p>
+            </div>
+        </div>
+        <div class="agenda">
+            <div class="agenda-item" *ngFor="let r of agenda" [style.--s]="statusColor(r.status)">
+                <div class="date-badge">
+                    <span class="d">{{ dayNum(r.start) }}</span>
+                    <span class="m">{{ monthShort(r.start) }}</span>
+                </div>
+                <div class="agenda-body">
+                    <div class="agenda-title" [title]="r.programTitle">{{ r.programTitle || 'Untitled program' }}</div>
+                    <div class="agenda-meta">
+                        <span><i class="fas fa-building"></i> {{ r.agencyName }}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> {{ r.locationName || r.district }}</span>
+                        <span *ngIf="r.startTime"><i class="far fa-clock"></i> {{ r.startTime }}{{ r.endTime ? ' – ' + r.endTime : '' }}</span>
+                    </div>
+                </div>
+                <span class="countdown" [class.soon]="!agendaIsPast">{{ countdown(r) }}</span>
+            </div>
+            <div class="empty" *ngIf="!agenda.length">{{ loading ? 'Loading…' : 'No programs for the selected filters.' }}</div>
+        </div>
+    </div>
+
+    <div class="panel span-5">
+        <div class="panel-head">
+            <div><h2>Programs by weekday</h2><p>Which days programs start on</p></div>
+        </div>
+        <div #weekdayChart class="chart h-380"></div>
+    </div>
+</div>
+
+<!-- Schedule table -->
+<div class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Programs schedule information</h2>
+            <p>{{ visibleRows.length | number }} programs</p>
+        </div>
+        <div class="table-tools">
+            <label class="search">
+                <i class="fas fa-search"></i>
+                <input type="search" placeholder="Search title, venue, SPOC…" [(ngModel)]="tableSearch" (ngModelChange)="onSearchChange()" aria-label="Search schedule">
+            </label>
+            <button type="button" class="hud-btn wide" (click)="exportTable()"><i class="fas fa-file-excel"></i> Export</button>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="hud-table">
+            <thead>
+                <tr>
+                    <th class="sno">#</th>
+                    <th (click)="sortBy('start')" [class.sorted]="sortKey === 'start'">Start <i class="fas" [ngClass]="sortIcon('start')"></i></th>
+                    <th (click)="sortBy('end')" [class.sorted]="sortKey === 'end'">End <i class="fas" [ngClass]="sortIcon('end')"></i></th>
+                    <th (click)="sortBy('programTitle')" [class.sorted]="sortKey === 'programTitle'">Program <i class="fas" [ngClass]="sortIcon('programTitle')"></i></th>
+                    <th *ngIf="!isAgencyUser" (click)="sortBy('agencyName')" [class.sorted]="sortKey === 'agencyName'">Agency <i class="fas" [ngClass]="sortIcon('agencyName')"></i></th>
+                    <th (click)="sortBy('activityName')" [class.sorted]="sortKey === 'activityName'">Activity <i class="fas" [ngClass]="sortIcon('activityName')"></i></th>
+                    <th (click)="sortBy('district')" [class.sorted]="sortKey === 'district'">Venue <i class="fas" [ngClass]="sortIcon('district')"></i></th>
+                    <th (click)="sortBy('status')" [class.sorted]="sortKey === 'status'">Status <i class="fas" [ngClass]="sortIcon('status')"></i></th>
+                    <th (click)="sortBy('spocName')" [class.sorted]="sortKey === 'spocName'">SPOC <i class="fas" [ngClass]="sortIcon('spocName')"></i></th>
+                    <th class="num" (click)="sortBy('participants')" [class.sorted]="sortKey === 'participants'">Participants <i class="fas" [ngClass]="sortIcon('participants')"></i></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let r of pagedRows; let i = index">
+                    <td class="sno">{{ page * pageSize + i + 1 }}</td>
+                    <td class="nowrap">{{ displayDate(r.start) }}<div class="sub" *ngIf="r.startTime">{{ r.startTime }}</div></td>
+                    <td class="nowrap">{{ displayDate(r.end) }}<div class="sub" *ngIf="r.endTime">{{ r.endTime }}</div></td>
+                    <td class="title-cell" [title]="r.programTitle">{{ r.programTitle || '—' }}</td>
+                    <td *ngIf="!isAgencyUser">{{ r.agencyName }}</td>
+                    <td>{{ r.activityName }}<div class="sub">{{ r.subActivityName }}</div></td>
+                    <td>{{ r.locationName || '—' }}<div class="sub">{{ r.district }}</div></td>
+                    <td>
+                        <span class="pill" [style.--s]="statusColor(r.status)">{{ r.status }}</span>
+                        <span class="pill pill-danger" *ngIf="r.overdue">Overdue</span>
+                    </td>
+                    <td>{{ r.spocName || '—' }}<div class="sub" *ngIf="r.spocContactNo">{{ r.spocContactNo }}</div></td>
+                    <td class="num">{{ formatCount(r.participants) }}</td>
+                </tr>
+                <tr *ngIf="!pagedRows.length">
+                    <td [attr.colspan]="isAgencyUser ? 9 : 10" class="empty">{{ loading ? 'Loading…' : 'No programs for the selected filters.' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pager" *ngIf="pageCount > 1">
+        <button type="button" class="hud-btn" (click)="goToPage(page - 1)" [disabled]="page === 0" aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>
+        <span>Page <b>{{ page + 1 }}</b> / {{ pageCount }}</span>
+        <button type="button" class="hud-btn" (click)="goToPage(page + 1)" [disabled]="page >= pageCount - 1" aria-label="Next page"><i class="fas fa-chevron-right"></i></button>
+    </div>
+</div>

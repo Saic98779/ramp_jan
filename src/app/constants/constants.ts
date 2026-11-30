@@ -401,5 +401,12 @@ tgtpc10: {
     update: API_BASE_URL + '/tickets/',
     delete: API_BASE_URL + '/tickets/delete/',
     getAllAssineeId: API_BASE_URL + '/tickets/specific-users',
+  },
+  dashboard: {
+    overview: API_BASE_URL + '/dashboard/overview',
+    participants: API_BASE_URL + '/dashboard/participants',
+    schedule: API_BASE_URL + '/dashboard/schedule',
+    expenditure: API_BASE_URL + '/dashboard/expenditure',
+    nonTraining: API_BASE_URL + '/dashboard/non-training',
   }
 }
