@@ -42,6 +42,8 @@ import { ParticipantsSummaryComponent } from './Dashboard/dashboard-copy/partici
 import { ProgramsScheduleComponent } from './Dashboard/dashboard-copy/programs-schedule/programs-schedule.component';
 import { ExpenditureSummaryComponent } from './Dashboard/dashboard-copy/expenditure-summary/expenditure-summary.component';
 import { NonTrainingSummaryComponent } from './Dashboard/dashboard-copy/non-training-summary/non-training-summary.component';
+import { AiInsightsComponent } from './Dashboard/dashboard-copy/ai-insights/ai-insights.component';
+import { AiChartCardComponent } from './Dashboard/dashboard-copy/ai-insights/ai-chart-card.component';
 import { MsmeCouncellorRegisterationComponent } from './PIA/msme-councellor-registeration/msme-councellor-registeration.component';
 import { ViewParticipantComponent } from './PIA/view-participant/view-participant.component';
 import { GetOutcomeComponent } from './PIA/get-outcome/get-outcome.component';
@@ -196,6 +198,8 @@ import { Tgtpc10HandholdingComponent } from './PIA/tgtpc10-handholding/tgtpc10-h
         ProgramsScheduleComponent,
         ExpenditureSummaryComponent,
         NonTrainingSummaryComponent,
+        AiInsightsComponent,
+        AiChartCardComponent,
         MsmeCouncellorRegisterationComponent,
         ViewParticipantComponent,
         GetOutcomeComponent,

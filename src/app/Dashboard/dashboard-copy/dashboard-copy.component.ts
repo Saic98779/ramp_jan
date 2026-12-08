@@ -1,11 +1,11 @@
 import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { exportParams, writeExport } from './export.utils';
 import { CommonServiceService } from '@app/_services/common-service.service';
 import { APIS } from '@app/constants/constants';
 import { ToastrService } from 'ngx-toastr';
-import * as XLSX from 'xlsx';
 import {
   alpha, compactInr, compactNumber, echarts, escapeHtml, fillMonths, formatCount, formatInr, gradient, hudTooltip, INK, mix,
-  monthLabel, NEON, OTHER_GRAY, SERIES, tooltipLine
+  inTrendWindow, monthLabel, NEON, onAxisClick, OTHER_GRAY, selectedLine, SERIES, tooltipHint, tooltipLine, TREND_MONTHS
 } from './hud-chart.utils';
 import {
   AGENCY_ROLES, APPROVED_STAGE, DashboardFact, DashboardParticipantRow, normaliseParticipantRow, PIPELINE, UNKNOWN
@@ -14,15 +14,15 @@ import {
 type Dim = 'agencyName' | 'activityName' | 'subActivityName' | 'district' | 'status';
 type Metric = 'programs' | 'participants' | 'expenditure';
 type ChartKey = 'agencyPrograms' | 'agencyTreemap' | 'pipeline' | 'gauge' | 'trend' | 'flow'
-  | 'activityParticipants' | 'district' | 'sparkPrograms' | 'sparkParticipants' | 'sparkExpenditure';
+  | 'activityParticipants' | 'district' | 'statusPrograms' | 'typePrograms' | 'sparkPrograms' | 'sparkParticipants' | 'sparkExpenditure';
 
 interface Group { label: string; programs: number; participants: number; expenditure: number; }
 interface TableRow extends Group { agencyName: string; activityName: string; subActivityName: string; }
 
-const OTHER_AGENCIES = 'Other agencies';
 // Activity nodes carry a zero-width-space suffix so they never collide with an agency node of the same name.
 const ACTIVITY_SUFFIX = '\u200b';
 const OTHER_ACTIVITIES = 'Other activities' + ACTIVITY_SUFFIX;
+const OTHER_TYPES = 'Other types';
 
 @Component({
   selector: 'app-dashboard-copy',
@@ -39,6 +39,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   @ViewChild('flowChart') flowEl!: ElementRef<HTMLDivElement>;
   @ViewChild('activityParticipantsChart') activityParticipantsEl!: ElementRef<HTMLDivElement>;
   @ViewChild('districtChart') districtEl!: ElementRef<HTMLDivElement>;
+  @ViewChild('statusProgramsChart') statusProgramsEl!: ElementRef<HTMLDivElement>;
+  @ViewChild('typeProgramsChart') typeProgramsEl!: ElementRef<HTMLDivElement>;
   @ViewChild('sparkPrograms') sparkProgramsEl!: ElementRef<HTMLDivElement>;
   @ViewChild('sparkParticipants') sparkParticipantsEl!: ElementRef<HTMLDivElement>;
   @ViewChild('sparkExpenditure') sparkExpenditureEl!: ElementRef<HTMLDivElement>;
@@ -49,7 +51,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   dashboardTitle = 'Dashboard';
   userName = '';
 
-  view: 'overview' | 'agency' | 'participants' | 'schedule' | 'expenditure' | 'nonTraining' = 'overview';
+  view: 'overview' | 'agency' | 'participants' | 'schedule' | 'expenditure' | 'nonTraining' | 'ai' = 'overview';
 
   loading = false;
   error = '';
@@ -86,6 +88,10 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   approvedRate = 0;
 
   agencyLogScale = true;
+  /** Month (yyyy-MM) picked on the trend or a sparkline; filters every other chart. */
+  selectedMonth: string | null = null;
+  readonly monthLabel = monthLabel;
+  flowHeight = 460;
   trendMetric: Metric = 'programs';
   trendMetrics: { key: Metric; label: string }[] = [
     { key: 'programs', label: 'Programs' },
@@ -105,6 +111,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   pageSize = 10;
 
   private charts = {} as Record<ChartKey, echarts.ECharts>;
+  private trendMonths: string[] = [];
+  private sparkMonths: string[] = [];
   private resizeObserver?: ResizeObserver;
   private kpiAnimation = 0;
   private clockTimer: any;
@@ -131,6 +139,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
       agencyPrograms: this.agencyProgramsEl, agencyTreemap: this.agencyTreemapEl, pipeline: this.pipelineEl,
       gauge: this.gaugeEl, trend: this.trendEl, flow: this.flowEl,
       activityParticipants: this.activityParticipantsEl, district: this.districtEl,
+      statusPrograms: this.statusProgramsEl, typePrograms: this.typeProgramsEl,
       sparkPrograms: this.sparkProgramsEl, sparkParticipants: this.sparkParticipantsEl, sparkExpenditure: this.sparkExpenditureEl
     };
     this.zone.runOutsideAngular(() => {
@@ -252,6 +261,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
 
   clearFilters(): void {
     this.dims.forEach(d => this.filters[d] = null);
+    this.selectedMonth = null;
     this.page = 0;
     this.applyFilters();
   }
@@ -260,11 +270,25 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
     return this.dims.filter(d => this.filters[d]).map(d => ({ dim: d, value: this.filters[d] as string }));
   }
 
-  private matches(f: DashboardFact, except?: Dim): boolean {
-    return this.dims.every(d => d === except || !this.filters[d] || f[d] === this.filters[d]);
+  toggleMonth(month: string | null): void {
+    this.selectedMonth = !month || this.selectedMonth === month ? null : month;
+    this.page = 0;
+    this.applyFilters();
+  }
+
+  private matches(f: DashboardFact, except?: Dim | 'month'): boolean {
+    return (except === 'month' || !this.selectedMonth || f.month === this.selectedMonth)
+      && this.dims.every(d => d === except || !this.filters[d] || f[d] === this.filters[d]);
+  }
+
+  /** Rows for the time charts: every filter except the picked month, so the whole timeline stays visible. */
+  private timelineRows(): DashboardFact[] {
+    return this.facts.filter(f => this.matches(f, 'month'));
   }
 
   applyFilters(): void {
+    // A month picked before the date range changed may no longer exist.
+    if (this.selectedMonth && !this.facts.some(f => f.month === this.selectedMonth)) this.selectedMonth = null;
     this.filtered = this.facts.filter(f => this.matches(f));
 
     // Each dropdown lists the values still reachable under the *other* filters.
@@ -412,10 +436,10 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
     }
     const header = ['S.No', 'Agency', 'Activity', 'Sub Activity', 'No of Programs', 'No of Participants', 'Total Expenditure (INR)'];
     const body = rows.map((r, i) => [i + 1, r.agencyName, r.activityName, r.subActivityName, r.programs, r.participants, Math.round(r.expenditure * 100) / 100]);
-    const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Activity Information');
-    XLSX.writeFile(workbook, 'Activity_Information.xlsx');
+    const dims = this.isAgencyUser ? this.dims.filter(d => d !== 'agencyName') : this.dims;
+    const params = exportParams(this.dateFrom, this.dateTo, dims, this.filters, this.filterLabels, this.tableSearch);
+    if (this.selectedMonth) params.push(['Month', monthLabel(this.selectedMonth)]);
+    writeExport('Activity_Information.xlsx', 'Activity Information', 'Dashboard - Activity Information', params, header, body);
   }
 
   // ---------- charts ----------
@@ -432,8 +456,16 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
     bind('pipeline', 'status');
     bind('activityParticipants', 'activityName');
     bind('district', 'district');
+    bind('statusPrograms', 'status');
+    this.charts.typePrograms.on('click', (p: any) => {
+      if (p.componentType === 'series' && p.name && p.name !== OTHER_TYPES) this.zone.run(() => this.toggleFilter('activityName', p.name));
+    });
+    this.charts.gauge.on('click', () => this.zone.run(() => this.toggleFilter('status', PIPELINE[APPROVED_STAGE])));
+    onAxisClick(this.charts.trend, i => this.zone.run(() => this.toggleMonth(this.trendMonths[i] ?? null)));
+    (['sparkPrograms', 'sparkParticipants', 'sparkExpenditure'] as ChartKey[]).forEach(k =>
+      onAxisClick(this.charts[k], i => this.zone.run(() => this.toggleMonth(this.sparkMonths[i] ?? null))));
     this.charts.flow.on('click', (p: any) => {
-      if (p.dataType !== 'node' || p.name === OTHER_AGENCIES || p.name === OTHER_ACTIVITIES) return;
+      if (p.dataType !== 'node' || p.name === OTHER_ACTIVITIES) return;
       if (p.name.endsWith(ACTIVITY_SUFFIX)) this.zone.run(() => this.toggleFilter('activityName', p.name.replace(ACTIVITY_SUFFIX, '')));
       else if (!this.isAgencyUser) this.zone.run(() => this.toggleFilter('agencyName', p.name));
     });
@@ -459,6 +491,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
     this.renderFlow();
     this.renderActivityParticipants();
     this.renderDistrict();
+    this.renderStatusPrograms();
+    this.renderTypePrograms();
     this.renderSparklines();
   }
 
@@ -638,7 +672,15 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
 
   private renderGauge(): void {
     const value = Math.round(this.approvedRate * 10) / 10;
+    const stage = PIPELINE[APPROVED_STAGE];
+    const on = this.filters.status === stage;
     this.charts.gauge.setOption({
+      tooltip: hudTooltip({
+        trigger: 'item',
+        formatter: () => `<div style="font-weight:600;margin-bottom:6px;color:#fff">Expenditure approval rate</div>`
+          + tooltipLine('Approved or beyond', `${value}%`, true)
+          + tooltipHint(on ? 'Click to clear the status filter' : `Click to show programs at "${stage}"`)
+      }),
       series: [
         {
           type: 'gauge',
@@ -675,7 +717,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
             textShadowColor: 'rgba(52,211,153,0.8)',
             textShadowBlur: 16
           },
-          data: [{ value, name: 'expenditure approved' }]
+          cursor: 'pointer',
+          data: [{ value, name: on ? 'filtered: approved' : 'expenditure approved' }]
         },
         {
           // Decorative outer HUD ring.
@@ -699,8 +742,9 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
 
   private renderTrend(): void {
     const metric = this.trendMetric;
-    const byMonth = this.groupBy(this.filtered.filter(f => f.month), 'month').sort((a, b) => a.label.localeCompare(b.label));
-    const months = fillMonths(byMonth.map(g => g.label));
+    const byMonth = this.groupBy(this.timelineRows().filter(f => f.month), 'month').sort((a, b) => a.label.localeCompare(b.label));
+    const months = TREND_MONTHS;
+    this.trendMonths = months;
     const lookup = new Map(byMonth.map(g => [g.label, g]));
     const values = months.map(m => lookup.get(m)?.[metric] || 0);
     const stops = metric === 'expenditure' ? NEON.emerald : metric === 'participants' ? NEON.violet : NEON.cyan;
@@ -716,7 +760,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
         formatter: (ps: any[]) => {
           const m = months[ps[0].dataIndex];
           const g = lookup.get(m) || { label: m, programs: 0, participants: 0, expenditure: 0 };
-          return this.groupTooltip({ ...g, label: monthLabel(m) }, null, false);
+          return this.groupTooltip({ ...g, label: monthLabel(m) }, null, false)
+            + tooltipHint(this.selectedMonth === m ? 'Click to clear the month filter' : 'Click to filter the dashboard to this month');
         }
       }),
       xAxis: {
@@ -734,9 +779,9 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
       },
       dataZoom: months.length > 12
         ? [
-          { type: 'inside', startValue: months.length - 18, endValue: months.length - 1 },
+          { type: 'inside', startValue: 0, endValue: months.length - 1 },
           {
-            type: 'slider', height: 20, bottom: 10, startValue: months.length - 18, endValue: months.length - 1,
+            type: 'slider', height: 20, bottom: 10, startValue: 0, endValue: months.length - 1,
             borderColor: 'rgba(148,163,184,0.15)', backgroundColor: 'rgba(15,23,42,0.6)',
             fillerColor: 'rgba(34,211,238,0.12)', handleStyle: { color: stops[0], borderColor: stops[0] },
             moveHandleStyle: { color: stops[0] }, dataBackground: { lineStyle: { color: stops[0], opacity: 0.4 }, areaStyle: { color: stops[0], opacity: 0.1 } },
@@ -754,6 +799,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
         lineStyle: { width: 3, color: gradient(stops), shadowBlur: 16, shadowColor: stops[0] },
         itemStyle: { color: stops[0], borderColor: '#060b18', borderWidth: 2 },
         emphasis: { scale: 1.6 },
+        markLine: selectedLine(this.selectedMonth, stops[0], this.selectedMonth ? monthLabel(this.selectedMonth) : ''),
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: alpha(stops[0], 0.35) },
@@ -772,17 +818,16 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private renderFlow(): void {
-    // Agency -> activity flow sized by programs. The top 7 agencies (one palette slot each) and top 10 activities
-    // keep their own node; the rest fold into "Other".
+    // Agency -> activity flow sized by programs. Every agency keeps its own node; the top 10 activities
+    // keep theirs and the rest fold into "Other activities".
     const rows = this.filtered.filter(f => f.programs > 0);
     const topOf = (key: 'agencyName' | 'activityName', n: number) => new Set(
       this.groupBy(rows, key).sort((a, b) => b.programs - a.programs).slice(0, n).map(g => g.label));
-    const topAgencies = topOf('agencyName', 7);
     const topActivities = topOf('activityName', 10);
 
     const links = new Map<string, { source: string; target: string; value: number; participants: number; expenditure: number }>();
     rows.forEach(f => {
-      const source = topAgencies.has(f.agencyName as string) ? f.agencyName as string : OTHER_AGENCIES;
+      const source = f.agencyName as string;
       // Activity names repeat across agencies (e.g. "Training"); they merge into one node by design.
       const target = topActivities.has(f.activityName as string) ? f.activityName + ACTIVITY_SUFFIX : OTHER_ACTIVITIES;
       const key = source + '|' + target;
@@ -795,12 +840,14 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
     const linkList = Array.from(links.values());
     const nodeTotal = (name: string, side: 'source' | 'target') =>
       linkList.filter(l => l[side] === name).reduce((a, l) => a + l.value, 0);
-    const isOther = (n: string) => n === OTHER_AGENCIES || n === OTHER_ACTIVITIES;
+    const isOther = (n: string) => n === OTHER_ACTIVITIES;
     const sortByTotal = (names: string[], side: 'source' | 'target') =>
       names.sort((a, b) => (isOther(a) ? 1 : 0) - (isOther(b) ? 1 : 0) || nodeTotal(b, side) - nodeTotal(a, side));
     const sources = sortByTotal(Array.from(new Set(linkList.map(l => l.source))), 'source');
     const targets = sortByTotal(Array.from(new Set(linkList.map(l => l.target))), 'target');
-    const agencyColor = new Map(sources.map((s, i) => [s, s === OTHER_AGENCIES ? OTHER_GRAY : SERIES[i]]));
+    const agencyColor = new Map(sources.map((s, i) => [s, SERIES[i % SERIES.length]]));
+    // Grow the chart with the agency count so every agency node keeps a readable label.
+    this.flowHeight = Math.max(460, sources.length * 24 + 16);
     const clean = (n: string) => n.replace(ACTIVITY_SUFFIX, '');
     const selAgency = this.filters.agencyName, selActivity = this.filters.activityName;
 
@@ -924,9 +971,133 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
     }, true);
   }
 
+  /** Programs currently at each status, in lifecycle order (unknown statuses last). */
+  private renderStatusPrograms(): void {
+    const selected = this.filters.status;
+    const groups = this.groupBy(this.rowsFor('status'), 'status');
+    const rank = (s: string) => { const i = PIPELINE.indexOf(s); return i < 0 ? PIPELINE.length : i; };
+    groups.sort((a, b) => rank(a.label) - rank(b.label) || b.programs - a.programs);
+    const total = groups.reduce((a, g) => a + g.programs, 0);
+    const steps = Math.max(1, groups.length - 1);
+    const data = groups.map((g, i) => ({ g, t: i / steps })).reverse();   // first stage at the top
+    this.charts.statusPrograms.setOption({
+      animationDuration: 900,
+      grid: { left: 8, right: 110, top: 4, bottom: 4, containLabel: true },
+      tooltip: hudTooltip({
+        trigger: 'item',
+        formatter: (p: any) => {
+          const g = data[p.dataIndex].g;
+          return this.groupTooltip(g, 'programs', selected === g.label)
+            + tooltipLine('Share of programs', `${this.share(g.programs, total).toFixed(1)}%`, false);
+        }
+      }),
+      xAxis: { type: 'value', show: false },
+      yAxis: {
+        type: 'category',
+        data: data.map(d => d.g.label),
+        axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: {
+          fontSize: 11,
+          width: 170,
+          overflow: 'truncate',
+          color: (name: string) => (selected && name === selected ? '#ffffff' : INK.secondary)
+        }
+      },
+      series: [{
+        type: 'bar',
+        barWidth: 14,
+        cursor: 'pointer',
+        showBackground: true,
+        backgroundStyle: { color: 'rgba(148,163,184,0.07)', borderRadius: 6 },
+        label: {
+          show: true,
+          position: 'right',
+          color: INK.primary,
+          fontSize: 11,
+          fontWeight: 600,
+          formatter: (p: any) => `${formatCount(p.value)} (${this.share(p.value, total).toFixed(1)}%)`
+        },
+        data: data.map(({ g, t }) => ({
+          value: g.programs,
+          itemStyle: {
+            // Same ordinal ramp as the pipeline funnel: light early stages, dark late ones.
+            color: gradient([mix('#0ea5e9', '#4338ca', t), mix('#22d3ee', '#6366f1', t)]),
+            borderRadius: 6,
+            opacity: selected && selected !== g.label ? 0.25 : 1
+          }
+        }))
+      }]
+    }, true);
+  }
+
+  /** Share of programs by type of activity; the long tail folds into "Other types". */
+  private renderTypePrograms(): void {
+    const selected = this.filters.activityName;
+    const groups = this.groupBy(this.rowsFor('activityName'), 'activityName').sort((a, b) => b.programs - a.programs);
+    const total = groups.reduce((a, g) => a + g.programs, 0);
+    const top = groups.slice(0, SERIES.length - 1);
+    const rest = groups.slice(SERIES.length - 1).reduce((a, g) => a + g.programs, 0);
+    const slices = [
+      ...top.map((g, i) => ({ name: g.label, value: g.programs, color: SERIES[i] })),
+      ...(rest ? [{ name: OTHER_TYPES, value: rest, color: OTHER_GRAY }] : [])
+    ];
+    this.charts.typePrograms.setOption({
+      animationDuration: 900,
+      tooltip: hudTooltip({
+        trigger: 'item',
+        formatter: (p: any) => {
+          const g = groups.find(x => x.label === p.name);
+          const head = g
+            ? this.groupTooltip(g, 'programs', selected === g.label)
+            : `<div style="font-weight:600;margin-bottom:6px;color:#fff">${escapeHtml(p.name)}</div>` + tooltipLine('Programs', formatCount(p.value), true);
+          return head + tooltipLine('Share of programs', `${this.share(p.value, total).toFixed(1)}%`, false);
+        }
+      }),
+      legend: {
+        type: 'scroll',
+        orient: 'vertical',
+        right: 0,
+        top: 'middle',
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        pageTextStyle: { color: INK.muted },
+        textStyle: { color: INK.secondary, fontSize: 11, width: 220, overflow: 'truncate' },
+        formatter: (name: string) => {
+          const v = slices.find(x => x.name === name)?.value || 0;
+          return `${name}  ${formatCount(v)} (${this.share(v, total).toFixed(1)}%)`;
+        }
+      },
+      series: [{
+        type: 'pie',
+        radius: ['48%', '74%'],
+        center: ['26%', '50%'],
+        cursor: 'pointer',
+        itemStyle: { borderColor: '#0d162d', borderWidth: 2 },
+        label: {
+          show: true,
+          position: 'center',
+          color: INK.primary,
+          fontSize: 13,
+          fontWeight: 600,
+          formatter: () => `${formatCount(total)}\nprograms`
+        },
+        labelLine: { show: false },
+        emphasis: { scale: true, scaleSize: 6, label: { show: true } },
+        data: slices.map(x => ({
+          name: x.name,
+          value: x.value,
+          itemStyle: { color: x.color, opacity: selected && selected !== x.name ? 0.3 : 1 }
+        }))
+      }]
+    }, true);
+  }
+
   private renderSparklines(): void {
-    const byMonth = this.groupBy(this.filtered.filter(f => f.month), 'month').sort((a, b) => a.label.localeCompare(b.label));
-    const months = fillMonths(byMonth.map(g => g.label)).slice(-12);
+    const byMonth = this.groupBy(this.timelineRows().filter(f => f.month), 'month').sort((a, b) => a.label.localeCompare(b.label));
+    const months = fillMonths(byMonth.map(g => g.label)).filter(inTrendWindow).slice(-12);
+    this.sparkMonths = months;
     const lookup = new Map(byMonth.map(g => [g.label, g]));
     const spark = (key: ChartKey, metric: Metric, stops: string[]) => this.charts[key].setOption({
       animationDuration: 1000,
@@ -935,6 +1106,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
         trigger: 'axis',
         axisPointer: { type: 'none' },
         formatter: (ps: any[]) => `${monthLabel(months[ps[0].dataIndex])}: <b>${this.formatMetric(metric, ps[0].value)}</b>`
+          + tooltipHint('Click to filter to this month')
       }),
       xAxis: { type: 'category', show: false, boundaryGap: false, data: months },
       yAxis: { type: 'value', show: false, min: 0 },
@@ -944,6 +1116,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
         smooth: 0.4,
         showSymbol: false,
         lineStyle: { width: 2, color: stops[0], shadowBlur: 8, shadowColor: stops[0] },
+        markLine: months.includes(this.selectedMonth as string) ? selectedLine(this.selectedMonth, stops[0]) : undefined,
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: alpha(stops[0], 0.35) },

@@ -25,7 +25,17 @@ export interface AgencyStats {
 }
 
 type ChartKey = 'radar' | 'gender' | 'category' | 'rings';
+type Inclusion = 'Women' | 'Aspirants' | 'Persons with disability';
+
+/** Which participants each inclusion ring counts. */
+const INCLUSION: Record<Inclusion, (d: DashboardParticipantRow) => boolean> = {
+  'Women': d => d.gender === 'Female',
+  'Aspirants': d => d.aspirant,
+  'Persons with disability': d => d.disability === 'Yes'
+};
 type SortKey = keyof AgencyStats;
+
+const AVERAGE = 'Average agency';
 
 
 @Component({
@@ -47,6 +57,12 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
   @ViewChild('ringsChart') ringsEl!: ElementRef<HTMLDivElement>;
 
   selectedAgency: string | null = null;
+  /** Participant filters picked on the Social category / Inclusion charts. */
+  selectedCategory: string | null = null;
+  selectedInclusion: Inclusion | null = null;
+  /** Inclusion shares for the current agency + category selection (drives the rings and their legend). */
+  ringShares: Record<Inclusion, number> = { 'Women': 0, 'Aspirants': 0, 'Persons with disability': 0 };
+  readonly inclusions: Inclusion[] = ['Women', 'Aspirants', 'Persons with disability'];
   agencies: AgencyStats[] = [];
   scope: AgencyStats = this.emptyStats('All agencies');
   maxPrograms = 1;
@@ -83,6 +99,15 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
     this.charts.gender.on('click', (p: any) => {
       if (!this.isAgencyUser && p.componentType === 'series') this.zone.run(() => this.selectAgency(p.name));
     });
+    this.charts.radar.on('click', (p: any) => {
+      if (!this.isAgencyUser && p.componentType === 'series' && p.name && p.name !== AVERAGE) this.zone.run(() => this.selectAgency(p.name));
+    });
+    this.charts.category.on('click', (p: any) => {
+      if (p.componentType === 'series' && p.name) this.zone.run(() => this.toggleCategory(p.name));
+    });
+    this.charts.rings.on('click', (p: any) => {
+      if (p.componentType === 'series' && p.seriesName) this.zone.run(() => this.toggleInclusion(p.seriesName as Inclusion));
+    });
     this.viewReady = true;
     this.renderCharts();
   }
@@ -100,6 +125,29 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
     if (this.isAgencyUser) return;
     this.selectedAgency = this.selectedAgency === name ? null : name;
     this.recompute();
+  }
+
+  toggleCategory(category: string | null): void {
+    this.selectedCategory = !category || this.selectedCategory === category ? null : category;
+    this.renderCharts();
+  }
+
+  toggleInclusion(group: Inclusion | null): void {
+    this.selectedInclusion = !group || this.selectedInclusion === group ? null : group;
+    this.renderCharts();
+  }
+
+  clearParticipantFilters(): void {
+    this.selectedCategory = null;
+    this.selectedInclusion = null;
+    this.renderCharts();
+  }
+
+  /** Demographics after the category / inclusion picks; `except` skips one so a chart keeps showing its peers. */
+  private demoRows(except?: 'category' | 'inclusion'): DashboardParticipantRow[] {
+    return this.demographics.filter(d =>
+      (except === 'category' || !this.selectedCategory || d.category === this.selectedCategory)
+      && (except === 'inclusion' || !this.selectedInclusion || INCLUSION[this.selectedInclusion](d)));
   }
 
   private recompute(): void {
@@ -190,6 +238,10 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
   // ---------- charts ----------
 
   private renderCharts(): void {
+    const ringBase = this.scopeDemographics(this.demoRows('inclusion'));
+    const ringTotal = ringBase.reduce((a, d) => a + d.participants, 0);
+    this.inclusions.forEach(g => this.ringShares[g] =
+      this.share(ringBase.filter(INCLUSION[g]).reduce((a, d) => a + d.participants, 0), ringTotal));
     if (!this.viewReady) return;
     this.renderRadar();
     this.renderGender();
@@ -210,7 +262,7 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
     ];
     const max = axes.map(a => Math.max(1e-9, ...this.agencies.map(s => s[a.key] as number)));
     const scaled = (s: AgencyStats) => axes.map((a, i) => Math.round(((s[a.key] as number) / max[i]) * 1000) / 10);
-    const average = this.emptyStats('Average agency');
+    const average = this.emptyStats(AVERAGE);
     axes.forEach(a => (average as any)[a.key] = this.agencies.reduce((t, s) => t + (s[a.key] as number), 0) / Math.max(1, this.agencies.length));
 
     // Selected agency vs the average; with nothing selected, the three largest agencies.
@@ -234,7 +286,8 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
         trigger: 'item',
         formatter: (p: any) => {
           const s = subjects[p.dataIndex];
-          return tooltipTitle(s.name) + axes.map(a => tooltipLine(a.label, a.fmt(s[a.key] as number), false)).join('');
+          return tooltipTitle(s.name) + axes.map(a => tooltipLine(a.label, a.fmt(s[a.key] as number), false)).join('')
+            + (this.isAgencyUser || s === average ? '' : tooltipHint(this.selectedAgency === s.name ? 'Click to clear selection' : 'Click to select this agency'));
         }
       }),
       radar: {
@@ -252,6 +305,7 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
         type: 'radar',
         symbol: 'circle',
         symbolSize: 6,
+        cursor: this.isAgencyUser ? 'default' : 'pointer',
         data: subjects.map((s, i) => ({
           name: s.name,
           value: scaled(s),
@@ -266,10 +320,11 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
   private renderGender(): void {
     const names = this.agencies.map(a => a.name);
     const data = [...names].reverse(); // largest on top
-    const cell = (agency: string, gender: string) => this.demographics
+    const demo = this.demoRows();
+    const cell = (agency: string, gender: string) => demo
       .filter(d => d.agencyName === agency && d.gender === gender)
       .reduce((a, d) => a + d.participants, 0);
-    const present = GENDERS.filter(g => this.demographics.some(d => d.gender === g));
+    const present = GENDERS.filter(g => demo.some(d => d.gender === g));
     const selected = this.selectedAgency;
 
     this.charts.gender.setOption({
@@ -335,7 +390,8 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   private renderCategory(): void {
-    const demo = this.scopeDemographics();
+    const demo = this.scopeDemographics(this.demoRows('category'));
+    const selected = this.selectedCategory;
     const map = new Map<string, number>();
     demo.forEach(d => map.set(d.category as string, (map.get(d.category as string) || 0) + d.participants));
     const rows = Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
@@ -344,12 +400,13 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
 
     this.charts.category.setOption({
       animationDuration: 900,
-      grid: { left: 8, right: 70, top: 4, bottom: 4, containLabel: true },
+      grid: { left: 8, right: 110, top: 4, bottom: 4, containLabel: true },
       tooltip: hudTooltip({
         trigger: 'item',
         formatter: (p: any) => tooltipTitle(p.name)
           + tooltipLine('Participants', formatCount(p.value), true)
           + tooltipLine('Share', `${this.share(p.value, total).toFixed(1)}%`, false)
+          + tooltipHint(selected === p.name ? 'Click to clear the category filter' : 'Click to filter participants to this category')
       }),
       xAxis: { type: 'value', show: false },
       yAxis: {
@@ -357,11 +414,15 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
         data: data.map(r => r[0]),
         axisTick: { show: false },
         axisLine: { show: false },
-        axisLabel: { color: INK.secondary, fontSize: 12, width: 110, overflow: 'truncate' }
+        axisLabel: {
+          fontSize: 12, width: 110, overflow: 'truncate',
+          color: (name: string) => (selected && name === selected ? '#ffffff' : INK.secondary)
+        }
       },
       series: [{
         type: 'bar',
         barWidth: 12,
+        cursor: 'pointer',
         showBackground: true,
         backgroundStyle: { color: 'rgba(148,163,184,0.07)', borderRadius: 6 },
         itemStyle: { color: gradient(NEON.pink), borderRadius: 6, shadowBlur: 12, shadowColor: NEON.pink[0] + '88' },
@@ -371,25 +432,24 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
           color: INK.primary,
           fontSize: 11,
           fontWeight: 600,
-          formatter: (p: any) => `${this.share(p.value, total).toFixed(1)}%`
+          formatter: (p: any) => `${formatCount(p.value)} (${this.share(p.value, total).toFixed(1)}%)`
         },
-        data: data.map(r => r[1])
+        data: data.map(r => ({ value: r[1], itemStyle: { opacity: selected && selected !== r[0] ? 0.25 : 1 } }))
       }]
     }, true);
   }
 
   private renderRings(): void {
     // Three concentric progress rings, outermost first.
-    const rings = [
-      { name: 'Women', value: this.scope.womenShare, color: NEON.pink },
-      { name: 'Aspirants', value: this.scope.aspirantShare, color: NEON.amber },
-      { name: 'Persons with disability', value: this.scope.pwdShare, color: NEON.emerald }
-    ];
+    const colors: Record<Inclusion, string[]> = { 'Women': NEON.pink, 'Aspirants': NEON.amber, 'Persons with disability': NEON.emerald };
+    const rings = this.inclusions.map(name => ({ name, value: this.ringShares[name], color: colors[name] }));
+    const selected = this.selectedInclusion;
     const width = 14;
     this.charts.rings.setOption({
       tooltip: hudTooltip({
         trigger: 'item',
         formatter: (p: any) => tooltipTitle(p.name) + tooltipLine('Share of participants', `${Number(p.value).toFixed(1)}%`, true)
+          + tooltipHint(selected === p.name ? 'Click to clear the filter' : 'Click to filter participants to this group')
       }),
       series: rings.map((r, i) => ({
         type: 'gauge',
@@ -401,11 +461,13 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
         radius: `${92 - i * 24}%`,
         center: ['50%', '50%'],
         pointer: { show: false },
+        cursor: 'pointer',
         progress: {
           show: true,
           roundCap: true,
           width,
           itemStyle: {
+            opacity: selected && selected !== r.name ? 0.3 : 1,
             color: new echarts.graphic.LinearGradient(0, 0, 1, 1, [{ offset: 0, color: r.color[0] }, { offset: 1, color: r.color[1] }]),
             shadowBlur: 14,
             shadowColor: r.color[0]
@@ -423,7 +485,7 @@ export class AgencySummaryComponent implements OnChanges, AfterViewInit, OnDestr
     }, true);
   }
 
-  private scopeDemographics(): DashboardParticipantRow[] {
-    return this.selectedAgency ? this.demographics.filter(d => d.agencyName === this.selectedAgency) : this.demographics;
+  private scopeDemographics(rows: DashboardParticipantRow[] = this.demographics): DashboardParticipantRow[] {
+    return this.selectedAgency ? rows.filter(d => d.agencyName === this.selectedAgency) : rows;
   }
 }

@@ -9,6 +9,26 @@
     flex-wrap: wrap;
 }
 
+/* Program status summary */
+.status-panel {
+    margin-bottom: 18px;
+}
+.status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    margin-bottom: 0;
+}
+.status-grid .kpi-head span {
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+}
+.kpi-pct {
+    margin-left: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--c1);
+    text-shadow: none;
+}
+
 /* KPI tiles double as window switches */
 .kpi-btn {
     text-align: left;

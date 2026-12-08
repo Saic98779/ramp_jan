@@ -1,0 +1,103 @@
+/* Builds on the shared HUD theme in ../dashboard-copy.component.css */
+:host {
+    display: block;
+}
+
+.ai-ask {
+    margin-bottom: 18px;
+}
+.ai-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.ai-input {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+.ai-input i {
+    position: absolute;
+    left: 14px;
+    color: var(--cyan);
+}
+.ai-input input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 40px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--text);
+    outline: none;
+    font-size: 0.95rem;
+}
+.ai-input input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
+}
+.ai-examples {
+    margin-top: 12px;
+}
+.ai-error {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    background: rgba(127, 29, 29, 0.25);
+    color: #fecaca;
+    font-size: 0.85rem;
+}
+.ai-note {
+    margin-top: 10px;
+    color: var(--text-3);
+    font-size: 0.8rem;
+}
+
+.ai-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+    gap: 18px;
+}
+.card-tools {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+.ai-kpi {
+    padding: 24px 8px 8px;
+}
+.ai-kpi .kpi-value {
+    font-size: 2.6rem;
+}
+.ai-explain {
+    margin: 10px 0 0;
+    color: var(--text-3);
+    font-size: 0.78rem;
+}
+.ai-card .table-wrap {
+    max-height: 340px;
+    overflow-y: auto;
+}
+.ai-empty {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    color: var(--text-3);
+}
+.ai-empty i {
+    font-size: 1.8rem;
+    color: var(--cyan);
+    opacity: 0.6;
+}
+.ai-empty p {
+    margin: 0;
+}
+
+@media (max-width: 767px) {
+    .ai-grid { grid-template-columns: 1fr; }
+    .ai-form { flex-direction: column; align-items: stretch; }
+}

@@ -1,12 +1,12 @@
 import { AfterViewInit, Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { exportParams, writeExport } from '../export.utils';
 import { CommonServiceService } from '@app/_services/common-service.service';
 import { APIS } from '@app/constants/constants';
 import { ToastrService } from 'ngx-toastr';
-import * as XLSX from 'xlsx';
 import { BILL_STATUSES, DashboardExpenditureRow, normaliseExpenditureRow, UNKNOWN } from '../dashboard.models';
 import {
-  alpha, BILL_STATUS_COLORS, compactInr, echarts, fillMonths, formatCount, formatInr, gradient, hudTooltip, INK, monthLabel, NEON, OTHER_GRAY, SERIES,
-  tooltipHint, tooltipLine, tooltipTitle
+  alpha, BILL_STATUS_COLORS, compactInr, echarts, formatCount, formatInr, gradient, hudTooltip, INK, monthLabel, NEON, OTHER_GRAY, SERIES,
+  onAxisClick, selectedLine, tooltipHint, tooltipLine, tooltipTitle, TREND_MONTHS
 } from '../hud-chart.utils';
 
 type Dim = 'agencyName' | 'activityName' | 'expenseHead' | 'source' | 'expenditureType' | 'billStatus' | 'paymentMode';
@@ -69,6 +69,9 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
   visibleMatrix: MatrixRow[] = [];
   pagedMatrix: MatrixRow[] = [];
   tableSearch = '';
+  /** Month (yyyy-MM) picked on the monthly chart; filters every other chart and the table. */
+  selectedMonth: string | null = null;
+  readonly monthLabel = monthLabel;
   sortKey: keyof MatrixRow = 'amount';
   sortDir: 'asc' | 'desc' = 'desc';
   page = 0;
@@ -84,6 +87,7 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
   private filtered: DashboardExpenditureRow[] = [];
   private headColors = new Map<string, string>();
   private charts = {} as Record<ChartKey, echarts.ECharts>;
+  private trendMonths: string[] = [];
   private resizeObserver?: ResizeObserver;
   private viewReady = false;
 
@@ -117,6 +121,7 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
     bind('status', 'billStatus');
     bind('agencyHead', 'expenseHead', p => p.seriesName);
     if (!this.isAgencyUser) bind('agency', 'agencyName');
+    onAxisClick(this.charts.trend, i => this.zone.run(() => this.toggleMonth(this.trendMonths[i] ?? null)));
     this.viewReady = true;
     this.renderCharts();
   }
@@ -158,8 +163,14 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
     this.setFilter(dim, this.filters[dim] === value ? null : value);
   }
 
+  toggleMonth(month: string | null): void {
+    this.selectedMonth = !month || this.selectedMonth === month ? null : month;
+    this.applyFilters();
+  }
+
   clearFilters(): void {
     this.dims.forEach(d => this.filters[d] = null);
+    this.selectedMonth = null;
     this.applyFilters();
   }
 
@@ -167,11 +178,14 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
     return this.dims.filter(d => this.filters[d]).map(d => ({ dim: d, value: this.filters[d] as string }));
   }
 
-  private matches(r: DashboardExpenditureRow, except?: Dim): boolean {
-    return this.dims.every(d => d === except || !this.filters[d] || r[d] === this.filters[d]);
+  private matches(r: DashboardExpenditureRow, except?: Dim | 'month'): boolean {
+    return (except === 'month' || !this.selectedMonth || r.month === this.selectedMonth)
+      && this.dims.every(d => d === except || !this.filters[d] || r[d] === this.filters[d]);
   }
 
   private applyFilters(): void {
+    // A month picked before the date range changed may no longer exist.
+    if (this.selectedMonth && !this.rows.some(r => r.month === this.selectedMonth)) this.selectedMonth = null;
     this.filtered = this.rows.filter(r => this.matches(r));
     this.dims.forEach(d => {
       const values = new Set(this.rows.filter(r => this.matches(r, d)).map(r => r[d] as string));
@@ -293,10 +307,10 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
     const header = ['S.No', 'Agency', 'Head of Expense', 'Program Bills (INR)', 'Bulk Allocation (INR)', 'Total (INR)', 'Bills', 'Approved (INR)', 'Share of Total %'];
     const body = this.visibleMatrix.map((m, i) => [i + 1, m.agencyName, m.expenseHead, round(m.programBills), round(m.bulk), round(m.amount),
       m.bills, round(m.approved), round(this.share(m.amount, this.kpis.total))]);
-    const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Training Expenditure');
-    XLSX.writeFile(workbook, 'Training_Expenditure_Summary.xlsx');
+    const dims = this.isAgencyUser ? this.dims.filter(d => d !== 'agencyName') : this.dims;
+    const params = exportParams(this.dateFrom, this.dateTo, dims, this.filters, this.filterLabels, this.tableSearch);
+    if (this.selectedMonth) params.push(['Month', monthLabel(this.selectedMonth)]);
+    writeExport('Training_Expenditure_Summary.xlsx', 'Training Expenditure', 'Dashboard - Training Expenditure Summary', params, header, body);
   }
 
   // ---------- charts ----------
@@ -543,9 +557,11 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
 
   private renderTrend(): void {
     const map = new Map<string, number>();
-    this.filtered.forEach(r => { if (r.month) map.set(r.month, (map.get(r.month) || 0) + r.amount); });
-    const known = Array.from(map.keys()).sort();
-    const months = fillMonths(known);
+    // Every filter except the picked month, so the whole timeline stays visible.
+    this.rows.filter(r => this.matches(r, 'month'))
+      .forEach(r => { if (r.month) map.set(r.month, (map.get(r.month) || 0) + r.amount); });
+    const months = TREND_MONTHS;
+    this.trendMonths = months;
     const values = months.map(m => map.get(m) || 0);
     const stops = NEON.emerald;
     this.charts.trend.setOption({
@@ -556,6 +572,7 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
         axisPointer: { type: 'line', lineStyle: { color: stops[0], type: 'dashed', opacity: 0.6 } },
         formatter: (ps: any[]) => tooltipTitle(monthLabel(months[ps[0].dataIndex]))
           + tooltipLine('Expenditure', formatInr(ps[0].value), true)
+          + tooltipHint(this.selectedMonth === months[ps[0].dataIndex] ? 'Click to clear the month filter' : 'Click to filter to this month')
       }),
       xAxis: {
         type: 'category',
@@ -572,9 +589,9 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
       },
       dataZoom: months.length > 12
         ? [
-          { type: 'inside', startValue: months.length - 18, endValue: months.length - 1 },
+          { type: 'inside', startValue: 0, endValue: months.length - 1 },
           {
-            type: 'slider', height: 18, bottom: 8, startValue: months.length - 18, endValue: months.length - 1, showDetail: false,
+            type: 'slider', height: 18, bottom: 8, startValue: 0, endValue: months.length - 1, showDetail: false,
             borderColor: 'rgba(148,163,184,0.15)', backgroundColor: 'rgba(15,23,42,0.6)', fillerColor: 'rgba(52,211,153,0.15)',
             handleStyle: { color: stops[0], borderColor: stops[0] }, moveHandleStyle: { color: stops[0] }
           }
@@ -589,6 +606,7 @@ export class ExpenditureSummaryComponent implements OnChanges, AfterViewInit, On
         symbolSize: 8,
         lineStyle: { width: 3, color: gradient(stops), shadowBlur: 16, shadowColor: stops[0] },
         itemStyle: { color: stops[0], borderColor: '#060b18', borderWidth: 2 },
+        markLine: selectedLine(this.selectedMonth, stops[0], this.selectedMonth ? monthLabel(this.selectedMonth) : ''),
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: alpha(stops[0], 0.35) },

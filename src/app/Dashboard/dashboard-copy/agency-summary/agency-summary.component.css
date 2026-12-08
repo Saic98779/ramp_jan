@@ -131,6 +131,17 @@
     background: rgba(15, 23, 42, 0.6);
     border: 1px solid rgba(148, 163, 184, 0.1);
 }
+.rings-legend li {
+    cursor: pointer;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+.rings-legend li:hover,
+.rings-legend li.on {
+    border-color: var(--c1);
+}
+.rings-legend li.dim {
+    opacity: 0.45;
+}
 .rl-dot {
     width: 10px;
     height: 10px;

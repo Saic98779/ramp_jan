@@ -143,3 +143,48 @@ export function monthLabel(ym: string): string {
   const [y, m] = ym.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'short', year: '2-digit' });
 }
+
+/**
+ * Calls back with the x-axis category index for a click anywhere inside the plot area, not just on a symbol.
+ * Line/area charts hide their symbols, so series clicks alone would almost never fire.
+ */
+export function onAxisClick(chart: echarts.ECharts, callback: (index: number) => void): void {
+  chart.getZr().on('click', (e: any) => {
+    const point = [e.offsetX, e.offsetY];
+    if (!chart.containPixel({ gridIndex: 0 }, point)) return;
+    const index = Math.round((chart.convertFromPixel({ xAxisIndex: 0 }, point) as any) as number);
+    if (Number.isFinite(index) && index >= 0) callback(index);
+  });
+  chart.getZr().on('mousemove', (e: any) => {
+    chart.getZr().setCursorStyle(chart.containPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY]) ? 'pointer' : 'default');
+  });
+}
+
+/** Translucent band marking the selected category on a category x-axis. */
+export function selectedBand(label: string | null, color: string): any {
+  return label ? {
+    silent: true,
+    itemStyle: { color: alpha(color, 0.14), borderColor: alpha(color, 0.6), borderWidth: 1 },
+    data: [[{ xAxis: label }, { xAxis: label }]]
+  } : undefined;
+}
+
+/** Dashed vertical marker for the selected category on a line chart (boundaryGap false, so a band would have no width). */
+export function selectedLine(label: string | null, color: string, text = ''): any {
+  return label ? {
+    silent: true,
+    symbol: 'none',
+    lineStyle: { color, type: 'dashed', width: 2 },
+    label: { show: !!text, formatter: text, color: '#fff', backgroundColor: alpha(color, 0.85), padding: [2, 6], borderRadius: 4, fontSize: 10 },
+    data: [{ xAxis: label }]
+  } : undefined;
+}
+
+/** Monthly trend charts always show this window: April 2024 to March 2028 (FY 2024-25 to FY 2027-28). */
+export const TREND_START = '2024-04';
+export const TREND_END = '2028-03';
+export const TREND_MONTHS: string[] = fillMonths([TREND_START, TREND_END]);
+
+export function inTrendWindow(ym: string | null): boolean {
+  return !!ym && ym >= TREND_START && ym <= TREND_END;
+}

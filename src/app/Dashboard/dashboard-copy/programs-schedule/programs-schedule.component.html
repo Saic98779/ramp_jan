@@ -16,10 +16,13 @@
             </label>
         </ng-container>
     </div>
-    <div class="chips" *ngIf="activeFilters.length || selectedDay || window !== 'all'">
+    <div class="chips" *ngIf="activeFilters.length || selectedDay || selectedWeekday !== null || window !== 'all'">
         <span class="chips-label">Showing</span>
         <button type="button" class="chip" *ngIf="window !== 'all'" (click)="setWindow('all')">
             <span>Window</span> {{ windowLabel }} <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="chip" *ngIf="selectedWeekday !== null" (click)="selectWeekday(null)">
+            <span>Weekday</span> {{ weekdayNames[selectedWeekday!] }} <i class="fas fa-times"></i>
         </button>
         <button type="button" class="chip" *ngIf="selectedDay" (click)="selectDay(null)">
             <span>Day</span> {{ selectedDay | date:'d MMM yyyy' }} <i class="fas fa-times"></i>
@@ -29,6 +32,24 @@
             <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
         </button>
         <button type="button" class="text-btn" (click)="clearFilters()">Clear all</button>
+    </div>
+</div>
+
+<!-- Program status summary -->
+<div class="panel status-panel">
+    <div class="panel-head">
+        <div><h2>Program status summary</h2><p>Programs by status · % of total programs scheduled</p></div>
+    </div>
+    <div class="kpi-grid status-grid">
+        <div class="kpi" *ngFor="let c of statusCards" [style.--c1]="c.c1" [style.--c2]="c.c2">
+            <div class="kpi-head"><i class="fas" [ngClass]="c.icon"></i><span>{{ c.label }}</span></div>
+            <div class="kpi-value">
+                {{ summaryLoading ? '…' : formatCount(statusSummary[c.key] || 0) }}
+                <small class="kpi-pct">{{ statusShare(c.key) | number:'1.0-1' }}%</small>
+            </div>
+            <div class="kpi-bar"><i [style.width.%]="statusShare(c.key)"></i></div>
+            <div class="kpi-foot">{{ c.key === 'programScheduled' ? 'all programs in range' : 'of total scheduled' }}</div>
+        </div>
     </div>
 </div>
 
@@ -107,7 +128,7 @@
 
     <div class="panel span-5">
         <div class="panel-head">
-            <div><h2>Programs by weekday</h2><p>Which days programs start on</p></div>
+            <div><h2>Programs by weekday</h2><p>Which days programs start on · click a day to list its programs</p></div>
         </div>
         <div #weekdayChart class="chart h-380"></div>
     </div>

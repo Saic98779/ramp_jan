@@ -47,6 +47,8 @@
                         <i class="fas fa-rupee-sign"></i> Training expenditure</button>
                     <button type="button" role="tab" [attr.aria-selected]="view === 'nonTraining'" [class.on]="view === 'nonTraining'" (click)="view = 'nonTraining'">
                         <i class="fas fa-briefcase"></i> Non-training expenditure</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'ai'" [class.on]="view === 'ai'" (click)="view = 'ai'">
+                        <i class="fas fa-magic"></i> AI insights</button>
                 </div>
                 <div class="seg" role="group" aria-label="Date range">
                     <button type="button" *ngFor="let p of presets" [class.on]="activePreset === p.key" (click)="applyPreset(p.key)">{{ p.label }}</button>
@@ -71,8 +73,11 @@
                     </label>
                 </ng-container>
             </div>
-            <div class="chips" *ngIf="view === 'overview' && activeFilters.length">
+            <div class="chips" *ngIf="view === 'overview' && (activeFilters.length || selectedMonth)">
                 <span class="chips-label">Filtered by</span>
+                <button type="button" class="chip" *ngIf="selectedMonth" (click)="toggleMonth(null)" aria-label="Remove month filter">
+                    <span>Month</span> {{ monthLabel(selectedMonth) }} <i class="fas fa-times"></i>
+                </button>
                 <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
                         [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
                     <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
@@ -148,6 +153,20 @@
                 <div #pipelineChart class="chart h-380"></div>
             </div>
 
+            <div class="panel span-6">
+                <div class="panel-head">
+                    <div><h2>Programs by status</h2><p>Programs currently at each status · click a bar to filter</p></div>
+                </div>
+                <div #statusProgramsChart class="chart h-340"></div>
+            </div>
+
+            <div class="panel span-6">
+                <div class="panel-head">
+                    <div><h2>Programs by type</h2><p>By type of activity · click a slice to filter</p></div>
+                </div>
+                <div #typeProgramsChart class="chart h-340"></div>
+            </div>
+
             <div class="panel span-8" [class.d-none]="isAgencyUser">
                 <div class="panel-head">
                     <div><h2>Expenditure share by agency</h2><p>Tile size = spend · click a tile to filter</p></div>
@@ -157,14 +176,14 @@
 
             <div class="panel span-4 gauge-panel" [class.span-12]="isAgencyUser">
                 <div class="panel-head">
-                    <div><h2>Expenditure approval rate</h2><p>Programs at or beyond "Expenditure Approved"</p></div>
+                    <div><h2>Expenditure approval rate</h2><p>Programs at or beyond "Expenditure Approved" · click to filter</p></div>
                 </div>
                 <div #gaugeChart class="chart h-300"></div>
             </div>
 
             <div class="panel span-12">
                 <div class="panel-head">
-                    <div><h2>Monthly trend</h2><p>By program start month · drag the slider to travel through time</p></div>
+                    <div><h2>Monthly trend</h2><p>By program start month · click a month to filter · drag the slider to travel through time</p></div>
                     <div class="seg" role="group" aria-label="Trend metric">
                         <button type="button" *ngFor="let m of trendMetrics" [class.on]="trendMetric === m.key" (click)="setTrendMetric(m.key)">{{ m.label }}</button>
                     </div>
@@ -176,7 +195,7 @@
                 <div class="panel-head">
                     <div><h2>Program flow</h2><p>How each agency's programs spread across activities · hover a band to trace it · click a node to filter</p></div>
                 </div>
-                <div #flowChart class="chart h-460"></div>
+                <div #flowChart class="chart" [style.height.px]="flowHeight"></div>
             </div>
 
             <div class="panel span-5">
@@ -188,7 +207,14 @@
 
             <div class="panel span-7">
                 <div class="panel-head">
-                    <div><h2>Programs by district</h2><p>Click a bar to filter by district</p></div>
+                    <div><h2>Programs by district</h2><p>Pick a district or click a bar to filter</p></div>
+                    <label class="select panel-select" [class.active]="filters.district">
+                        <span>District</span>
+                        <select [ngModel]="filters.district" (ngModelChange)="setFilter('district', $event)" aria-label="Filter by district">
+                            <option [ngValue]="null">All districts</option>
+                            <option *ngFor="let o of options.district" [ngValue]="o">{{ o }}</option>
+                        </select>
+                    </label>
                 </div>
                 <div #districtChart class="chart h-380"></div>
             </div>
@@ -286,5 +312,9 @@
         <!-- Non-training expenditure page (loads its own spend and budget rows) -->
         <app-non-training-summary *ngIf="view === 'nonTraining'" [dateFrom]="dateFrom" [dateTo]="dateTo"
                                   [isAgencyUser]="isAgencyUser" [agencyId]="loginsessionDetails?.agencyId ?? null"></app-non-training-summary>
+
+        <!-- AI insights: charts generated from a question (spec from OpenAI via the backend, numbers from the loaded data) -->
+        <app-ai-insights *ngIf="view === 'ai'" [facts]="facts" [demographics]="demographics"
+                         [loading]="loading || loadingDemographics"></app-ai-insights>
     </section>
 </main>

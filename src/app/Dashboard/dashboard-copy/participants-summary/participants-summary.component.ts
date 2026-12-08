@@ -44,6 +44,8 @@ export class ParticipantsSummaryComponent implements OnChanges, AfterViewInit, O
   private filtered: DashboardParticipantRow[] = [];
   private categoryColors = new Map<string, string>();
   private charts = {} as Record<ChartKey, echarts.ECharts>;
+  private heatCats: string[] = [];
+  private heatTypes: string[] = [];
   private resizeObserver?: ResizeObserver;
   private viewReady = false;
 
@@ -74,6 +76,10 @@ export class ParticipantsSummaryComponent implements OnChanges, AfterViewInit, O
     bind('disability', 'disability');
     bind('gender', 'gender');
     if (!this.isAgencyUser) bind('agency', 'agencyName');
+    this.charts.heatmap.on('click', (p: any) => {
+      if (p.componentType !== 'series') return;
+      this.zone.run(() => this.selectCell(this.heatCats[p.value[1]], this.heatTypes[p.value[0]]));
+    });
     this.viewReady = true;
     this.renderCharts();
   }
@@ -92,6 +98,14 @@ export class ParticipantsSummaryComponent implements OnChanges, AfterViewInit, O
 
   toggleFilter(dim: Dim, value: string): void {
     this.setFilter(dim, this.filters[dim] === value ? null : value);
+  }
+
+  /** Heatmap click: focus on one category x organization type pair, or clear it when clicked again. */
+  selectCell(category: string, orgType: string): void {
+    const same = this.filters.category === category && this.filters.organizationType === orgType;
+    this.filters.category = same ? null : category;
+    this.filters.organizationType = same ? null : orgType;
+    this.applyFilters();
   }
 
   clearFilters(): void {
@@ -367,6 +381,9 @@ export class ParticipantsSummaryComponent implements OnChanges, AfterViewInit, O
     // Social category x organization type, over the fully filtered rows. Brighter = more participants.
     const cats = this.totalsBy(this.filtered, 'category').map(r => r[0]);
     const types = this.totalsBy(this.filtered, 'organizationType').map(r => r[0]);
+    this.heatCats = cats;
+    this.heatTypes = types;
+    const focused = this.filters.category && this.filters.organizationType;
     const cell = new Map<string, number>();
     this.filtered.forEach(r => {
       const k = `${r.category}|${r.organizationType}`;
@@ -384,6 +401,7 @@ export class ParticipantsSummaryComponent implements OnChanges, AfterViewInit, O
         formatter: (p: any) => tooltipTitle(`${cats[p.value[1]]} · ${types[p.value[0]]}`)
           + tooltipLine('Participants', formatCount(p.value[2]), true)
           + tooltipLine('Share of all shown', `${this.share(p.value[2], this.kpis.total).toFixed(1)}%`, false)
+          + tooltipHint(focused ? 'Click to clear the category and organization type filters' : 'Click to filter to this combination')
       }),
       xAxis: {
         type: 'category',
@@ -416,6 +434,7 @@ export class ParticipantsSummaryComponent implements OnChanges, AfterViewInit, O
       },
       series: [{
         type: 'heatmap',
+        cursor: 'pointer',
         data,
         itemStyle: { borderColor: '#0d162d', borderWidth: 3, borderRadius: 6 },
         label: {

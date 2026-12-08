@@ -11,8 +11,11 @@
             </label>
         </ng-container>
     </div>
-    <div class="chips" *ngIf="activeFilters.length">
+    <div class="chips" *ngIf="activeFilters.length || selectedMonth">
         <span class="chips-label">Filtered by</span>
+        <button type="button" class="chip" *ngIf="selectedMonth" (click)="toggleMonth(null)" aria-label="Remove month filter">
+            <span>Month</span> {{ monthLabel(selectedMonth) }} <i class="fas fa-times"></i>
+        </button>
         <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
                 [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
             <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
@@ -78,7 +81,7 @@
         <div class="panel-head">
             <div>
                 <h2>Budget utilisation</h2>
-                <p>Spend in the financial year against the budget set in non-training targets</p>
+                <p>Spend in the financial year against the budget set in non-training targets · click the gauge to switch year</p>
             </div>
             <div class="seg" role="group" aria-label="Financial year" *ngIf="fys.length">
                 <button type="button" *ngFor="let y of fys" [class.on]="fy === y" (click)="setFy(y)">{{ fyLabel(y) }}</button>
@@ -116,7 +119,7 @@
 
     <div class="panel span-12">
         <div class="panel-head">
-            <div><h2>Monthly non-training expenditure</h2><p>By bill / payment date, stacked by category · drag the slider to move through time</p></div>
+            <div><h2>Monthly non-training expenditure</h2><p>By bill / payment date, stacked by category · click a month to filter · drag the slider to move through time</p></div>
         </div>
         <div #trendChart class="chart h-340"></div>
     </div>

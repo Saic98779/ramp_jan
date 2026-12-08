@@ -11,8 +11,11 @@
             </label>
         </ng-container>
     </div>
-    <div class="chips" *ngIf="activeFilters.length">
+    <div class="chips" *ngIf="activeFilters.length || selectedMonth">
         <span class="chips-label">Filtered by</span>
+        <button type="button" class="chip" *ngIf="selectedMonth" (click)="toggleMonth(null)" aria-label="Remove month filter">
+            <span>Month</span> {{ monthLabel(selectedMonth) }} <i class="fas fa-times"></i>
+        </button>
         <button type="button" class="chip" *ngFor="let f of activeFilters" (click)="setFilter(f.dim, null)"
                 [attr.aria-label]="'Remove ' + filterLabels[f.dim] + ' filter'">
             <span>{{ filterLabels[f.dim] }}</span> {{ f.value }} <i class="fas fa-times"></i>
@@ -112,7 +115,7 @@
 
     <div class="panel span-8">
         <div class="panel-head">
-            <div><h2>Monthly expenditure</h2><p>By program start month · drag the slider to move through time</p></div>
+            <div><h2>Monthly expenditure</h2><p>By program start month · click a month to filter · drag the slider to move through time</p></div>
         </div>
         <div #trendChart class="chart h-300"></div>
     </div>

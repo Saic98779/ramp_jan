@@ -1,0 +1,42 @@
+<!-- Ask -->
+<div class="panel ai-ask">
+    <div class="panel-head">
+        <div>
+            <h2>Ask the dashboard</h2>
+            <p>Describe the chart you want · built from the dashboard data for the selected date range</p>
+        </div>
+        <button type="button" class="text-btn" *ngIf="cards.length" (click)="clearAll()">Clear all charts</button>
+    </div>
+
+    <form class="ai-form" (ngSubmit)="ask()">
+        <label class="ai-input">
+            <i class="fas fa-magic"></i>
+            <input type="text" name="query" [(ngModel)]="query" [maxlength]="maxQuery" [disabled]="asking"
+                   placeholder="e.g. Top 10 districts by participants in 2025, as a horizontal bar chart"
+                   aria-label="Describe a chart">
+        </label>
+        <button type="submit" class="hud-btn wide" [disabled]="asking || !query.trim()">
+            <i class="fas" [ngClass]="asking ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+            {{ asking ? 'Generating…' : 'Generate' }}
+        </button>
+    </form>
+
+    <div class="chips ai-examples">
+        <span class="chips-label">Try</span>
+        <button type="button" class="chip" *ngFor="let e of examples" [disabled]="asking" (click)="ask(e)">{{ e }}</button>
+    </div>
+
+    <div class="ai-error" *ngIf="error" role="alert"><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
+    <div class="ai-note" *ngIf="loading">Loading dashboard data…</div>
+</div>
+
+<!-- Generated charts, newest first -->
+<div class="ai-grid">
+    <app-ai-chart-card *ngFor="let c of cards; trackBy: trackById" [card]="c" (remove)="remove($event)"></app-ai-chart-card>
+</div>
+
+<div class="panel empty ai-empty" *ngIf="!cards.length && !asking">
+    <i class="fas fa-chart-pie"></i>
+    <p>Ask a question above to generate a chart. Only the question and the list of field names and values are sent to the AI;
+        the numbers are calculated here from your dashboard data.</p>
+</div>

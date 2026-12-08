@@ -53,13 +53,25 @@
     </div>
 </div>
 
+<!-- Participant filters picked on the charts -->
+<div class="chips" *ngIf="selectedCategory || selectedInclusion">
+    <span class="chips-label">Participants filtered by</span>
+    <button type="button" class="chip" *ngIf="selectedCategory" (click)="toggleCategory(null)" aria-label="Remove category filter">
+        <span>Category</span> {{ selectedCategory }} <i class="fas fa-times"></i>
+    </button>
+    <button type="button" class="chip" *ngIf="selectedInclusion" (click)="toggleInclusion(null)" aria-label="Remove inclusion filter">
+        <span>Group</span> {{ selectedInclusion }} <i class="fas fa-times"></i>
+    </button>
+    <button type="button" class="text-btn" (click)="clearParticipantFilters()">Clear all</button>
+</div>
+
 <!-- Charts -->
 <div class="grid">
     <div class="panel span-5">
         <div class="panel-head">
             <div>
                 <h2>Agency profile</h2>
-                <p>{{ selectedAgency ? 'Selected agency vs the average agency' : 'Three largest agencies' }} · each axis scaled to the best agency</p>
+                <p>{{ selectedAgency ? 'Selected agency vs the average agency' : 'Three largest agencies' }} · each axis scaled to the best agency{{ isAgencyUser ? '' : ' · click a shape to select' }}</p>
             </div>
         </div>
         <div #radarChart class="chart h-420"></div>
@@ -74,32 +86,36 @@
 
     <div class="panel span-6">
         <div class="panel-head">
-            <div><h2>Social category</h2><p>Share of {{ selectedAgency || 'all' }} participants</p></div>
+            <div><h2>Social category</h2><p>Share of {{ selectedAgency || 'all' }} participants · click a bar to filter</p></div>
         </div>
         <div #categoryChart class="chart h-300"></div>
     </div>
 
     <div class="panel span-6">
         <div class="panel-head">
-            <div><h2>Inclusion</h2><p>Share of {{ selectedAgency || 'all' }} participants</p></div>
+            <div><h2>Inclusion</h2><p>Share of {{ selectedAgency || 'all' }}{{ selectedCategory ? ' ' + selectedCategory : '' }} participants · click a ring to filter</p></div>
         </div>
         <div class="rings-layout">
             <div #ringsChart class="chart h-300 rings-chart"></div>
             <ul class="rings-legend">
-                <li style="--c1:#f472b6">
+                <li style="--c1:#f472b6" [class.on]="selectedInclusion === 'Women'" [class.dim]="selectedInclusion && selectedInclusion !== 'Women'"
+                    (click)="toggleInclusion('Women')">
                     <span class="rl-dot"></span>
                     <span class="rl-label">Women</span>
-                    <span class="rl-value">{{ scope.womenShare | number:'1.0-1' }}%</span>
+                    <span class="rl-value">{{ ringShares['Women'] | number:'1.0-1' }}%</span>
                 </li>
-                <li style="--c1:#fbbf24">
+                <li style="--c1:#fbbf24" [class.on]="selectedInclusion === 'Aspirants'" [class.dim]="selectedInclusion && selectedInclusion !== 'Aspirants'"
+                    (click)="toggleInclusion('Aspirants')">
                     <span class="rl-dot"></span>
                     <span class="rl-label">Aspirants <small>(no enterprise yet)</small></span>
-                    <span class="rl-value">{{ scope.aspirantShare | number:'1.0-1' }}%</span>
+                    <span class="rl-value">{{ ringShares['Aspirants'] | number:'1.0-1' }}%</span>
                 </li>
-                <li style="--c1:#34d399">
+                <li style="--c1:#34d399" [class.on]="selectedInclusion === 'Persons with disability'"
+                    [class.dim]="selectedInclusion && selectedInclusion !== 'Persons with disability'"
+                    (click)="toggleInclusion('Persons with disability')">
                     <span class="rl-dot"></span>
                     <span class="rl-label">Persons with disability</span>
-                    <span class="rl-value">{{ scope.pwdShare | number:'1.0-1' }}%</span>
+                    <span class="rl-value">{{ ringShares['Persons with disability'] | number:'1.0-1' }}%</span>
                 </li>
             </ul>
         </div>

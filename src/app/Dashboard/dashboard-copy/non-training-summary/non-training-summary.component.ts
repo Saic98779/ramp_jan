@@ -1,15 +1,16 @@
 import { AfterViewInit, Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { exportParams, writeExport } from '../export.utils';
 import { CommonServiceService } from '@app/_services/common-service.service';
 import { APIS } from '@app/constants/constants';
 import { ToastrService } from 'ngx-toastr';
-import * as XLSX from 'xlsx';
 import {
   BILL_STATUSES, DashboardBudgetRow, DashboardNonTrainingRow, fyLabel, NON_TRAINING_CATEGORIES, normaliseBudgetRow,
   normaliseNonTrainingRow
 } from '../dashboard.models';
 import {
-  alpha, BILL_STATUS_COLORS, compactInr, echarts, fillMonths, formatCount, formatInr, gradient, hudTooltip, INK, monthLabel,
-  NEON, OTHER_GRAY, SERIES, tooltipHint, tooltipLine, tooltipTitle
+  alpha, BILL_STATUS_COLORS, compactInr, echarts, formatCount, formatInr, gradient, hudTooltip, INK, monthLabel,
+  NEON, OTHER_GRAY, SERIES,
+  onAxisClick, selectedLine, tooltipHint, tooltipLine, tooltipTitle, TREND_MONTHS
 } from '../hud-chart.utils';
 
 type Dim = 'agencyName' | 'activityName' | 'subActivityName' | 'category' | 'billStatus' | 'paymentMode';
@@ -82,6 +83,9 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
   visibleMatrix: MatrixRow[] = [];
   pagedMatrix: MatrixRow[] = [];
   tableSearch = '';
+  /** Month (yyyy-MM) picked on the monthly chart; filters every other chart and the table. */
+  selectedMonth: string | null = null;
+  readonly monthLabel = monthLabel;
   sortKey: keyof MatrixRow = 'amount';
   sortDir: 'asc' | 'desc' = 'desc';
   page = 0;
@@ -96,6 +100,7 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
 
   private filtered: DashboardNonTrainingRow[] = [];
   private charts = {} as Record<ChartKey, echarts.ECharts>;
+  private trendMonths: string[] = [];
   private resizeObserver?: ResizeObserver;
   private viewReady = false;
 
@@ -132,6 +137,11 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
     this.charts.subActivity.on('click', (p: any) => {
       if (p.data && !p.data.children) this.zone.run(() => this.toggleFilter('subActivityName', p.name));
     });
+    this.charts.gauge.on('click', () => {
+      const next = this.nextFy();
+      if (next !== null) this.zone.run(() => this.setFy(next));
+    });
+    onAxisClick(this.charts.trend, i => this.zone.run(() => this.toggleMonth(this.trendMonths[i] ?? null)));
     this.viewReady = true;
     this.renderCharts();
   }
@@ -184,9 +194,21 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
     this.setFilter(dim, this.filters[dim] === value ? null : value);
   }
 
+  toggleMonth(month: string | null): void {
+    this.selectedMonth = !month || this.selectedMonth === month ? null : month;
+    this.applyFilters();
+  }
+
   clearFilters(): void {
     this.dims.forEach(d => this.filters[d] = null);
+    this.selectedMonth = null;
     this.applyFilters();
+  }
+
+  /** The financial year after the current one (wrapping), or null when there is only one. */
+  private nextFy(): number | null {
+    if (this.fys.length < 2 || this.fy === null) return null;
+    return this.fys[(this.fys.indexOf(this.fy) + 1) % this.fys.length];
   }
 
   setFy(fy: number): void {
@@ -200,8 +222,9 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
     return this.dims.filter(d => this.filters[d]).map(d => ({ dim: d, value: this.filters[d] as string }));
   }
 
-  private matches(r: DashboardNonTrainingRow, except?: Dim): boolean {
-    return this.dims.every(d => d === except || !this.filters[d] || r[d] === this.filters[d]);
+  private matches(r: DashboardNonTrainingRow, except?: Dim | 'month'): boolean {
+    return (except === 'month' || !this.selectedMonth || r.month === this.selectedMonth)
+      && this.dims.every(d => d === except || !this.filters[d] || r[d] === this.filters[d]);
   }
 
   /** Budgets only carry agency/activity/sub-activity, so only those filters apply to them. */
@@ -211,6 +234,8 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
   }
 
   private applyFilters(): void {
+    // A month picked before the date range changed may no longer exist.
+    if (this.selectedMonth && !this.rows.some(r => r.month === this.selectedMonth)) this.selectedMonth = null;
     this.filtered = this.rows.filter(r => this.matches(r));
     this.dims.forEach(d => {
       const values = new Set(this.rows.filter(r => this.matches(r, d)).map(r => r[d] as string));
@@ -233,7 +258,7 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
 
   private computeUtilisation(): void {
     const budget = this.budgets.filter(b => b.fy === this.fy && this.budgetMatches(b)).reduce((a, b) => a + b.budget, 0);
-    const spend = this.filtered.filter(r => r.fy === this.fy).reduce((a, r) => a + r.amount, 0);
+    const spend = this.rows.filter(r => r.fy === this.fy && this.matches(r, 'month')).reduce((a, r) => a + r.amount, 0);
     this.utilisation = { budget, spend, pct: budget ? (spend / budget) * 100 : 0 };
   }
 
@@ -318,10 +343,10 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
       'Travel & Transport (INR)', 'Consumables (INR)', 'Total (INR)', 'Entries'];
     const body = this.visibleMatrix.map((m, i) => [i + 1, m.agencyName, m.activityName, m.subActivityName, round(m.bills),
       round(m.salaries), round(m.travel), round(m.consumables), round(m.amount), m.entries]);
-    const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Non-Training Expenditure');
-    XLSX.writeFile(workbook, 'Non_Training_Expenditure_Summary.xlsx');
+    const dims = this.isAgencyUser ? this.dims.filter(d => d !== 'agencyName') : this.dims;
+    const params = exportParams(this.dateFrom, this.dateTo, dims, this.filters, this.filterLabels, this.tableSearch);
+    if (this.selectedMonth) params.push(['Month', monthLabel(this.selectedMonth)]);
+    writeExport('Non_Training_Expenditure_Summary.xlsx', 'Non-Training Expenditure', 'Dashboard - Non-Training Expenditure Summary', params, header, body);
   }
 
   // ---------- charts ----------
@@ -560,8 +585,18 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
     const v = Math.round(this.utilisation.pct * 10) / 10;
     const over = v > 100;
     const stops = over ? ['#f87171', '#d03b3b'] : NEON.emerald;
+    const next = this.nextFy();
     this.charts.gauge.setOption({
+      tooltip: hudTooltip({
+        trigger: 'item',
+        formatter: () => tooltipTitle(`Budget utilisation · ${this.fy ? fyLabel(this.fy) : ''}`)
+          + tooltipLine('Budget', formatInr(this.utilisation.budget), false)
+          + tooltipLine('Spent', formatInr(this.utilisation.spend), false)
+          + tooltipLine('Utilised', `${v}%`, true)
+          + (next !== null ? tooltipHint(`Click to switch to ${fyLabel(next)}`) : '')
+      }),
       series: [{
+        cursor: next !== null ? 'pointer' : 'default',
         type: 'gauge',
         startAngle: 210,
         endAngle: -30,
@@ -661,10 +696,13 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
 
   private renderTrend(): void {
     // Monthly spend stacked by category (same scale, so one axis is honest).
-    const months = fillMonths(Array.from(new Set(this.filtered.filter(r => r.month).map(r => r.month as string))).sort());
-    const cats = NON_TRAINING_CATEGORIES.filter(c => this.filtered.some(r => r.category === c));
+    // Every filter except the picked month, so the whole timeline stays visible.
+    const rows = this.rows.filter(r => this.matches(r, 'month'));
+    const months = TREND_MONTHS;
+    this.trendMonths = months;
+    const cats = NON_TRAINING_CATEGORIES.filter(c => rows.some(r => r.category === c));
     const cell = new Map<string, number>();
-    this.filtered.forEach(r => {
+    rows.forEach(r => {
       if (!r.month) return;
       const k = `${r.month}|${r.category}`;
       cell.set(k, (cell.get(k) || 0) + r.amount);
@@ -680,7 +718,8 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
           const total = ps.reduce((a, p) => a + (p.value || 0), 0);
           return tooltipTitle(monthLabel(months[ps[0].dataIndex]))
             + ps.filter(p => p.value).map(p => tooltipLine(p.seriesName, compactInr(p.value), false)).join('')
-            + tooltipLine('Total', formatInr(total), true);
+            + tooltipLine('Total', formatInr(total), true)
+            + tooltipHint(this.selectedMonth === months[ps[0].dataIndex] ? 'Click to clear the month filter' : 'Click to filter to this month');
         }
       }),
       xAxis: {
@@ -698,18 +737,19 @@ export class NonTrainingSummaryComponent implements OnChanges, AfterViewInit, On
       },
       dataZoom: months.length > 12
         ? [
-          { type: 'inside', startValue: months.length - 18, endValue: months.length - 1 },
+          { type: 'inside', startValue: 0, endValue: months.length - 1 },
           {
-            type: 'slider', height: 18, bottom: 8, startValue: months.length - 18, endValue: months.length - 1, showDetail: false,
+            type: 'slider', height: 18, bottom: 8, startValue: 0, endValue: months.length - 1, showDetail: false,
             borderColor: 'rgba(148,163,184,0.15)', backgroundColor: 'rgba(15,23,42,0.6)', fillerColor: 'rgba(34,211,238,0.12)',
             handleStyle: { color: NEON.cyan[0], borderColor: NEON.cyan[0] }, moveHandleStyle: { color: NEON.cyan[0] }
           }
         ]
         : [],
-      series: cats.map(c => ({
+      series: cats.map((c, ci) => ({
         name: c,
         type: 'line',
         stack: 'spend',
+        markLine: ci === cats.length - 1 ? selectedLine(this.selectedMonth, NEON.cyan[0], this.selectedMonth ? monthLabel(this.selectedMonth) : '') : undefined,
         smooth: 0.3,
         showSymbol: false,
         lineStyle: { width: 2, color: CATEGORY_COLORS[c] },

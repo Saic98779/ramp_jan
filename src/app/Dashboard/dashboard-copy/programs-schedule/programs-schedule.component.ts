@@ -1,8 +1,8 @@
 import { AfterViewInit, Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { exportParams, writeExport } from '../export.utils';
 import { CommonServiceService } from '@app/_services/common-service.service';
 import { APIS } from '@app/constants/constants';
 import { ToastrService } from 'ngx-toastr';
-import * as XLSX from 'xlsx';
 import { DashboardProgramRow, PIPELINE, UNKNOWN } from '../dashboard.models';
 import { echarts, formatCount, gradient, hudTooltip, INK, mix, NEON, tooltipHint, tooltipLine, tooltipTitle } from '../hud-chart.utils';
 
@@ -17,6 +17,9 @@ interface ScheduleRow extends DashboardProgramRow {
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// Monday-first order reads more naturally for a work schedule.
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const DAY_MS = 86400000;
 
 @Component({
@@ -55,8 +58,24 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
   ];
   window: Window = 'all';
   selectedDay: string | null = null;
+  /** Weekday (0 = Sunday) picked on the weekday chart; narrows the table. */
+  selectedWeekday: number | null = null;
+  readonly weekdayNames = WEEKDAY_NAMES;
 
   kpis = { total: 0, today: 0, week: 0, running: 0, past: 0, overdue: 0 };
+
+  // Program status summary (same source as the View Programs status cards)
+  readonly statusCards: { key: string; label: string; icon: string; c1: string; c2: string }[] = [
+    { key: 'programScheduled', label: 'Total programs scheduled', icon: 'fa-calendar-check', c1: '#22d3ee', c2: '#3b82f6' },
+    { key: 'programOverDue', label: 'Programs over due', icon: 'fa-exclamation-triangle', c1: '#f87171', c2: '#dc2626' },
+    { key: 'programYetBegin', label: 'Programs yet to begin', icon: 'fa-hourglass-start', c1: '#67e8f9', c2: '#0891b2' },
+    { key: 'programInProcess', label: 'Programs in-progress', icon: 'fa-play-circle', c1: '#94a3b8', c2: '#475569' },
+    { key: 'programsCompletedDataPending', label: 'Completed - data pending', icon: 'fa-clipboard-list', c1: '#fb923c', c2: '#ea580c' },
+    { key: 'programsCompleted', label: 'Completed & data uploaded', icon: 'fa-check-double', c1: '#34d399', c2: '#059669' },
+    { key: 'programExpenditureApproved', label: 'Expenditure verified', icon: 'fa-rupee-sign', c1: '#c084fc', c2: '#9333ea' }
+  ];
+  statusSummary: Record<string, number> = {};
+  summaryLoading = false;
   agenda: ScheduleRow[] = [];
   agendaIsPast = false;
 
@@ -99,6 +118,9 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
       this.resizeObserver = new ResizeObserver(() => Object.values(this.charts).forEach(c => c.resize()));
       [this.calendarEl, this.weekdayEl].forEach(el => this.resizeObserver!.observe(el.nativeElement));
     });
+    this.charts.weekday.on('click', (p: any) => {
+      if (p.componentType === 'series') this.zone.run(() => this.selectWeekday(WEEK_ORDER[p.dataIndex]));
+    });
     this.charts.calendar.on('click', (p: any) => {
       if (p.componentType === 'series') this.zone.run(() => this.selectDay(p.value[0]));
     });
@@ -114,6 +136,7 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
   // ---------- data ----------
 
   private load(): void {
+    this.loadStatusSummary();
     let url = `${APIS.dashboard.schedule}?agencyId=${this.isAgencyUser ? (this.agencyId ?? -1) : -1}`;
     if (this.dateFrom) url += `&fromDate=${this.dateFrom}`;
     if (this.dateTo) url += `&toDate=${this.dateTo}`;
@@ -143,6 +166,36 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
     });
   }
 
+  private loadStatusSummary(): void {
+    // The summary API takes dd-MM-yyyy; the dashboard range is yyyy-MM-dd.
+    const toApi = (iso: string) => iso.split('-').reverse().join('-');
+    const params: string[] = [];
+    if (this.dateFrom) params.push(`fromDate=${toApi(this.dateFrom)}`);
+    if (this.dateTo) params.push(`toDate=${toApi(this.dateTo)}`);
+    const agency = this.isAgencyUser ? (this.agencyId ?? -1) : -1;
+    const url = APIS.programCreation.programSummary + agency + (params.length ? '?' + params.join('&') : '');
+    this.summaryLoading = true;
+    this.commonService.getDataByUrl(url).subscribe({
+      next: (res: any) => {
+        this.summaryLoading = false;
+        const data = res?.data || {};
+        this.statusSummary = {};
+        this.statusCards.forEach(c => this.statusSummary[c.key] = Number(data[c.key]) || 0);
+      },
+      error: (err: any) => {
+        this.summaryLoading = false;
+        this.statusSummary = {};
+        this.toastr.error(err?.error?.message || err?.message || 'Unable to load the program status summary.', 'Programs schedule');
+      }
+    });
+  }
+
+  /** Share of total scheduled programs, 0–100. */
+  statusShare(key: string): number {
+    const total = this.statusSummary['programScheduled'] || 0;
+    return total ? Math.min(100, ((this.statusSummary[key] || 0) / total) * 100) : 0;
+  }
+
   // ---------- filters ----------
 
   setFilter(dim: Dim, value: string | null): void {
@@ -163,6 +216,13 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
     this.applyFilters();
   }
 
+  selectWeekday(day: number | null): void {
+    this.selectedWeekday = day === null || this.selectedWeekday === day ? null : day;
+    this.page = 0;
+    this.refreshTable();
+    this.renderWeekday();
+  }
+
   setYear(y: number): void {
     this.year = y;
     this.renderCalendar();
@@ -172,6 +232,7 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
     this.dims.forEach(d => this.filters[d] = null);
     this.window = 'all';
     this.selectedDay = null;
+    this.selectedWeekday = null;
     this.applyFilters();
   }
 
@@ -230,6 +291,7 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
     const q = this.tableSearch.trim().toLowerCase();
     let rows = this.base.filter(r => this.inWindow(r, this.window));
     if (this.selectedDay) rows = rows.filter(r => r.startDate === this.selectedDay);
+    if (this.selectedWeekday !== null) rows = rows.filter(r => r.start?.getDay() === this.selectedWeekday);
     if (q) {
       rows = rows.filter(r => [r.programTitle, r.agencyName, r.activityName, r.subActivityName, r.locationName, r.district, r.spocName]
         .some(v => (v || '').toLowerCase().includes(q)));
@@ -282,10 +344,12 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
     const body = this.visibleRows.map((r, i) => [i + 1, this.displayDate(r.start), this.displayDate(r.end), r.startTime || '', r.endTime || '',
       r.programTitle || '', r.agencyName, r.activityName, r.subActivityName, r.locationName || '', r.district, r.status,
       r.overdue ? 'Yes' : 'No', r.spocName || '', r.spocContactNo || '', r.participants]);
-    const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Programs Schedule');
-    XLSX.writeFile(workbook, 'Programs_Schedule.xlsx');
+    const dims = this.isAgencyUser ? this.dims.filter(d => d !== 'agencyName') : this.dims;
+    const params = exportParams(this.dateFrom, this.dateTo, dims, this.filters, this.filterLabels, this.tableSearch);
+    params.push(['Schedule window', this.windowLabel]);
+    if (this.selectedDay) params.push(['Start day', this.displayDate(this.parseDate(this.selectedDay))]);
+    if (this.selectedWeekday !== null) params.push(['Weekday', WEEKDAY_NAMES[this.selectedWeekday]]);
+    writeExport('Programs_Schedule.xlsx', 'Programs Schedule', 'Dashboard - Programs Schedule', params, header, body);
   }
 
   // ---------- display helpers ----------
@@ -381,17 +445,18 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   private renderWeekday(): void {
-    // Monday-first order reads more naturally for a work schedule.
-    const order = [1, 2, 3, 4, 5, 6, 0];
+    const order = WEEK_ORDER;
+    const sel = this.selectedWeekday;
     const counts = order.map(d => this.base.filter(r => r.start && r.start.getDay() === d).length);
     const total = counts.reduce((a, c) => a + c, 0);
     this.charts.weekday.setOption({
       animationDuration: 900,
       tooltip: hudTooltip({
         trigger: 'item',
-        formatter: (p: any) => tooltipTitle(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][p.dataIndex])
+        formatter: (p: any) => tooltipTitle(WEEKDAY_NAMES[order[p.dataIndex]])
           + tooltipLine('Programs starting', formatCount(p.value), true)
           + tooltipLine('Share', `${total ? ((p.value / total) * 100).toFixed(1) : 0}%`, false)
+          + tooltipHint(sel === order[p.dataIndex] ? 'Click to clear the weekday filter' : 'Click to list programs starting on this weekday')
       }),
       polar: { radius: ['18%', '82%'], center: ['50%', '52%'] },
       angleAxis: {
@@ -412,7 +477,8 @@ export class ProgramsScheduleComponent implements OnChanges, AfterViewInit, OnDe
       series: [{
         type: 'bar',
         coordinateSystem: 'polar',
-        data: counts,
+        cursor: 'pointer',
+        data: counts.map((value, i) => ({ value, itemStyle: { opacity: sel !== null && sel !== order[i] ? 0.3 : 1 } })),
         roundCap: true,
         barWidth: 18,
         itemStyle: { color: gradient(NEON.violet, false), shadowBlur: 14, shadowColor: NEON.violet[0] },
