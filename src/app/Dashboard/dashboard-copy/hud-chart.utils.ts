@@ -3,7 +3,7 @@ import {
   BarChart, FunnelChart, GaugeChart, HeatmapChart, LineChart, PieChart, RadarChart, SankeyChart, TreemapChart
 } from 'echarts/charts';
 import {
-  CalendarComponent, DataZoomComponent, GraphicComponent, GridComponent, LegendComponent, PolarComponent, RadarComponent,
+  CalendarComponent, DataZoomComponent, GraphicComponent, GridComponent, LegendComponent, MarkLineComponent, PolarComponent, RadarComponent,
   TooltipComponent, VisualMapComponent
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -12,7 +12,7 @@ import { UNKNOWN } from './dashboard.models';
 echarts.use([
   BarChart, LineChart, PieChart, FunnelChart, GaugeChart, HeatmapChart, RadarChart, SankeyChart, TreemapChart,
   GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, GraphicComponent, RadarComponent, VisualMapComponent,
-  CalendarComponent, PolarComponent, CanvasRenderer
+  CalendarComponent, MarkLineComponent, PolarComponent, CanvasRenderer
 ]);
 
 export { echarts };

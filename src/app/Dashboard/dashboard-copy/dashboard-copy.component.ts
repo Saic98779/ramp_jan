@@ -8,7 +8,7 @@ import {
   inTrendWindow, monthLabel, NEON, onAxisClick, OTHER_GRAY, selectedLine, SERIES, tooltipHint, tooltipLine, TREND_MONTHS
 } from './hud-chart.utils';
 import {
-  AGENCY_ROLES, APPROVED_STAGE, DashboardFact, DashboardParticipantRow, normaliseParticipantRow, PIPELINE, UNKNOWN
+  AGENCY_ROLES, APPROVED_STAGE, countedPrograms, DashboardFact, DashboardParticipantRow, normaliseParticipantRow, PIPELINE, UNKNOWN
 } from './dashboard.models';
 
 type Dim = 'agencyName' | 'activityName' | 'subActivityName' | 'district' | 'status';
@@ -51,7 +51,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   dashboardTitle = 'Dashboard';
   userName = '';
 
-  view: 'overview' | 'agency' | 'participants' | 'schedule' | 'expenditure' | 'nonTraining' | 'ai' = 'overview';
+  view: 'overview' | 'agency' | 'participants' | 'schedule' | 'expenditure' | 'nonTraining' = 'overview';
 
   loading = false;
   error = '';
@@ -185,7 +185,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
           subActivityName: r.subActivityName || UNKNOWN,
           district: r.district || UNKNOWN,
           status: r.status || UNKNOWN,
-          programs: Number(r.programs) || 0,
+          programs: countedPrograms(r.status, Number(r.programs) || 0),
+          scheduled: Number(r.programs) || 0,
           participants: Number(r.participants) || 0,
           expenditure: Number(r.expenditure) || 0
         }));
@@ -625,7 +626,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   private renderPipeline(): void {
     const selected = this.filters.status;
     const rows = this.rowsFor('status');
-    const atStage = PIPELINE.map(s => rows.filter(r => r.status === s).reduce((a, r) => a + r.programs, 0));
+    const atStage = PIPELINE.map(s => rows.filter(r => r.status === s).reduce((a, r) => a + (r.scheduled || 0), 0));
     // Cumulative: programs that have reached this stage or any later one.
     const reached = atStage.map((_, i) => atStage.slice(i).reduce((a, v) => a + v, 0));
     const top = Math.max(1, reached[0]);
@@ -974,7 +975,8 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   /** Programs currently at each status, in lifecycle order (unknown statuses last). */
   private renderStatusPrograms(): void {
     const selected = this.filters.status;
-    const groups = this.groupBy(this.rowsFor('status'), 'status');
+    // Lifecycle view like the funnel: counts every scheduled program, not just those past "Participants Added".
+    const groups = this.groupBy(this.rowsFor('status').map(r => ({ ...r, programs: r.scheduled || 0 })), 'status');
     const rank = (s: string) => { const i = PIPELINE.indexOf(s); return i < 0 ? PIPELINE.length : i; };
     groups.sort((a, b) => rank(a.label) - rank(b.label) || b.programs - a.programs);
     const total = groups.reduce((a, g) => a + g.programs, 0);

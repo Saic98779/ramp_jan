@@ -9,7 +9,10 @@ export interface DashboardFact {
   district: string | null;
   status: string | null;
   month: string | null;
+  /** Programs counted on the dashboard: those that have reached "Participants Added" (see countedPrograms). */
   programs: number;
+  /** Every scheduled program, whatever its stage. Only the lifecycle funnel and status chart use this. */
+  scheduled?: number;
   participants: number;
   expenditure: number;
 }
@@ -55,6 +58,20 @@ export const PIPELINE = [
   'Program Execution Updated', 'Program Expenditure Updated', 'Program Expenditure Approved', 'Collage Added'
 ];
 export const APPROVED_STAGE = PIPELINE.indexOf('Program Expenditure Approved');
+/**
+ * Statuses whose programs are counted wherever the dashboard shows a program count
+ * (ProgramStatusConstants in workflow). "Program Execution" is not a funnel stage but still counts.
+ * Scheduled-only programs ("Program Scheduled", "Sessions Created") count only in the lifecycle funnel.
+ */
+export const COUNTED_STATUSES = [
+  'Participants Added', 'Attendance Marked', 'Program Execution Updated', 'Program Execution',
+  'Program Expenditure Updated', 'Program Expenditure Approved', 'Collage Added'
+];
+const COUNTED = new Set(COUNTED_STATUSES.map(s => s.toLowerCase()));
+
+export function countedPrograms(status: string | null, programs: number): number {
+  return COUNTED.has((status || '').trim().toLowerCase()) ? programs : 0;
+}
 
 export const ASPIRANT = 'Aspirant (no enterprise)';
 export const GENDERS = ['Male', 'Female', 'Transgender', UNKNOWN];

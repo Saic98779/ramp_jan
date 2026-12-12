@@ -179,7 +179,7 @@ export class AiChartCardComponent implements OnChanges, AfterViewInit, OnDestroy
       axisLine: { lineStyle: { color: INK.axis } },
       boundaryGap: !line,
       axisLabel: horizontal
-        ? { color: INK.secondary, fontSize: 11, width: 150, overflow: 'truncate' }
+        ? { color: INK.secondary, fontSize: 11, width: 150, overflow: 'break', lineHeight: 14, margin: 10 }
         : { color: INK.secondary, fontSize: 11, rotate: labels.length > 8 ? 35 : 0, interval: 0, width: 100, overflow: 'truncate' }
     };
     const valueAxis = {
@@ -192,7 +192,7 @@ export class AiChartCardComponent implements OnChanges, AfterViewInit, OnDestroy
       animationDuration: 900,
       tooltip,
       legend: multi ? { type: 'scroll', top: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 8, textStyle: { color: INK.secondary, fontSize: 11 }, pageTextStyle: { color: INK.muted } } : undefined,
-      grid: { left: 8, right: horizontal ? 90 : 20, top: multi ? 34 : 24, bottom: 8, containLabel: true },
+      grid: { left: horizontal ? 16 : 8, right: horizontal ? 90 : 20, top: multi ? 34 : 24, bottom: 8, containLabel: true },
       xAxis: horizontal ? valueAxis : categoryAxis,
       yAxis: horizontal ? categoryAxis : valueAxis,
       dataZoom: !horizontal && labels.length > 24 ? [{ type: 'inside' }, { type: 'slider', height: 16, bottom: 4, showDetail: false }] : [],

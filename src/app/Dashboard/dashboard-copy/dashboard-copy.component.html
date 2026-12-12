@@ -47,9 +47,10 @@
                         <i class="fas fa-rupee-sign"></i> Training expenditure</button>
                     <button type="button" role="tab" [attr.aria-selected]="view === 'nonTraining'" [class.on]="view === 'nonTraining'" (click)="view = 'nonTraining'">
                         <i class="fas fa-briefcase"></i> Non-training expenditure</button>
-                    <button type="button" role="tab" [attr.aria-selected]="view === 'ai'" [class.on]="view === 'ai'" (click)="view = 'ai'">
-                        <i class="fas fa-magic"></i> AI insights</button>
                 </div>
+                <button type="button" class="ai-launch" (click)="assistant.open()" title="Open RAMP AI Insights (Ctrl + K)">
+                    <span class="ai-launch-orb" aria-hidden="true"></span> Ask RAMP AI
+                </button>
                 <div class="seg" role="group" aria-label="Date range">
                     <button type="button" *ngFor="let p of presets" [class.on]="activePreset === p.key" (click)="applyPreset(p.key)">{{ p.label }}</button>
                 </div>
@@ -314,7 +315,8 @@
                                   [isAgencyUser]="isAgencyUser" [agencyId]="loginsessionDetails?.agencyId ?? null"></app-non-training-summary>
 
         <!-- AI insights: charts generated from a question (spec from OpenAI via the backend, numbers from the loaded data) -->
-        <app-ai-insights *ngIf="view === 'ai'" [facts]="facts" [demographics]="demographics"
-                         [loading]="loading || loadingDemographics"></app-ai-insights>
     </section>
+    <!-- Floating AI assistant (moves itself to <body> so it overlays the whole app) -->
+    <app-ai-assistant #assistant [facts]="facts" [demographics]="demographics"
+                      [loading]="loading || loadingDemographics"></app-ai-assistant>
 </main>

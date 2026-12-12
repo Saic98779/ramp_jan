@@ -800,3 +800,37 @@
 .view-tabs {
     margin-right: auto;
 }
+
+/* "Ask RAMP AI" launcher in the page tabs row; opens the floating assistant. */
+.ai-launch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 7px 16px 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background:
+        linear-gradient(135deg, #0e7490, #4338ca) padding-box,
+        linear-gradient(90deg, #67e8f9, #a5b4fc, #f0abfc) border-box;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ai-launch:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.65);
+}
+.ai-launch-orb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #22d3ee, #6366f1, #c084fc, #f472b6, #22d3ee);
+    box-shadow: 0 0 10px #22d3ee;
+    animation: spin 4s linear infinite;
+}

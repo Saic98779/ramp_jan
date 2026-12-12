@@ -6,8 +6,8 @@ export const environment = {
     production: false,
     // apiUrl: 'http://localhost:8080'
     //apiUrl: 'http://192.168.30.150:8086/api'
-    // apiUrl:'https://ramp-tg.metaversedu.in/workflow'
-    apiUrl: 'http://localhost:8082/workflow'
+    // apiUrl: 'http://localhost:8082/workflow'
+    apiUrl: 'https://ramp-tg.metaversedu.in/workflow'
 };
 
 /*

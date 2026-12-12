@@ -409,5 +409,6 @@ tgtpc10: {
     expenditure: API_BASE_URL + '/dashboard/expenditure',
     nonTraining: API_BASE_URL + '/dashboard/non-training',
     aiChart: API_BASE_URL + '/dashboard/ai/chart',
+    aiSpeech: API_BASE_URL + '/dashboard/ai/speech',
   }
 }

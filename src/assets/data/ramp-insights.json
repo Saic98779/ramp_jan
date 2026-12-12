@@ -1,0 +1,2836 @@
+{
+  "generatedFrom": {
+    "mpr": "MPR-Oct 2026_IAs_V01.xlsx",
+    "udyam": "Udyam Nos_13 La_Dec'26_district wise.xlsx",
+    "targets": "MetaReqData.xlsx"
+  },
+  "period": "October 2026",
+  "currency": "INR crore",
+  "state": {
+    "intro": "RAMP (Raising and Accelerating MSME Performance) is a World Bank-supported Central Sector Scheme, implemented in Telangana by the State Project Implementing Unit under the Directorate of Industries.",
+    "tagline": "Empowering MSMEs with targeted interventions, rapid formalisation, technology, funding and global access.",
+    "districts": 33
+  },
+  "finance": {
+    "budget": 117.36000000000001,
+    "released": 44.890000000000015,
+    "spentUptoLastMonth": 46.214722061,
+    "spentDuringMonth": 1.2468498000000003,
+    "spent": 47.461571861,
+    "iec": {
+      "budget": 5.59,
+      "released": 0.5,
+      "spent": 0.0
+    }
+  },
+  "msmesBenefitted": 17272.0,
+  "agencies": [
+    {
+      "code": "COI",
+      "name": "Directorate of Industries (CoI)",
+      "short": "CoI",
+      "intervention": "Consolidated MSME Database",
+      "aliases": [
+        "coi",
+        "commissionerate of industries",
+        "directorate of industries",
+        "industries department"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Training of Government officials",
+          "target": 4.0,
+          "prevMonth": 8.0,
+          "duringMonth": 0,
+          "cumulative": 8.0,
+          "source": "Master!B8"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.0623,
+        "salaries": 0.0,
+        "other": 1.4879
+      },
+      "finance": {
+        "budget": 4.46,
+        "released": 2.34,
+        "spentUptoLastMonth": 1.5502,
+        "spentDuringMonth": 0,
+        "spent": 1.5502
+      }
+    },
+    {
+      "code": "NIMSME",
+      "name": "NI-MSME",
+      "short": "NI-MSME",
+      "intervention": "Enterprise Development Centres (EDCs)",
+      "aliases": [
+        "nimsme",
+        "ni msme",
+        "ni-msme",
+        "national institute for msme",
+        "national institute of msme"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "MSME training sessions (thematic)",
+          "target": 660.0,
+          "prevMonth": 339.0,
+          "duringMonth": 3.0,
+          "cumulative": 342.0,
+          "source": "NIMSME!B10"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs trained (thematic sessions)",
+          "target": 23000.0,
+          "prevMonth": 7549.0,
+          "duringMonth": 0,
+          "cumulative": 7549.0,
+          "source": "NIMSME!B11"
+        },
+        {
+          "kind": "programs",
+          "label": "BDS mobilisation programs",
+          "target": 16.0,
+          "prevMonth": 3.0,
+          "duringMonth": 1.0,
+          "cumulative": 4.0,
+          "source": "NIMSME!B16"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in BDS drives",
+          "target": 800.0,
+          "prevMonth": 450.0,
+          "duringMonth": 120.0,
+          "cumulative": 570.0,
+          "source": "NIMSME!B17"
+        },
+        {
+          "kind": "programs",
+          "label": "State-level capacity building (DICs/IAs)",
+          "target": 8.0,
+          "prevMonth": 7.0,
+          "duringMonth": 0,
+          "cumulative": 7.0,
+          "source": "NIMSME!B30"
+        },
+        {
+          "kind": "programs",
+          "label": "District-level capacity building (DICs/IAs)",
+          "target": 112.0,
+          "prevMonth": 0,
+          "duringMonth": 0,
+          "cumulative": 0,
+          "source": "NIMSME!B31"
+        },
+        {
+          "kind": "programs",
+          "label": "State-level handholding workshops",
+          "target": 8.0,
+          "prevMonth": 5.0,
+          "duringMonth": 0,
+          "cumulative": 5.0,
+          "source": "NIMSME!B36"
+        },
+        {
+          "kind": "programs",
+          "label": "District-level handholding workshops",
+          "target": 112.0,
+          "prevMonth": 0,
+          "duringMonth": 0,
+          "cumulative": 0,
+          "source": "NIMSME!B37"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in handholding workshops",
+          "target": 3920.0,
+          "prevMonth": 350.0,
+          "duringMonth": 0,
+          "cumulative": 350.0,
+          "source": "NIMSME!B38"
+        },
+        {
+          "kind": "deliverable",
+          "label": "EDCs set up (physical infrastructure)",
+          "target": 33.0,
+          "prevMonth": 33.0,
+          "duringMonth": 0,
+          "cumulative": 33.0,
+          "source": "NIMSME!B6"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Knowledge videos produced",
+          "target": 200.0,
+          "prevMonth": 191.0,
+          "duringMonth": 18.0,
+          "cumulative": 209.0,
+          "source": "NIMSME!B21"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Knowledge documents produced",
+          "target": 300.0,
+          "prevMonth": 591.0,
+          "duringMonth": 0,
+          "cumulative": 591.0,
+          "source": "NIMSME!B22"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 2.202,
+        "salaries": 2.849,
+        "other": 9.147
+      },
+      "finance": {
+        "budget": 17.45,
+        "released": 9.11,
+        "spentUptoLastMonth": 13.8585,
+        "spentDuringMonth": 0.3395,
+        "spent": 14.198
+      }
+    },
+    {
+      "code": "IITH",
+      "name": "IIT Hyderabad",
+      "short": "IIT-H",
+      "intervention": "Center of Design Excellence (CoDE)",
+      "aliases": [
+        "iit",
+        "iith",
+        "iit hyderabad",
+        "indian institute of technology"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Skill development workshops",
+          "target": 14.0,
+          "prevMonth": 2.0,
+          "duringMonth": 0,
+          "cumulative": 2.0,
+          "source": "IIT!B7"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in skill workshops",
+          "target": 350.0,
+          "prevMonth": 53.0,
+          "duringMonth": 0,
+          "cumulative": 53.0,
+          "source": "IIT!B8"
+        },
+        {
+          "kind": "programs",
+          "label": "Awareness workshops / outreach",
+          "target": 10.0,
+          "prevMonth": 12.0,
+          "duringMonth": 1.0,
+          "cumulative": 13.0,
+          "source": "IIT!B9"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in awareness workshops",
+          "target": 250.0,
+          "prevMonth": 75.0,
+          "duringMonth": 24.0,
+          "cumulative": 99.0,
+          "source": "IIT!B10"
+        },
+        {
+          "kind": "programs",
+          "label": "Hackathons",
+          "target": 2.0,
+          "prevMonth": 2.0,
+          "duringMonth": 0,
+          "cumulative": 2.0,
+          "source": "IIT!B15"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in hackathons",
+          "target": 60.0,
+          "prevMonth": 88.0,
+          "duringMonth": 0,
+          "cumulative": 88.0,
+          "source": "IIT!B16"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Craft documentation",
+          "target": 8.0,
+          "prevMonth": 0,
+          "duringMonth": 0,
+          "cumulative": 0,
+          "source": "IIT!B11"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Design audits (consultancy)",
+          "target": 60.0,
+          "prevMonth": 28.0,
+          "duringMonth": 0,
+          "cumulative": 28.0,
+          "source": "IIT!B19"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Startup incubation & mentorship",
+          "target": 4.0,
+          "prevMonth": 4.0,
+          "duringMonth": 0,
+          "cumulative": 4.0,
+          "source": "IIT!B17"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.6087,
+        "salaries": 0.557,
+        "other": 1.3789
+      },
+      "finance": {
+        "budget": 5.85,
+        "released": 2.15,
+        "spentUptoLastMonth": 2.5266,
+        "spentDuringMonth": 0.018,
+        "spent": 2.5446
+      }
+    },
+    {
+      "code": "TGTPC4",
+      "name": "TGTPC - 4",
+      "short": "TGTPC-4",
+      "intervention": "Import Substitution",
+      "aliases": [
+        "tgtpc - 4",
+        "tgtpc 4",
+        "tgtpc4",
+        "tgtpc is",
+        "import substitution",
+        "tgtpc",
+        "trade promotion"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Stakeholder meetings / awareness programs",
+          "target": 5.0,
+          "prevMonth": 3.0,
+          "duringMonth": 0,
+          "cumulative": 3.0,
+          "source": "TGTPC1!B11"
+        },
+        {
+          "kind": "participants",
+          "label": "Stakeholder meeting participants",
+          "target": 100.0,
+          "prevMonth": 57.0,
+          "duringMonth": 0,
+          "cumulative": 57.0,
+          "source": "TGTPC1!B12"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Import-substitution prototypes",
+          "target": 10.0,
+          "prevMonth": 13.0,
+          "duringMonth": 0,
+          "cumulative": 13.0,
+          "source": "TGTPC1!B16"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.0,
+        "salaries": 0.0,
+        "other": 0.56
+      },
+      "finance": {
+        "budget": 11.27,
+        "released": 2.56,
+        "spentUptoLastMonth": 0.56,
+        "spentDuringMonth": 0,
+        "spent": 0.56
+      }
+    },
+    {
+      "code": "TIHCL",
+      "name": "TIHCL",
+      "short": "TIHCL",
+      "intervention": "Reviving Distressed MSMEs",
+      "aliases": [
+        "tihcl",
+        "telangana industrial health clinic"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Training & workshops",
+          "target": 26.0,
+          "prevMonth": 12.0,
+          "duringMonth": 0,
+          "cumulative": 12.0,
+          "source": "TIHCL!B5"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in training & workshops",
+          "target": 780.0,
+          "prevMonth": 438.0,
+          "duringMonth": 0,
+          "cumulative": 438.0,
+          "source": "TIHCL!B6"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs extended debt finance",
+          "target": 108.0,
+          "prevMonth": 51.0,
+          "duringMonth": 1.0,
+          "cumulative": 52.0,
+          "source": "TIHCL!B11"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Applications received from MSMEs",
+          "target": 540.0,
+          "prevMonth": 88.0,
+          "duringMonth": 0,
+          "cumulative": 88.0,
+          "source": "TIHCL!B8"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Units visited",
+          "target": 270.0,
+          "prevMonth": 53.0,
+          "duringMonth": 1.0,
+          "cumulative": 54.0,
+          "source": "TIHCL!B10"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.0912,
+        "salaries": 0.0,
+        "other": 14.39
+      },
+      "finance": {
+        "budget": 28.18,
+        "released": 13.33,
+        "spentUptoLastMonth": 14.0812,
+        "spentDuringMonth": 0.4,
+        "spent": 14.4812
+      }
+    },
+    {
+      "code": "RICH6A",
+      "name": "RICH - 6A",
+      "short": "RICH-6A",
+      "intervention": "Mapping Energy-intensive MSME Clusters",
+      "aliases": [
+        "rich - 6a",
+        "rich 6a",
+        "rich6a",
+        "energy intensive",
+        "rich",
+        "research and innovation circle"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Brainstorming consultation workshops",
+          "target": 2.0,
+          "prevMonth": 2.0,
+          "duringMonth": 0,
+          "cumulative": 2.0,
+          "source": "RICH!B15"
+        },
+        {
+          "kind": "programs",
+          "label": "Stakeholder consultation workshops",
+          "target": 2.0,
+          "prevMonth": 3.0,
+          "duringMonth": 0,
+          "cumulative": 3.0,
+          "source": "RICH!B17"
+        },
+        {
+          "kind": "participants",
+          "label": "Stakeholder workshop participants",
+          "target": 140.0,
+          "prevMonth": 140.0,
+          "duringMonth": 0,
+          "cumulative": 140.0,
+          "source": "RICH!B18"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Clusters geo-mapped",
+          "target": 15.0,
+          "prevMonth": 15.0,
+          "duringMonth": 0,
+          "cumulative": 15.0,
+          "source": "RICH!B8"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.05,
+        "salaries": 0.0,
+        "other": 0.4
+      },
+      "finance": {
+        "budget": 0.45,
+        "released": 0.45,
+        "spentUptoLastMonth": 0.45,
+        "spentDuringMonth": 0,
+        "spent": 0.45
+      }
+    },
+    {
+      "code": "RICH6B",
+      "name": "RICH - 6B",
+      "short": "RICH-6B",
+      "intervention": "Greening MSMEs (Green Pioneer Support)",
+      "aliases": [
+        "rich - 6b",
+        "rich 6b",
+        "rich6b",
+        "greening",
+        "rich",
+        "research and innovation circle"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Round-table discussions",
+          "target": 4.0,
+          "prevMonth": 4.0,
+          "duringMonth": 0,
+          "cumulative": 4.0,
+          "source": "RICH!B23"
+        },
+        {
+          "kind": "participants",
+          "label": "Round-table participants",
+          "target": 227.0,
+          "prevMonth": 227.0,
+          "duringMonth": 0,
+          "cumulative": 227.0,
+          "source": "RICH!B24"
+        },
+        {
+          "kind": "programs",
+          "label": "Onboarding kickoff meeting",
+          "target": 1.0,
+          "prevMonth": 1.0,
+          "duringMonth": 0,
+          "cumulative": 1.0,
+          "source": "RICH!B25"
+        },
+        {
+          "kind": "programs",
+          "label": "Green awareness sessions",
+          "target": 20.0,
+          "prevMonth": 16.0,
+          "duringMonth": 1.0,
+          "cumulative": 17.0,
+          "source": "RICH!B32"
+        },
+        {
+          "kind": "participants",
+          "label": "Awareness session participants",
+          "target": 2000.0,
+          "prevMonth": 1208.0,
+          "duringMonth": 40.0,
+          "cumulative": 1248.0,
+          "source": "RICH!B33"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs with RECP assessments",
+          "target": 2000.0,
+          "prevMonth": 518.0,
+          "duringMonth": 77.0,
+          "cumulative": 595.0,
+          "source": "RICH!B44"
+        },
+        {
+          "kind": "deliverable",
+          "label": "MSMEs onboarded for RECP assessment",
+          "target": 2000.0,
+          "prevMonth": 1294.0,
+          "duringMonth": 15.0,
+          "cumulative": 1309.0,
+          "source": "RICH!B43"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Cluster playbooks & tech compendia",
+          "target": 15.0,
+          "prevMonth": 6.0,
+          "duringMonth": 0,
+          "cumulative": 6.0,
+          "source": "RICH!B38"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.98,
+        "salaries": 0.0,
+        "other": 3.4466
+      },
+      "finance": {
+        "budget": 15.09,
+        "released": 3.4,
+        "spentUptoLastMonth": 4.2856,
+        "spentDuringMonth": 0.141,
+        "spent": 4.4266
+      }
+    },
+    {
+      "code": "ALEAP",
+      "name": "ALEAP",
+      "short": "ALEAP",
+      "intervention": "SHGs & Startups to MSMEs",
+      "aliases": [
+        "aleap",
+        "association of lady entrepreneurs"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Awareness programs",
+          "target": 90.0,
+          "prevMonth": 91.0,
+          "duringMonth": 0,
+          "cumulative": 91.0,
+          "source": "ALEAP!B6"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in awareness programs",
+          "target": 15000.0,
+          "prevMonth": 9790.0,
+          "duringMonth": 0,
+          "cumulative": 9790.0,
+          "source": "ALEAP!B7"
+        },
+        {
+          "kind": "programs",
+          "label": "ESDPs for startups (15-day)",
+          "target": 16.0,
+          "prevMonth": 10.0,
+          "duringMonth": 0,
+          "cumulative": 10.0,
+          "source": "ALEAP!B10"
+        },
+        {
+          "kind": "participants",
+          "label": "Startups trained",
+          "target": 500.0,
+          "prevMonth": 278.0,
+          "duringMonth": 0,
+          "cumulative": 278.0,
+          "source": "ALEAP!B11"
+        },
+        {
+          "kind": "programs",
+          "label": "ESDPs for SHGs (15-day)",
+          "target": 500.0,
+          "prevMonth": 278.0,
+          "duringMonth": 0,
+          "cumulative": 278.0,
+          "source": "ALEAP!B13"
+        },
+        {
+          "kind": "participants",
+          "label": "SHG members trained",
+          "target": 15000.0,
+          "prevMonth": 8388.0,
+          "duringMonth": 0,
+          "cumulative": 8388.0,
+          "source": "ALEAP!B14"
+        },
+        {
+          "kind": "programs",
+          "label": "Training of Trade Counsellors (ToT)",
+          "target": 100.0,
+          "prevMonth": 65.0,
+          "duringMonth": 35.0,
+          "cumulative": 100.0,
+          "source": "ALEAP!B16"
+        },
+        {
+          "kind": "deliverable",
+          "label": "SHGs & startups formalised (Udyam)",
+          "target": 2000.0,
+          "prevMonth": 1750.0,
+          "duringMonth": 205.0,
+          "cumulative": 1955.0,
+          "source": "ALEAP!B23"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Mentoring for business facilitation",
+          "target": 2000.0,
+          "prevMonth": 1795.0,
+          "duringMonth": 0,
+          "cumulative": 1795.0,
+          "source": "ALEAP!B20"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Market access achieved",
+          "target": 2000.0,
+          "prevMonth": 1170.0,
+          "duringMonth": 5.0,
+          "cumulative": 1175.0,
+          "source": "ALEAP!B33"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 3.6026,
+        "salaries": 0.0,
+        "other": 0.5848
+      },
+      "finance": {
+        "budget": 14.27,
+        "released": 4.59,
+        "spentUptoLastMonth": 4.0431,
+        "spentDuringMonth": 0.1443,
+        "spent": 4.1874
+      }
+    },
+    {
+      "code": "WEHUB",
+      "name": "WE Hub",
+      "short": "WE Hub",
+      "intervention": "Women Acceleration Program",
+      "aliases": [
+        "we hub",
+        "wehub",
+        "we-hub",
+        "women entrepreneurs hub"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Boot camps",
+          "target": 33.0,
+          "prevMonth": 31.0,
+          "duringMonth": 0,
+          "cumulative": 31.0,
+          "source": "WE Hub!C7"
+        },
+        {
+          "kind": "participants",
+          "label": "Boot camp participants",
+          "target": 1500.0,
+          "prevMonth": 4444.0,
+          "duringMonth": 0,
+          "cumulative": 4444.0,
+          "source": "WE Hub!C8"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Exposure visits",
+          "target": 4.0,
+          "prevMonth": 3.0,
+          "duringMonth": 0,
+          "cumulative": 3.0,
+          "source": "WE Hub!C24"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Women entrepreneurs' symposium",
+          "target": 2.0,
+          "prevMonth": 0,
+          "duringMonth": 0,
+          "cumulative": 0,
+          "source": "WE Hub!C26"
+        },
+        {
+          "kind": "deliverable",
+          "label": "MOOC sessions",
+          "target": 40.0,
+          "prevMonth": 22.0,
+          "duringMonth": 0,
+          "cumulative": 22.0,
+          "source": "WE Hub!C36"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Demo-day training programs",
+          "target": 6.0,
+          "prevMonth": 0,
+          "duringMonth": 0,
+          "cumulative": 0,
+          "source": "WE Hub!C37"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Entrepreneurs in capacity building",
+          "target": 140.0,
+          "prevMonth": 99.0,
+          "duringMonth": 11.0,
+          "cumulative": 110.0,
+          "source": "WE Hub!C9"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Women entrepreneurs supported",
+          "target": 140.0,
+          "prevMonth": 486.0,
+          "duringMonth": 22.0,
+          "cumulative": 508.0,
+          "source": "WE Hub!C10"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Mentors & service providers onboarded",
+          "target": 20.0,
+          "prevMonth": 20.0,
+          "duringMonth": 2.0,
+          "cumulative": 22.0,
+          "source": "WE Hub!C14"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Market access & networking",
+          "target": 50.0,
+          "prevMonth": 63.0,
+          "duringMonth": 26.0,
+          "cumulative": 63.0,
+          "source": "WE Hub!C46"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.835,
+        "salaries": 0.382,
+        "other": 0.616
+      },
+      "finance": {
+        "budget": 4.75,
+        "released": 2.6,
+        "spentUptoLastMonth": 1.743,
+        "spentDuringMonth": 0.09,
+        "spent": 1.833
+      }
+    },
+    {
+      "code": "TGTPC10",
+      "name": "TGTPC - 10",
+      "short": "TGTPC-10",
+      "intervention": "Export Development of MSMEs",
+      "aliases": [
+        "tgtpc - 10",
+        "tgtpc 10",
+        "tgtpc10",
+        "tgtpc ep",
+        "export",
+        "tgtpc",
+        "trade promotion"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Export awareness meetings (phase I)",
+          "target": 2.0,
+          "prevMonth": 2.0,
+          "duringMonth": 0,
+          "cumulative": 2.0,
+          "source": "TGTPC2!B14"
+        },
+        {
+          "kind": "programs",
+          "label": "Export awareness meetings (phase II)",
+          "target": 2.0,
+          "prevMonth": 3.0,
+          "duringMonth": 0,
+          "cumulative": 3.0,
+          "source": "TGTPC2!B25"
+        },
+        {
+          "kind": "programs",
+          "label": "Export awareness meetings (phase III)",
+          "target": 2.0,
+          "prevMonth": 1.0,
+          "duringMonth": 0,
+          "cumulative": 1.0,
+          "source": "TGTPC2!B36"
+        },
+        {
+          "kind": "programs",
+          "label": "Reverse buyer-seller meets (phase I)",
+          "target": 2.0,
+          "prevMonth": 2.0,
+          "duringMonth": 0,
+          "cumulative": 2.0,
+          "source": "TGTPC2!B15"
+        },
+        {
+          "kind": "participants",
+          "label": "MSMEs in buyer-seller meets",
+          "target": 100.0,
+          "prevMonth": 213.0,
+          "duringMonth": 0,
+          "cumulative": 213.0,
+          "source": "TGTPC2!B16"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Export MoUs executed",
+          "target": 10.0,
+          "prevMonth": 32.0,
+          "duringMonth": 0,
+          "cumulative": 32.0,
+          "source": "TGTPC2!B20"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.0,
+        "salaries": 0.0,
+        "other": 0.25
+      },
+      "finance": {
+        "budget": 5.0,
+        "released": 1.28,
+        "spentUptoLastMonth": 0.25,
+        "spentDuringMonth": 0,
+        "spent": 0.25
+      }
+    },
+    {
+      "code": "CITD",
+      "name": "CITD",
+      "short": "CITD",
+      "intervention": "Sectoral Technology Benchmarking",
+      "aliases": [
+        "citd",
+        "central institute of tool design"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Orientation programs",
+          "target": 20.0,
+          "prevMonth": 12.0,
+          "duringMonth": 0,
+          "cumulative": 12.0,
+          "source": "CITD&CIPET!B7"
+        },
+        {
+          "kind": "programs",
+          "label": "Brainstorming sessions",
+          "target": 10.0,
+          "prevMonth": 7.0,
+          "duringMonth": 0,
+          "cumulative": 7.0,
+          "source": "CITD&CIPET!B9"
+        },
+        {
+          "kind": "participants",
+          "label": "MSME units visited",
+          "target": 500.0,
+          "prevMonth": 500.0,
+          "duringMonth": 0,
+          "cumulative": 500.0,
+          "source": "CITD&CIPET!B8"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Benchmarking study reports",
+          "target": 10.0,
+          "prevMonth": 5.0,
+          "duringMonth": 1.0,
+          "cumulative": 6.0,
+          "source": "CITD&CIPET!B11"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.0606,
+        "salaries": 0.9045,
+        "other": 1.4421
+      },
+      "finance": {
+        "budget": 2.5,
+        "released": 1.59,
+        "spentUptoLastMonth": 2.2932,
+        "spentDuringMonth": 0.114,
+        "spent": 2.4072
+      }
+    },
+    {
+      "code": "CIPET",
+      "name": "CIPET",
+      "short": "CIPET",
+      "intervention": "Sectoral Technology Benchmarking (Plastics)",
+      "aliases": [
+        "cipet",
+        "central institute of petrochemicals"
+      ],
+      "indicators": [
+        {
+          "kind": "programs",
+          "label": "Orientation programs",
+          "target": 20.0,
+          "prevMonth": 4.0,
+          "duringMonth": 0,
+          "cumulative": 4.0,
+          "source": "CITD&CIPET!B18"
+        },
+        {
+          "kind": "programs",
+          "label": "Brainstorming sessions",
+          "target": 20.0,
+          "prevMonth": 1.0,
+          "duringMonth": 0,
+          "cumulative": 1.0,
+          "source": "CITD&CIPET!B20"
+        },
+        {
+          "kind": "participants",
+          "label": "MSME units visited",
+          "target": 500.0,
+          "prevMonth": 100.0,
+          "duringMonth": 0,
+          "cumulative": 100.0,
+          "source": "CITD&CIPET!B19"
+        },
+        {
+          "kind": "deliverable",
+          "label": "Thrust sectors identified",
+          "target": 10.0,
+          "prevMonth": 20.0,
+          "duringMonth": 0,
+          "cumulative": 20.0,
+          "source": "CITD&CIPET!B17"
+        }
+      ],
+      "expenditureSplit": {
+        "training": 0.042,
+        "salaries": 0.08,
+        "other": 0.4514
+      },
+      "finance": {
+        "budget": 2.5,
+        "released": 0.99,
+        "spentUptoLastMonth": 0.5734,
+        "spentDuringMonth": 0,
+        "spent": 0.5734
+      }
+    }
+  ],
+  "udyam": {
+    "title": "Udyam Data as on  Dec'24 and Dec'26",
+    "startLabel": "Dec'24",
+    "currentLabel": "Dec'26",
+    "districts": [
+      {
+        "district": "Adilabad",
+        "start": 22567,
+        "current": 41038
+      },
+      {
+        "district": "Bhadradri Kothagudem",
+        "start": 22994,
+        "current": 67081
+      },
+      {
+        "district": "Hanumakonda",
+        "start": 34527,
+        "current": 66448
+      },
+      {
+        "district": "Hyderabad",
+        "start": 235795,
+        "current": 395349
+      },
+      {
+        "district": "Jagitial",
+        "start": 28058,
+        "current": 58691
+      },
+      {
+        "district": "Jangoan",
+        "start": 14604,
+        "current": 32116
+      },
+      {
+        "district": "Jayashankar Bhupalapally",
+        "start": 8642,
+        "current": 19242
+      },
+      {
+        "district": "Jogulamba Gadwal",
+        "start": 12158,
+        "current": 29203
+      },
+      {
+        "district": "Kamareddy",
+        "start": 24225,
+        "current": 49021
+      },
+      {
+        "district": "Karimnagar",
+        "start": 49740,
+        "current": 89908
+      },
+      {
+        "district": "Khammam",
+        "start": 43929,
+        "current": 96560
+      },
+      {
+        "district": "Komaram Bheem Asifabad",
+        "start": 10983,
+        "current": 21090
+      },
+      {
+        "district": "Mahabubabad",
+        "start": 17842,
+        "current": 43789
+      },
+      {
+        "district": "Mahabubnagar",
+        "start": 35320,
+        "current": 74184
+      },
+      {
+        "district": "Mancherial",
+        "start": 27741,
+        "current": 55742
+      },
+      {
+        "district": "Medak",
+        "start": 22436,
+        "current": 46496
+      },
+      {
+        "district": "Medchal Malkajgiri",
+        "start": 129507,
+        "current": 229803
+      },
+      {
+        "district": "Mulugu",
+        "start": 4767,
+        "current": 13157
+      },
+      {
+        "district": "Nagarkurnool",
+        "start": 17934,
+        "current": 40861
+      },
+      {
+        "district": "Nalgonda",
+        "start": 62008,
+        "current": 122847
+      },
+      {
+        "district": "Narayanpet",
+        "start": 8448,
+        "current": 20072
+      },
+      {
+        "district": "Nirmal",
+        "start": 23370,
+        "current": 42092
+      },
+      {
+        "district": "Nizamabad",
+        "start": 55236,
+        "current": 113367
+      },
+      {
+        "district": "Peddapalli",
+        "start": 23460,
+        "current": 46468
+      },
+      {
+        "district": "Rajanna Sircilla",
+        "start": 19901,
+        "current": 39903
+      },
+      {
+        "district": "Ranga Reddi",
+        "start": 157233,
+        "current": 293448
+      },
+      {
+        "district": "Sangareddy",
+        "start": 39735,
+        "current": 95895
+      },
+      {
+        "district": "Siddipet",
+        "start": 34810,
+        "current": 72786
+      },
+      {
+        "district": "Suryapet",
+        "start": 34711,
+        "current": 65683
+      },
+      {
+        "district": "Vikarabad",
+        "start": 21913,
+        "current": 49092
+      },
+      {
+        "district": "Wanaparthy",
+        "start": 14693,
+        "current": 29024
+      },
+      {
+        "district": "Warangal",
+        "start": 31523,
+        "current": 67786
+      },
+      {
+        "district": "Yadadri Bhuvanagiri",
+        "start": 25704,
+        "current": 60394
+      }
+    ]
+  },
+  "targets": {
+    "file": "MetaReqData.xlsx",
+    "training": [
+      {
+        "agency": "COI",
+        "group": "CoI",
+        "activity": "Training",
+        "subActivity": "training",
+        "programs": 4.0,
+        "participants": 120.0,
+        "source": "Training!A3"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Training",
+        "subActivity": "Training on Thematic areas",
+        "programs": 660.0,
+        "participants": 23000.0,
+        "source": "Training!A4"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "VDP",
+        "subActivity": "VDP",
+        "programs": 16.0,
+        "participants": 800.0,
+        "source": "Training!A5"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Capacity Building for officials",
+        "subActivity": "workshop",
+        "programs": 120.0,
+        "participants": 3600.0,
+        "source": "Training!A6"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Workshop for MSMEs",
+        "subActivity": "Workshop",
+        "programs": 120.0,
+        "participants": 3600.0,
+        "source": "Training!A7"
+      },
+      {
+        "agency": "IITH",
+        "group": "IITH",
+        "activity": "Event Organisations",
+        "subActivity": "Skill Development Workshop",
+        "programs": 14.0,
+        "participants": 350.0,
+        "source": "Training!A8"
+      },
+      {
+        "agency": "IITH",
+        "group": "IITH",
+        "activity": "Event Organisations",
+        "subActivity": "Awareness programs",
+        "programs": 10.0,
+        "participants": 250.0,
+        "source": "Training!A9"
+      },
+      {
+        "agency": "IITH",
+        "group": "IITH",
+        "activity": "Event Organisations",
+        "subActivity": "Craft Documentation",
+        "programs": 8.0,
+        "participants": 400.0,
+        "source": "Training!A10"
+      },
+      {
+        "agency": "IITH",
+        "group": "IITH",
+        "activity": "Event Organisations",
+        "subActivity": "Hackathons",
+        "programs": 2.0,
+        "participants": 60.0,
+        "source": "Training!A11"
+      },
+      {
+        "agency": "IITH",
+        "group": "IITH",
+        "activity": "Event Organisations",
+        "subActivity": "Serve'Des '25",
+        "programs": 1.0,
+        "participants": 25.0,
+        "source": "Training!A12"
+      },
+      {
+        "agency": "TIHCL",
+        "group": "TIHCL",
+        "activity": "Training",
+        "subActivity": "Training",
+        "programs": 12.0,
+        "participants": 780.0,
+        "source": "Training!A13"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Operating expenses",
+        "subActivity": "Brainstorming Consultation workshops",
+        "programs": 2.0,
+        "participants": 100.0,
+        "source": "Training!A14"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Operating expenses",
+        "subActivity": "Stakeholder Consultation Workshops",
+        "programs": 2.0,
+        "participants": 140.0,
+        "source": "Training!A15"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Project Strategy & Innovation",
+        "subActivity": "Round Table Discussion",
+        "programs": 4.0,
+        "participants": 227.0,
+        "source": "Training!A16"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Project Strategy & Innovation",
+        "subActivity": "Kickoff meetings",
+        "programs": 1.0,
+        "participants": 50.0,
+        "source": "Training!A17"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Capacity Building & 2. Awareness Programs",
+        "subActivity": "Awareness programs",
+        "programs": 20.0,
+        "participants": 2000.0,
+        "source": "Training!A18"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Capacity Building & 2. Awareness Programs",
+        "subActivity": "Case study based capacity buildings",
+        "programs": 5.0,
+        "participants": 250.0,
+        "source": "Training!A19"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Startup Grand Challenge",
+        "subActivity": "Startup Grand Challenge",
+        "programs": 8.0,
+        "participants": 400.0,
+        "source": "Training!A20"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs",
+        "subActivity": "Demo Day Events",
+        "programs": 1.0,
+        "participants": 250.0,
+        "source": "Training!A21"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Awareness Programs",
+        "subActivity": "Awareness Programs",
+        "programs": 90.0,
+        "participants": 15000.0,
+        "source": "Training!A22"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "ESDPs for SHGs",
+        "subActivity": "Training",
+        "programs": 500.0,
+        "participants": 15000.0,
+        "source": "Training!A23"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "ESDPs for Startups",
+        "subActivity": "Training",
+        "programs": 16.0,
+        "participants": 500.0,
+        "source": "Training!A24"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Training",
+        "subActivity": "Training to MSME Counsellors",
+        "programs": 3.0,
+        "participants": 100.0,
+        "source": "Training!A25"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Boot Camps",
+        "programs": 33.0,
+        "participants": 1500.0,
+        "source": "Training!A26"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Capacity Building workshops",
+        "subActivity": "Workshop",
+        "programs": 140.0,
+        "participants": 140.0,
+        "source": "Training!A27"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Informal. ecosystem meets (No. of MSMEs)",
+        "subActivity": "Exposure visit",
+        "programs": 4.0,
+        "participants": 140.0,
+        "source": "Training!A28"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Informal. ecosystem meets (No. of MSMEs)",
+        "subActivity": "Women entrepreneurs Symposium",
+        "programs": 2.0,
+        "participants": 100.0,
+        "source": "Training!A29"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Informal. ecosystem meets (No. of MSMEs)",
+        "subActivity": "Industry connects",
+        "programs": 2.0,
+        "participants": 50.0,
+        "source": "Training!A30"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Informal. ecosystem meets (No. of MSMEs)",
+        "subActivity": "International outreach",
+        "programs": 1.0,
+        "participants": 20.0,
+        "source": "Training!A31"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Demo Day presentation training program",
+        "subActivity": "Training",
+        "programs": 6.0,
+        "participants": 140.0,
+        "source": "Training!A32"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "Workshops",
+        "subActivity": "Orientation programs",
+        "programs": 20.0,
+        "participants": 500.0,
+        "source": "Training!A33"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "Workshops",
+        "subActivity": "Brainstorming session conducted",
+        "programs": 20.0,
+        "participants": 500.0,
+        "source": "Training!A34"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "Workshops",
+        "subActivity": "Orientation programs",
+        "programs": 20.0,
+        "participants": 500.0,
+        "source": "Training!A35"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "Workshops",
+        "subActivity": "Brainstorming session",
+        "programs": 20.0,
+        "participants": 500.0,
+        "source": "Training!A36"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "TGTPC_IS",
+        "activity": "Awareness Programs",
+        "subActivity": "Stakeholder meetings",
+        "programs": 5.0,
+        "participants": 100.0,
+        "source": "Training!A37"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "TGTPC_IS",
+        "activity": "Upskilling",
+        "subActivity": "Capacity Building",
+        "programs": 2.0,
+        "participants": 100.0,
+        "source": "Training!A38"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "TGTPC_IS",
+        "activity": "Awareness",
+        "subActivity": "Awareness on newly designed products",
+        "programs": 6.0,
+        "participants": 100.0,
+        "source": "Training!A39"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "TGTPC_EP",
+        "activity": "Awareness",
+        "subActivity": "stakeholder meetings",
+        "programs": 10.0,
+        "participants": 500.0,
+        "source": "Training!A40"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "TGTPC_EP",
+        "activity": "RBSM",
+        "subActivity": "RBSM",
+        "programs": 10.0,
+        "participants": 500.0,
+        "source": "Training!A41"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "TGTPC_EP",
+        "activity": "Capacity building",
+        "subActivity": "export orientation sessions",
+        "programs": 10.0,
+        "participants": 500.0,
+        "source": "Training!A42"
+      }
+    ],
+    "nonTraining": [
+      {
+        "agency": "COI",
+        "group": "CoI",
+        "activity": "Consolidated MSME Database",
+        "subActivity": "Project Team",
+        "target": 8.0,
+        "achieved": null,
+        "source": "Non Training!A3"
+      },
+      {
+        "agency": "COI",
+        "group": "CoI",
+        "activity": "Consolidated MSME Database",
+        "subActivity": "Technology Platform",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A4"
+      },
+      {
+        "agency": "COI",
+        "group": "CoI",
+        "activity": "Consolidated MSME Database",
+        "subActivity": "Call Centre",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A5"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Develop and test digital Virtual EDC platform",
+        "subActivity": "Physical Infrastructure facilities (No. of Districts)",
+        "target": 33.0,
+        "achieved": 33.0,
+        "source": "NIMSME!B6"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Develop and test digital Virtual EDC platform",
+        "subActivity": "IT platform setup",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A7"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "MSME training sessions on thematic areas",
+        "subActivity": "Assistant Managers Salary",
+        "target": 33.0,
+        "achieved": null,
+        "source": "Non Training!A8"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Central data repository cost and knowledge creation",
+        "subActivity": "No of Videos",
+        "target": 200.0,
+        "achieved": 209.0,
+        "source": "NIMSME!B21"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Central data repository cost and knowledge creation",
+        "subActivity": "No. of documents",
+        "target": 300.0,
+        "achieved": 591.0,
+        "source": "NIMSME!B22"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Central data repository cost and knowledge creation",
+        "subActivity": "LMS courses development",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A11"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Central data repository cost and knowledge creation",
+        "subActivity": "CMS",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A12"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Central data repository cost and knowledge creation",
+        "subActivity": "Website Development / Virtual EDC / Smart Search",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "NIMSME!B25"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Central data repository cost and knowledge creation",
+        "subActivity": "Staff salary (EDC Managers)",
+        "target": 33.0,
+        "achieved": null,
+        "source": "Non Training!A14"
+      },
+      {
+        "agency": "NIMSME",
+        "group": "NIMSME",
+        "activity": "Call center cost — Udyog Sahayak",
+        "subActivity": "No. of calls attempted - Outgoing",
+        "target": 108000.0,
+        "achieved": 6232.0,
+        "source": "NIMSME!B43"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "IT Infrastructure Setup",
+        "subActivity": "IT Infrastructure Setup",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "IIT!B5"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Event Organisations",
+        "subActivity": "NSQF Course Development",
+        "target": 4.0,
+        "achieved": 1.0,
+        "source": "IIT!B13"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Event Organisations",
+        "subActivity": "MSME / Startup Incubation  & Mentorship",
+        "target": 4.0,
+        "achieved": 4.0,
+        "source": "IIT!B17"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Event Organisations",
+        "subActivity": "MSME design consultancy (Design audit)",
+        "target": 60.0,
+        "achieved": 28.0,
+        "source": "IIT!B19"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Event Organisations",
+        "subActivity": "Overheads",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "IIT!B22"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Staff",
+        "subActivity": "Staff",
+        "target": 7.0,
+        "achieved": 7.0,
+        "source": "IIT!B24"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Consumables",
+        "subActivity": "Consumables",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "IIT!B25"
+      },
+      {
+        "agency": "IITH",
+        "group": "IIT Hyd",
+        "activity": "Travel & Transport",
+        "subActivity": "Travel & Transport",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "IIT!B26"
+      },
+      {
+        "agency": "TIHCL",
+        "group": "TIHCL",
+        "activity": "Corpus fund",
+        "subActivity": "No of applications received from MSMEs",
+        "target": 540.0,
+        "achieved": 88.0,
+        "source": "TIHCL!B8"
+      },
+      {
+        "agency": "TIHCL",
+        "group": "TIHCL",
+        "activity": "Corpus fund",
+        "subActivity": "No of applications shortlisted",
+        "target": 270.0,
+        "achieved": 66.0,
+        "source": "TIHCL!B9"
+      },
+      {
+        "agency": "TIHCL",
+        "group": "TIHCL",
+        "activity": "Corpus fund",
+        "subActivity": "No. of units visited",
+        "target": 270.0,
+        "achieved": 54.0,
+        "source": "TIHCL!B10"
+      },
+      {
+        "agency": "TIHCL",
+        "group": "TIHCL",
+        "activity": "Corpus fund",
+        "subActivity": "No of MSMEs extended Debt finance",
+        "target": 108.0,
+        "achieved": 52.0,
+        "source": "TIHCL!B11"
+      },
+      {
+        "agency": "TIHCL",
+        "group": "TIHCL",
+        "activity": "Corpus fund",
+        "subActivity": "No of MSMEs extended listing on NSE",
+        "target": 2.0,
+        "achieved": 0.0,
+        "source": "TIHCL!B12"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Conducting study & dashboards",
+        "subActivity": "Inception Report",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "RICH!B6"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Conducting study & dashboards",
+        "subActivity": "Creation of Database for 15 energy intensive MSME Clusters",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "RICH!B7"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Conducting study & dashboards",
+        "subActivity": "Geo Spatial Mapping of Energy Intensive Clusters - Identification clusters",
+        "target": 15.0,
+        "achieved": 15.0,
+        "source": "RICH!B8"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Conducting study & dashboards",
+        "subActivity": "Geo Spatial Mapping of Energy Intensive Clusters - Seed geo tagged clusters with meta data on dashboard",
+        "target": 15.0,
+        "achieved": 15.0,
+        "source": "RICH!B9"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Conducting study & dashboards",
+        "subActivity": "Preparation of Technical Specification Document",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "RICH!B11"
+      },
+      {
+        "agency": "RICH6A",
+        "group": "RICH_6A",
+        "activity": "Conducting study & dashboards",
+        "subActivity": "Portal Development and Live Hosting",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "RICH!B12"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Project Strategy & Innovation",
+        "subActivity": "Methodology for RECP assessment",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "RICH!B27"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Project Strategy & Innovation",
+        "subActivity": "Identify knowledge and service provide for RECP assessments",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "RICH!B28"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Project Strategy & Innovation",
+        "subActivity": "Regular Monitoring and Reporting to SPIU and M&E Portal",
+        "target": 30.0,
+        "achieved": 24.0,
+        "source": "RICH!B29"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Innovation in Clean Energy (Startup Grand Challenge)",
+        "subActivity": "Organise theme based startup grand challenges",
+        "target": 8.0,
+        "achieved": 2.0,
+        "source": "RICH!B37"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Innovation in Clean Energy (Startup Grand Challenge)",
+        "subActivity": "Develop cluster wise playbook & tech compendium",
+        "target": 15.0,
+        "achieved": 6.0,
+        "source": "RICH!B38"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Innovation in Clean Energy (Startup Grand Challenge)",
+        "subActivity": "Capture generic and cluster specific problem statements from the round table discusssions - 6b Non Training",
+        "target": 25.0,
+        "achieved": 120.0,
+        "source": "RICH!B39"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "Develop and Enhance MSME Green Dashboard and integration",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A45"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "Onboard 2000 MSMEs for RECP assessments",
+        "target": 2000.0,
+        "achieved": 1309.0,
+        "source": "RICH!B43"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "Conduct RECP Assessments across 2000 MSMEs",
+        "target": 2000.0,
+        "achieved": 595.0,
+        "source": "RICH!B44"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "RECP study based Implementation support to MSMEs",
+        "target": 200.0,
+        "achieved": 0.0,
+        "source": "RICH!B45"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "Preparation of Success Stories and project report",
+        "target": 200.0,
+        "achieved": 0.0,
+        "source": "RICH!B46"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "Plan and facilitate Common Facilities",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "RICH!B47"
+      },
+      {
+        "agency": "RICH6B",
+        "group": "RICH_6B",
+        "activity": "Enabling Of MSMEs (Consultation Mentorship)",
+        "subActivity": "Onboard institutions, Develop bundled Packages, and offer consultations - 6b Training",
+        "target": 25.0,
+        "achieved": 0.0,
+        "source": "RICH!B48"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Preliminary survey for selection of potential SHGs",
+        "subActivity": "Preliminary survey for selection of potential SHGs",
+        "target": 15000.0,
+        "achieved": 13574.0,
+        "source": "ALEAP!B5"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Dashboard Central Management System",
+        "subActivity": "Dashboard Central Management System",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "ALEAP!B17"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Handholding support for enterprise creation",
+        "subActivity": "Mentoring for Business facilitation",
+        "target": 2000.0,
+        "achieved": 1795.0,
+        "source": "ALEAP!B20"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Mentoring and Business facilitation Services",
+        "subActivity": "Estt of Business ventures",
+        "target": 2000.0,
+        "achieved": 289.0,
+        "source": "ALEAP!B21"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Formalisation, Compliances, Registration etc.",
+        "subActivity": "No. of SHGs and Startups formalised (Udyam)",
+        "target": 2000.0,
+        "achieved": 1955.0,
+        "source": "ALEAP!B23"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Formalisation, Compliances, Registration etc.",
+        "subActivity": "Other Compliances",
+        "target": 2000.0,
+        "achieved": 224.0,
+        "source": "ALEAP!B24"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Access to Govt Schemes / Finance",
+        "subActivity": "No. of DPRs submitted",
+        "target": 2000.0,
+        "achieved": 113.0,
+        "source": "ALEAP!B26"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Access to Govt Schemes / Finance",
+        "subActivity": "Grounded",
+        "target": 2000.0,
+        "achieved": 224.0,
+        "source": "ALEAP!B27"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Access to Govt Schemes / Finance",
+        "subActivity": "Access to Technology & Infra",
+        "target": 2000.0,
+        "achieved": 74.0,
+        "source": "ALEAP!B28"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Access to Govt Schemes / Finance",
+        "subActivity": "No. of persons accessed to the Market",
+        "target": 2000.0,
+        "achieved": 1175.0,
+        "source": "ALEAP!B33"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Packaging, Labelling & Common Branding Support",
+        "subActivity": "Processed",
+        "target": 2000.0,
+        "achieved": 45.0,
+        "source": "ALEAP!B35"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Packaging, Labelling & Common Branding Support",
+        "subActivity": "Achieved",
+        "target": 2000.0,
+        "achieved": 5.0,
+        "source": "ALEAP!B36"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Product Dev & IPR support",
+        "subActivity": "Processed",
+        "target": 2000.0,
+        "achieved": 45.0,
+        "source": "ALEAP!B38"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Product Dev & IPR support",
+        "subActivity": "Achieved",
+        "target": 2000.0,
+        "achieved": 5.0,
+        "source": "ALEAP!B39"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Access to Cert like ZED, LEAN etc.",
+        "subActivity": "Processed",
+        "target": 2000.0,
+        "achieved": 12.0,
+        "source": "ALEAP!B41"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Access to Cert like ZED, LEAN etc.",
+        "subActivity": "Achieved",
+        "target": 2000.0,
+        "achieved": 12.0,
+        "source": "ALEAP!B42"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Raw material support",
+        "subActivity": "Raw material support",
+        "target": 15000.0,
+        "achieved": 8388.0,
+        "source": "ALEAP!B44"
+      },
+      {
+        "agency": "ALEAP",
+        "group": "ALEAP",
+        "activity": "Contingency fund",
+        "subActivity": "Contingency fund",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "ALEAP!B45"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Staff salary of 6 team member",
+        "subActivity": "Staff salary of 6 team member",
+        "target": 8.0,
+        "achieved": 6.0,
+        "source": "WE Hub!C5"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Selection of candidates",
+        "target": 300.0,
+        "achieved": 228.0,
+        "source": "WE Hub!C11"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "No. of Cohorts",
+        "target": 6.0,
+        "achieved": 5.0,
+        "source": "WE Hub!C12"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Mentors and Service Providers",
+        "target": 20.0,
+        "achieved": 22.0,
+        "source": "WE Hub!C14"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Access to Tech Support",
+        "target": 140.0,
+        "achieved": 4.0,
+        "source": "WE Hub!C16"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Digitalization Support",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C17"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Product / Market Diversification",
+        "target": 140.0,
+        "achieved": 60.0,
+        "source": "WE Hub!C18"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Operational Efficiency Support",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C19"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "Customer Satisfaction & Retention",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C20"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Physical workshops for 140 women owned startups",
+        "subActivity": "SDG Indicators",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C21"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "IEC materials",
+        "subActivity": "Training kits (Number)",
+        "target": 300.0,
+        "achieved": 300.0,
+        "source": "WE Hub!C31"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "IEC materials",
+        "subActivity": "Training manuals (Number)",
+        "target": 300.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C32"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "IEC materials",
+        "subActivity": "Training curriculum (Number)",
+        "target": 6.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C33"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Single Window platform - WE Hub",
+        "subActivity": "Single Window platform - WE Hub",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "WE Hub!C35"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "MooC programs (No. of Sessions)",
+        "subActivity": "MooC programs (No. of Sessions)",
+        "target": 40.0,
+        "achieved": 22.0,
+        "source": "WE Hub!C36"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Overhead",
+        "subActivity": "Overhead",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C38"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Graduation of candidates (No. of candidates)",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C40"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Enablement of Investments",
+        "target": 60.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C41"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Financial audit (No. of MSMEs)",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C42"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Enhancing Access to Financial Resources",
+        "target": 140.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C43"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Communication and Launch (No. of Women",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "WE Hub!C44"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Planning and outreach",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "WE Hub!C45"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Market Access & Networking interventions (No. of MSMEs)",
+        "target": 50.0,
+        "achieved": 63.0,
+        "source": "WE Hub!C46"
+      },
+      {
+        "agency": "WEHUB",
+        "group": "WeHub",
+        "activity": "Contingency",
+        "subActivity": "Admin Cost",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A95"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "CITD-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Visits to Sector specific MSME Units",
+        "target": 500.0,
+        "achieved": 500.0,
+        "source": "CITD&CIPET!B8"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "CITD-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Visit to Best Performing States and visit to Units",
+        "target": 50.0,
+        "achieved": 45.0,
+        "source": "CITD&CIPET!B10"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "CITD-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Benchmarking Study Report",
+        "target": 10.0,
+        "achieved": 6.0,
+        "source": "CITD&CIPET!B11"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "CITD-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "RAMP Team Salaries",
+        "target": 6.0,
+        "achieved": null,
+        "source": "Non Training!A99"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "CITD-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Administrative Expenses",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A100"
+      },
+      {
+        "agency": "CITD",
+        "group": "CITD",
+        "activity": "CITD-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Operating Expenses",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A101"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Identification of thrust sectors and corresponding clusters and shortlisting of Manufacturing units to be visited",
+        "target": 10.0,
+        "achieved": 20.0,
+        "source": "CITD&CIPET!B17"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Orientation programs",
+        "target": 20.0,
+        "achieved": 4.0,
+        "source": "CITD&CIPET!B18"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Visits to Sector specific MSME Units",
+        "target": 500.0,
+        "achieved": 100.0,
+        "source": "CITD&CIPET!B19"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Brainstorming session conducted",
+        "target": 20.0,
+        "achieved": 1.0,
+        "source": "CITD&CIPET!B20"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Visit to Best Performing States and visit to Units",
+        "target": 50.0,
+        "achieved": 12.0,
+        "source": "CITD&CIPET!B21"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Final Report Submission",
+        "target": 10.0,
+        "achieved": 0.0,
+        "source": "CITD&CIPET!B22"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "RAMP Exclusive Team Hiring Expenses",
+        "target": 6.0,
+        "achieved": 0.0,
+        "source": "CITD&CIPET!B23"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "TA/DA charges for Manpower visiting for Units",
+        "target": 1.0,
+        "achieved": 0,
+        "source": "CITD&CIPET!B24"
+      },
+      {
+        "agency": "CIPET",
+        "group": "CIPET",
+        "activity": "CIPET-Sectoral Benchmarking to assess Technology gaps",
+        "subActivity": "Other Administrative / Operating Expenses",
+        "target": 1.0,
+        "achieved": 0,
+        "source": "CITD&CIPET!B25"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Inception Report",
+        "subActivity": "Inception Report",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "TGTPC1!B4"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Market Research and analysis and Identify 20 products in 5 thrust sectors for Import substitution and Carryout a feasibility study.",
+        "subActivity": "Report submission",
+        "target": 5.0,
+        "achieved": null,
+        "source": "Non Training!A112"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Market Research and analysis and Identify 20 products in 5 thrust sectors for Import substitution and Carryout a feasibility study.",
+        "subActivity": "Identify Thrust Sectors(Nos)",
+        "target": 5.0,
+        "achieved": 5.0,
+        "source": "TGTPC1!B6"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Market Research and analysis and Identify 20 products in 5 thrust sectors for Import substitution and Carryout a feasibility study.",
+        "subActivity": "Identification of products for Import Subst.",
+        "target": 20.0,
+        "achieved": 13.0,
+        "source": "TGTPC1!B7"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Market Research and analysis and Identify 20 products in 5 thrust sectors for Import substitution and Carryout a feasibility study.",
+        "subActivity": "Identification of Potential MSMEs",
+        "target": 100.0,
+        "achieved": 100.0,
+        "source": "TGTPC1!B8"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Feasibility study and Stake holders meeting for Awareness creation and Capacity Building Programs",
+        "subActivity": "Feasibility study",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B10"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Prototype Development of import substitution products.",
+        "subActivity": "No of Thrust Sectors",
+        "target": 6.0,
+        "achieved": 3.0,
+        "source": "TGTPC1!B15"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Prototype Development of import substitution products.",
+        "subActivity": "No of Prototypes",
+        "target": 20.0,
+        "achieved": 13.0,
+        "source": "TGTPC1!B16"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Prototype Development of import substitution products.",
+        "subActivity": "Design & Reverse Engineering support",
+        "target": 20.0,
+        "achieved": 6.0,
+        "source": "TGTPC1!B17"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Prototype Development of import substitution products.",
+        "subActivity": "Raw Material Sourcing Linkage",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B18"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Prototype Development of import substitution products.",
+        "subActivity": "Product Testing, Certification & Quality Compliance",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B19"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Upskilling of MSMEs by providing handholding services for production  and marketing of  identified products",
+        "subActivity": "Adaption of Prototype Products  (nos)",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B22"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Upskilling of MSMEs by providing handholding services for production  and marketing of  identified products",
+        "subActivity": "Adaption by MSMES for of Prototype Products for Import Substitution- MSMEs",
+        "target": 100.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B23"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "No of products",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B25"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "No of MSMEs",
+        "target": 100.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B26"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "Marketing Plan for Import subst. products",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B27"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "Environmental aspect assessment",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B28"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "Establish Product standards & specifications",
+        "target": 20.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B29"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "Convergence with Govt Schemes",
+        "target": 100.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B30"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "Financial Support",
+        "target": 100.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B31"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Commercial Production of Products for import Substitution by MSMEs",
+        "subActivity": "Awareness creation campaigns for MSMEs on newly designed products",
+        "target": 6.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B32"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Documentation & Endline Studies and Impact Reports",
+        "subActivity": "Documentation & Endline Studies and Impact Reports",
+        "target": 5.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B54"
+      },
+      {
+        "agency": "TGTPC4",
+        "group": "IS_TGTPC",
+        "activity": "Final approval",
+        "subActivity": "Final approval",
+        "target": 1.0,
+        "achieved": 0.0,
+        "source": "TGTPC1!B55"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "Inception Report",
+        "subActivity": "Report submission",
+        "target": 1.0,
+        "achieved": null,
+        "source": "Non Training!A134"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "Market Research and analysis and Identify 5 thrust sectors and 200 MSMEs for Handholding support",
+        "subActivity": "Stakeholder engagement for identification of 5 sectors and 200 MSMEs",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "TGTPC2!B6"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "Market Research and analysis and Identify 5 thrust sectors and 200 MSMEs for Handholding support",
+        "subActivity": "Identify Thrust Sectors (Nos)",
+        "target": 5.0,
+        "achieved": 5.0,
+        "source": "TGTPC2!B7"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "Market Research and analysis and Identify 5 thrust sectors and 200 MSMEs for Handholding support",
+        "subActivity": "Baseline survey",
+        "target": 1.0,
+        "achieved": 1.0,
+        "source": "TGTPC2!B8"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "Market Research and analysis and Identify 5 thrust sectors and 200 MSMEs for Handholding support",
+        "subActivity": "Identification of Potential MSMEs",
+        "target": 200.0,
+        "achieved": 200.0,
+        "source": "TGTPC2!B9"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "Market Research and analysis and Identify 5 thrust sectors and 200 MSMEs for Handholding support",
+        "subActivity": "Market research Analysis report",
+        "target": 5.0,
+        "achieved": 5.0,
+        "source": "TGTPC2!B10"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "Sector specific export guide for first sector",
+        "target": 5.0,
+        "achieved": 1.0,
+        "source": "TGTPC2!B12"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "Sector specific ready reckoner for 1st sector",
+        "target": 5.0,
+        "achieved": 1.0,
+        "source": "TGTPC2!B13"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "Awareness - stakeholder meetings",
+        "target": 10.0,
+        "achieved": 2.0,
+        "source": "TGTPC2!B14"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "Organize RBSMs on identified first sector",
+        "target": 10.0,
+        "achieved": 2.0,
+        "source": "TGTPC2!B15"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "Participation of MSMEs (50 each)",
+        "target": 500.0,
+        "achieved": 213.0,
+        "source": "TGTPC2!B16"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "International buyers Participation (10 each)",
+        "target": 100.0,
+        "achieved": 22.0,
+        "source": "TGTPC2!B17"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "No of potential Buyer- Countries",
+        "target": 50.0,
+        "achieved": 15.0,
+        "source": "TGTPC2!B18"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "No of export orientation sessions",
+        "target": 10.0,
+        "achieved": 2.0,
+        "source": "TGTPC2!B19"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "No of MoUs executed",
+        "target": 50.0,
+        "achieved": 32.0,
+        "source": "TGTPC2!B20"
+      },
+      {
+        "agency": "TGTPC10",
+        "group": "RBSM_TGTPC",
+        "activity": "RBSM",
+        "subActivity": "Provide Handholding Support- Compliances, procedures and other related activities leading to Exports.",
+        "target": 500.0,
+        "achieved": 40.0,
+        "source": "TGTPC2!B21"
+      }
+    ]
+  }
+}

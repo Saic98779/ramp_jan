@@ -1,42 +1,75 @@
-<!-- Ask -->
-<div class="panel ai-ask">
-    <div class="panel-head">
-        <div>
-            <h2>Ask the dashboard</h2>
-            <p>Describe the chart you want · built from the dashboard data for the selected date range</p>
-        </div>
-        <button type="button" class="text-btn" *ngIf="cards.length" (click)="clearAll()">Clear all charts</button>
+<!-- Welcome: shown until the first answer -->
+<div class="ai-hero" *ngIf="!current && !busy">
+    <div class="hero-orb" aria-hidden="true"><span></span></div>
+    <h2>{{ greeting }}! What would you like to know about <span>RAMP Telangana</span>?</h2>
+    <p>Pick a question below or ask your own. Figures come from the monthly progress report and the RAMP portal.</p>
+</div>
+
+<!-- Ask bar -->
+<form class="ask-bar" [class.compact]="current || busy" (ngSubmit)="ask()">
+    <i class="fas fa-magic ask-icon" aria-hidden="true"></i>
+    <input type="text" name="query" [(ngModel)]="query" [maxlength]="maxQuery" [disabled]="busy" autocomplete="off"
+           [placeholder]="listening ? 'Listening… speak your question' : 'Ask anything, e.g. How are women covered across agencies?'"
+           aria-label="Ask a question">
+    <button type="button" class="ask-tool" *ngIf="speechInput" [class.on]="listening" (click)="toggleListening()" [disabled]="busy"
+            [title]="listening ? 'Stop listening' : 'Ask by voice'" [attr.aria-label]="listening ? 'Stop listening' : 'Ask by voice'">
+        <i class="fas fa-microphone"></i></button>
+    <button type="button" class="ask-tool" [class.on]="voice" (click)="voice = !voice"
+            [title]="voice ? 'Reading answers aloud' : 'Read answers aloud'" [attr.aria-pressed]="voice" aria-label="Read answers aloud">
+        <i class="fas" [ngClass]="voice ? 'fa-volume-up' : 'fa-volume-mute'"></i></button>
+    <button type="submit" class="ask-send" [disabled]="busy || !query.trim()" aria-label="Ask">
+        <i class="fas" [ngClass]="busy ? 'fa-spinner fa-spin' : 'fa-arrow-up'"></i>
+    </button>
+</form>
+
+<div class="ai-error" *ngIf="error" role="alert"><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
+<div class="ai-note" *ngIf="loading">Loading dashboard data…</div>
+
+<!-- Suggestion cards on the welcome screen -->
+<div class="suggest-grid" *ngIf="!current && !busy">
+    <button type="button" class="suggest-card" *ngFor="let s of suggestions; let i = index; trackBy: trackByTitle"
+            [ngClass]="'tone-' + s.tone" [style.animation-delay.ms]="i * 45" (click)="ask(s.question)">
+        <span class="suggest-icon"><i class="fas" [ngClass]="s.icon"></i></span>
+        <span class="suggest-text">
+            <strong>{{ s.title }}</strong>
+            <small>{{ s.hint }}</small>
+        </span>
+        <i class="fas fa-arrow-right suggest-go" aria-hidden="true"></i>
+    </button>
+</div>
+
+<!-- Quick follow-ups once a conversation has started -->
+<div class="quick-row" *ngIf="current || busy">
+    <button type="button" class="quick-chip" *ngFor="let s of suggestions; trackBy: trackByTitle" [disabled]="busy" (click)="ask(s.question)">
+        <i class="fas" [ngClass]="s.icon"></i> {{ s.title }}</button>
+</div>
+<div class="quick-row recent" *ngIf="history.length > 1">
+    <span class="quick-label"><i class="fas fa-history"></i> Recent</span>
+    <button type="button" class="quick-chip" *ngFor="let h of history.slice(1)" [disabled]="busy" (click)="ask(h)">{{ h }}</button>
+    <button type="button" class="text-btn" (click)="clear()">Clear</button>
+</div>
+
+<!-- Thinking -->
+<div class="thinking" *ngIf="busy" aria-live="polite">
+    <div class="think-orb" aria-hidden="true"><span></span></div>
+    <div>
+        <div class="think-title">Analysing<span class="dots"><i></i><i></i><i></i></span></div>
+        <ul class="think-steps" *ngIf="thinking">
+            <li *ngFor="let s of thinkSteps; let i = index" [class.done]="i < thinkStep" [class.active]="i === thinkStep">
+                <i class="fas" [ngClass]="i < thinkStep ? 'fa-check-circle' : 'fa-circle-notch fa-spin'"></i> {{ s }}
+            </li>
+        </ul>
+        <p class="think-sub" *ngIf="asking">Asking the AI to chart your question from the portal data…</p>
     </div>
-
-    <form class="ai-form" (ngSubmit)="ask()">
-        <label class="ai-input">
-            <i class="fas fa-magic"></i>
-            <input type="text" name="query" [(ngModel)]="query" [maxlength]="maxQuery" [disabled]="asking"
-                   placeholder="e.g. Top 10 districts by participants in 2025, as a horizontal bar chart"
-                   aria-label="Describe a chart">
-        </label>
-        <button type="submit" class="hud-btn wide" [disabled]="asking || !query.trim()">
-            <i class="fas" [ngClass]="asking ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
-            {{ asking ? 'Generating…' : 'Generate' }}
-        </button>
-    </form>
-
-    <div class="chips ai-examples">
-        <span class="chips-label">Try</span>
-        <button type="button" class="chip" *ngFor="let e of examples" [disabled]="asking" (click)="ask(e)">{{ e }}</button>
-    </div>
-
-    <div class="ai-error" *ngIf="error" role="alert"><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
-    <div class="ai-note" *ngIf="loading">Loading dashboard data…</div>
 </div>
 
-<!-- Generated charts, newest first -->
-<div class="ai-grid">
-    <app-ai-chart-card *ngFor="let c of cards; trackBy: trackById" [card]="c" (remove)="remove($event)"></app-ai-chart-card>
-</div>
+<!-- Only the latest answer is shown; earlier questions stay in "Recent". -->
+<ng-container *ngIf="current && !busy">
+    <app-insight-answer *ngIf="current.insight" [insight]="current.insight" [autoSpeak]="voice"></app-insight-answer>
+    <app-ai-chart-card *ngIf="current.card" [card]="current.card" (remove)="current = null"></app-ai-chart-card>
+</ng-container>
 
-<div class="panel empty ai-empty" *ngIf="!cards.length && !asking">
-    <i class="fas fa-chart-pie"></i>
-    <p>Ask a question above to generate a chart. Only the question and the list of field names and values are sent to the AI;
-        the numbers are calculated here from your dashboard data.</p>
-</div>
+<p class="ai-footnote" *ngIf="!current && !busy">
+    <i class="fas fa-shield-alt"></i> Every number is calculated from the monthly progress report and the RAMP portal, never generated.
+    Questions outside these topics are turned into a chart by AI.
+</p>
