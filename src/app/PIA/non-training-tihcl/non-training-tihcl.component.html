@@ -92,13 +92,13 @@
                                         <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
                                             <div class="mb-3">
                                                 <label class="fs-md fw-600 mb-1 d-block">Financial Target</label>
-                                                <label class="fs-md fw-600">{{financialTarget}}</label>
+                                                <label class="fs-md fw-600">{{financialTarget  | commaSeperationIndia}}</label>
                                             </div>
                                         </div>
                                         <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
                                             <div class="mb-3">
                                                 <label class="fs-md fw-600 mb-1 d-block">Financial Achievement</label>
-                                                <label class="fs-md fw-600">{{financialTargetAchievement}}</label>
+                                                <label class="fs-md fw-600">{{financialTargetAchievement  | commaSeperationIndia}}</label>
                                             </div>
                                         </div>
                                     </div>
@@ -116,7 +116,7 @@
                             <div class="card-body">      
                                  <div class="table-scroll-container">                    
                                 <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
-                                    <thead class="bg-lime-green text-white">
+                                    <thead class="bg-lime-green">
                                         <tr>
                                             <th>S.No</th>
                                             <th>Name of the MSME</th>
@@ -139,12 +139,17 @@
                                             <td>{{ item?.createdOn }}</td>
                                             <td>{{ item?.riskCategoryScore }} %</td>
                                             <td>{{ item?.sanctionedDate }}</td>
-                                            <td>{{ item?.sanctionedAmount | number:'1.0-0' }}</td>
+                                            <td>{{ item?.sanctionedAmount | commaSeperationIndia }}</td>
                                             <td>{{ item?.collectionDate }}</td>
-                                            <td>{{ item?.totalDisbursedAmount | number:'1.0-0' }}</td>
-                                           
-                                           
-                                            
+                                            <td>{{ item?.totalDisbursedAmount | commaSeperationIndia }}</td>
+
+
+                                        </tr>
+                                        <tr *ngIf="isBharathramLogin && getCorpusData?.length" class="fw-600 bg-light">
+                                            <td colspan="5" class="text-end">Total</td>
+                                            <td>{{ totalSanctionedAmount | commaSeperationIndia }}</td>
+                                            <td></td>
+                                            <td>{{ totalAmountReleased | commaSeperationIndia }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -168,7 +173,7 @@
                             <div class="card-body">    
                             <div class="table-scroll-container">                    
                                 <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
-                                    <thead class="bg-lime-green text-white">
+                                    <thead class="bg-lime-green">
                                         <tr>
                                             <th>S.No</th>
                                             <th>Name of the MSME Identified</th>
@@ -188,7 +193,7 @@
                                             <td>{{ i + 1 }}</td>
                                             <td>{{ item?.nameOfTheMsmeIdentified }}</td>
                                             <td>{{ item?.dateOfIdentification }}</td>
-                                            <td>{{ item?.amountOfLoanProvided | number:'1.0-0' }}</td>
+                                            <td>{{ item?.amountOfLoanProvided | commaSeperationIndia }}</td>
                                             <td>{{ item?.purpose }}</td>
                                             <td>{{ item?.dateOfLoan }}</td>
                                             <td>{{ item?.dateOfListing }}</td>
@@ -220,7 +225,7 @@
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header py-2">
-                    <h6 class="modal-title text-white" id="addListingOnNSELabel">{{iseditMode ? 'Update' : 'Add'}} Listing on NSE</h6>
+                    <h6 class="modal-title" id="addListingOnNSELabel">{{iseditMode ? 'Update' : 'Add'}} Listing on NSE</h6>
                     <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close" (click)="resetCorpusForm()"></button>
                 </div>
                 <div class="modal-body">

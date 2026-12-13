@@ -18,10 +18,13 @@ export class ProgramExpenditureComponent implements OnInit {
   formModel:any
   agencyId: any
   expenditureType:any='PRE'
+  Role :any='';
   constructor(
     private _commonService: CommonServiceService,
     private toastrService: ToastrService,
   ) {
+    
+	    this.Role=JSON.parse(sessionStorage.getItem('user') || '{}').userRole;
     this.agencyId = JSON.parse(sessionStorage.getItem('user') || '{}').agencyId;
     // this.formModel = new window.bootstrap.Modal(document.getElementById("addPreEventModal"));
   }
@@ -38,6 +41,10 @@ export class ProgramExpenditureComponent implements OnInit {
    
     this.programCreationMain.controls['activityId'].valueChanges.subscribe((activityId: any) => {
       if (activityId) this.getSubActivitiesList(activityId);
+    });
+
+    this.programCreationMain.controls['expenditureType'].valueChanges.subscribe((val: any) => {
+      if (val) this.ChangeexpenditureType(true, val);
     });
   }
 
@@ -91,6 +98,7 @@ export class ProgramExpenditureComponent implements OnInit {
            this.programData = data?.data;
           //  this.getSubActivitiesList(this.programData.activityId)
            this.programCreationMain.get('activityId')?.setValue(Number(this.programData?.activityId))
+           this.programCreationMain.get('subActivityId')?.setValue(Number(this.programData?.subActivityId))
            
          
          }
@@ -132,12 +140,15 @@ export class ProgramExpenditureComponent implements OnInit {
   }
  // Load Programs
  programs:any
+ programsFiltered:any
  onAgencyChange(): void {
   this.programs = [];
+  this.programsFiltered = [];
   if (this.agencyId) {
-    this._commonService.getDataByUrl(`${APIS.programCreation.getProgramsListByAgencyStatus}/${this.agencyId}?status=Program Execution Updated`).subscribe({
+    this._commonService.getDataByUrl(`${APIS.programCreation.getProgramsListByAgencyStatus}/${this.agencyId}?status=Collage Added`).subscribe({
       next: (data: any) => {
         this.programs = data.data;
+        this.programsFiltered = data.data;
       },
       error: (err) => {
         console.error('Error loading programs:', err);
@@ -213,6 +224,8 @@ export class ProgramExpenditureComponent implements OnInit {
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
        this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0), Validators.max(5000)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
 
     }
     else if(val=='BANK_TRANSFER'){
@@ -234,6 +247,8 @@ export class ProgramExpenditureComponent implements OnInit {
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
        this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
     }
     else if(val=='UPI'){
       this.PrePostExpenditureForm.get('bankName')?.setValidators(null);
@@ -254,6 +269,8 @@ export class ProgramExpenditureComponent implements OnInit {
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
        this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
     }
       else if(val=='CHEQUE'){
       this.PrePostExpenditureForm.get('bankName')?.setValidators(null);
@@ -274,6 +291,8 @@ export class ProgramExpenditureComponent implements OnInit {
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
     }
   }
   formDetailsBulk() {
@@ -319,7 +338,7 @@ export class ProgramExpenditureComponent implements OnInit {
   getHeadOfExpenseId(val:any){
     this.GetItemsData=[]
     if(val){
-      this._commonService.getDataByUrl(APIS.programExpenditure.getItemByExpenses+'='+val,)?.subscribe({
+      this._commonService.getDataByUrl(APIS.programExpenditure.getItemByExpenses+'='+val+'&agencyId='+this.agencyId,)?.subscribe({
         next: (data: any) => {
          if(data){
            this.GetItemsData = data;
@@ -340,6 +359,8 @@ export class ProgramExpenditureComponent implements OnInit {
          if(data){
            this.getBulkByItem = data;
            this.BulkExpenditureForm.patchValue({"purchasedQuantity": this.getBulkByItem?.purchasedQuantity,"unitCost": this.getBulkByItem?.unitCost,"purchaseDate":this.convertToISOFormat(this.getBulkByItem?.purchaseDate),"consumedQuantityFromBulk": this.getBulkByItem?.consumedQuantity,"bulkExpenditureId": this.getBulkByItem?.bulkExpenditureId,"availableQuantity": this.getBulkByItem?.availableQuantity})
+           // unit cost just changed with the item - the old allocated cost is stale
+           this.calcCostAllocated(this.fBulk['consumedQuantity'].value)
          }
         },
         error: (err: any) => {
@@ -349,7 +370,14 @@ export class ProgramExpenditureComponent implements OnInit {
     }
   }
   calcCostAllocated(Val:any){
-    this.fBulk['allocatedCost'].setValue(Val*this.fBulk['unitCost'].value)
+    const qty = Number(Val);
+    const unitCost = Number(this.fBulk['unitCost'].value);
+    if (!qty || !unitCost || isNaN(qty) || isNaN(unitCost)) {
+      this.fBulk['allocatedCost'].setValue('');
+      return;
+    }
+    // round to paise, the raw product carries float noise (e.g. 338.4912959 * 3)
+    this.fBulk['allocatedCost'].setValue(Number((qty * unitCost).toFixed(2)));
   }
   
   isEdit:any=false
@@ -377,7 +405,7 @@ export class ProgramExpenditureComponent implements OnInit {
       // return true;;
     }
     else{
-      this.toastrService.warning('Please select Activity,subactivity,Program then only you have to Add '+this.expenditureType+' Expenditure')
+      this.toastrService.warning('Please select Program then only you have to Add '+this.expenditureType+' Expenditure')
       // return false;
      
     }
@@ -393,11 +421,11 @@ export class ProgramExpenditureComponent implements OnInit {
       this.modeOfPayment(item?.modeOfPayment)
       this.PrePostExpenditureForm.patchValue({...item,headOfExpenseId:this.getExpenseIdByName(item?.headOfExpense),billDate:this.convertToISOFormat(item?.billDate),checkDate:this.convertToISOFormat(item?.checkDate)})
       // this.PrePostExpenditureForm.get('uploadBillUrl')?.setValue(item?.uploadBillUrl)
-  
+      item['uploadBillUrl']=this.editUploadUrl
       console.log(item)
       
       
-     
+     this.expenditureType=item?.expenditureType
       const modal1 = new bootstrap.Modal(this.PreEventModal.nativeElement);
       modal1.show();
     }
@@ -413,7 +441,7 @@ export class ProgramExpenditureComponent implements OnInit {
       console.log(item?.itemName,this.getExpenseIdByName(item?.headOfExpense))
       this.getBulkDataByItem(item?.itemName,this.getExpenseIdByName(item?.headOfExpense))
       // this.PrePostExpenditureForm.get('uploadBillUrl')?.setValue(item?.uploadBillUrl)
-  
+      
       console.log(item)
       
       
@@ -459,7 +487,7 @@ export class ProgramExpenditureComponent implements OnInit {
     //   this.sessionForm.patchValue({ uploaFiles: file });
     // }
     const input = event.target as HTMLInputElement;
-    const maxSize = 500 * 1024; // 50KB
+   const maxSize = 1 * 1024 * 1024; // 1MB
     let urlsList: any = [];
 
     if (input.files) {
@@ -474,7 +502,7 @@ export class ProgramExpenditureComponent implements OnInit {
         // this.toastrService.error('Invalid file type selected. Only images, and pdf files are allowed.', 'File Upload Error');
       }
       else if (fileSize > maxSize) {
-        this.fileErrors = `File size exceeds the maximum limit of 500KB.`;
+        this.fileErrors = `File size exceeds the maximum limit of 1MB.`;
         return;
     }
       for (let i = 0; i < validFiles.length; i++) {
@@ -873,7 +901,7 @@ export class ProgramExpenditureComponent implements OnInit {
               link.click();
               link.remove();
             }
- imageUrlDownloadPath = `https://metaverseedu.in/`;
+ imageUrlDownloadPath = `https://ramp-tg.metaversedu.in/`;
   imagePreviewUrl: any
    type:any=''
     showImagePreview(url: any, value: string,type:any) {

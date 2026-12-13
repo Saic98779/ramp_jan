@@ -33,16 +33,42 @@ export class CommonServiceService {
     return this.http.put<any>(url, { headers: headers },{}).pipe(catchError(this.formatErrors));
    
 }
+
+
+// file viewer data passing between components
+  private fileSubject = new Subject<string>();
+  file$ = this.fileSubject.asObservable();
+
+  openFile(filePath: string) {
+    this.fileSubject.next(filePath);
+  }
+
+  
   public add(URL: any, payload: any): Observable<any> {
     return this.http.post(URL, payload).pipe(catchError(this.formatErrors));
   }
+   public addDownload(
+  URL: string,
+  payload: any,
+  responseType: 'json' | 'blob' = 'json'
+): Observable<any> {
+  return this.http.post(URL, payload, {
+    responseType: responseType as 'json'
+  }).pipe(catchError(this.formatErrors));
+}
+
+    public addsave(URL: any, formData: any): Observable<any> {
+       const headers = new HttpHeaders({ 'Content-Type': 'multipart/form-data',});
+      return this.http.post(URL, formData,{headers}).pipe(catchError(this.formatErrors));
+    }
+    
   public updateChangedata(URL: any, payload: any,): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
     return this.http.put(URL,payload,{ headers }).pipe(catchError(this.formatErrors));
   }
-  public update(URL: any, payload: any, id: number | string): Observable<any> {
+  public update(URL: any, payload: any, id: any): Observable<any> {
     return this.http.put(URL + id, payload).pipe(catchError(this.formatErrors));
   }
   public updatedata(URL: any, payload: any,): Observable<any> {
@@ -71,6 +97,9 @@ export class CommonServiceService {
 
   deleteById(URL: any, id: any): Observable<any> {
     return this.http.post(URL + id,{},{ responseType: 'text' })
+  }
+  deleteByUrl(URL: any): Observable<any> {
+    return this.http.delete(URL).pipe(catchError(this.formatErrors));
   }
   deleteId(URL: any, id: any): Observable<any> {
     return this.http.delete(URL + id).pipe(catchError(this.formatErrors));

@@ -78,6 +78,40 @@
                                 </div>
                             </div>
                         </div>
+                         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                            <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
+                                 [class.bg-danger]="StatusData !== 'programsOverdue'"
+                                 [class.bg-dark]="StatusData === 'programsOverdue'"
+                                 [class.border-3]="StatusData === 'programsOverdue'"
+                                 [class.border-danger]="StatusData === 'programsOverdue'"
+                                 (click)="getProgramsByStatus('programsOverdue')"
+                                 style="transition: all 0.3s ease; cursor: pointer;">
+                                <div class="card-body p-0 d-flex flex-column justify-content-between">
+                                    <label class="mb-2 fw-600 small">Programs Over Due</label>
+                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programOverDue || 0}}</p>
+                                </div>
+                                <div *ngIf="StatusData === 'programsOverdue'" class="position-absolute top-0 end-0 p-2">
+                                    <i class="fa fa-check-circle text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                          <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                            <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
+                                 [class.bg-info]="StatusData !== 'programsYetToBegin'"
+                                 [class.bg-dark]="StatusData === 'programsYetToBegin'"
+                                 [class.border-3]="StatusData === 'programsYetToBegin'"
+                                 [class.border-info]="StatusData === 'programsYetToBegin'"
+                                 (click)="getProgramsByStatus('programsYetToBegin')"
+                                 style="transition: all 0.3s ease; cursor: pointer;">
+                                <div class="card-body p-0 d-flex flex-column justify-content-between">
+                                    <label class="mb-2 fw-600 small">Programs Yet To Begin</label>
+                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programYetBegin || 0}}</p>
+                                </div>
+                                <div *ngIf="StatusData === 'programsYetToBegin'" class="position-absolute top-0 end-0 p-2">
+                                    <i class="fa fa-check-circle text-success"></i>
+                                </div>
+                            </div>
+                        </div>
                         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
                             <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
                                  [class.bg-warning]="StatusData !== 'programsInProcess'"
@@ -91,6 +125,22 @@
                                     <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programInProcess || 0}}</p>
                                 </div>
                                 <div *ngIf="StatusData === 'programsInProcess'" class="position-absolute top-0 end-0 p-2">
+                                    <i class="fa fa-check-circle text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                          <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                            <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
+                                 [ngClass]="StatusData === 'programsCompletedDataPending' ? 'bg-dark border-3' : ''"
+                                 [style.background-color]="StatusData !== 'programsCompletedDataPending' ? 'chocolate' : ''"
+                                 [style.border-color]="StatusData === 'programsCompletedDataPending' ? 'chocolate' : ''"
+                                 (click)="getProgramsByStatus('programsCompletedDataPending')"
+                                 style="transition: all 0.3s ease; cursor: pointer;">
+                                <div class="card-body p-0 d-flex flex-column justify-content-between">
+                                    <label class="mb-2 fw-600 small">Programs Completed - Data Pending</label>
+                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programsCompletedDataPending || 0}}</p>
+                                </div>
+                                <div *ngIf="StatusData === 'programsCompletedDataPending'" class="position-absolute top-0 end-0 p-2">
                                     <i class="fa fa-check-circle text-success"></i>
                                 </div>
                             </div>
@@ -112,62 +162,40 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
                             <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
-                                 [ngClass]="StatusData === 'programsCompletedDataPending' ? 'bg-dark border-3' : ''"
-                                 [style.background-color]="StatusData !== 'programsCompletedDataPending' ? 'chocolate' : ''"
-                                 [style.border-color]="StatusData === 'programsCompletedDataPending' ? 'chocolate' : ''"
-                                 (click)="getProgramsByStatus('programsCompletedDataPending')"
+                                 [class.bg-violet]="StatusData !== 'programExpenditureApproved'"
+                                 [class.bg-dark]="StatusData === 'programExpenditureApproved'"
+                                 [class.border-3]="StatusData === 'programExpenditureApproved'"
+                                 [class.border-success]="StatusData === 'programExpenditureApproved'"
+                                 (click)="getProgramsByStatus('programExpenditureApproved')"
                                  style="transition: all 0.3s ease; cursor: pointer;">
                                 <div class="card-body p-0 d-flex flex-column justify-content-between">
-                                    <label class="mb-2 fw-600 small">Programs Completed - Data Pending</label>
-                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programsCompletedDataPending || 0}}</p>
+                                    <label class="mb-2 fw-600 small">Program Expenditure Verified</label>
+                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programExpenditureApproved || 0}}</p>
                                 </div>
-                                <div *ngIf="StatusData === 'programsCompletedDataPending'" class="position-absolute top-0 end-0 p-2">
+                                <div *ngIf="StatusData === 'programExpenditureApproved'" class="position-absolute top-0 end-0 p-2">
                                     <i class="fa fa-check-circle text-success"></i>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                            <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
-                                 [class.bg-danger]="StatusData !== 'programsOverdue'"
-                                 [class.bg-dark]="StatusData === 'programsOverdue'"
-                                 [class.border-3]="StatusData === 'programsOverdue'"
-                                 [class.border-danger]="StatusData === 'programsOverdue'"
-                                 (click)="getProgramsByStatus('programsOverdue')"
-                                 style="transition: all 0.3s ease; cursor: pointer;">
-                                <div class="card-body p-0 d-flex flex-column justify-content-between">
-                                    <label class="mb-2 fw-600 small">Programs Over Due</label>
-                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programOverDue || 0}}</p>
-                                </div>
-                                <div *ngIf="StatusData === 'programsOverdue'" class="position-absolute top-0 end-0 p-2">
-                                    <i class="fa fa-check-circle text-success"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                            <div class="card h-100 text-white text-center p-3 cursor-pointer position-relative"
-                                 [class.bg-info]="StatusData !== 'programsYetToBegin'"
-                                 [class.bg-dark]="StatusData === 'programsYetToBegin'"
-                                 [class.border-3]="StatusData === 'programsYetToBegin'"
-                                 [class.border-info]="StatusData === 'programsYetToBegin'"
-                                 (click)="getProgramsByStatus('programsYetToBegin')"
-                                 style="transition: all 0.3s ease; cursor: pointer;">
-                                <div class="card-body p-0 d-flex flex-column justify-content-between">
-                                    <label class="mb-2 fw-600 small">Programs Yet To Begin</label>
-                                    <p class="fw-bold fs-5 mb-0">{{PrigramSummaryData?.programYetBegin || 0}}</p>
-                                </div>
-                                <div *ngIf="StatusData === 'programsYetToBegin'" class="position-absolute top-0 end-0 p-2">
-                                    <i class="fa fa-check-circle text-success"></i>
-                                </div>
-                            </div>
-                        </div>
+                      
+                       
+                      
 
+                    </div>
+                    <div class="d-flex justify-content-end mb-2">
+                        <button type="button" class="btn btn-sm btn-lime-green"
+                            [disabled]="isStatusDownloadLoading"
+                            (click)="downloadStatusTab()">
+                            <span class="bi bi-download me-1"></span>
+                            Download {{ statusDownloadLabel }} (Excel)
+                        </button>
                     </div>
                     <div class="dtable-container">
                         <table id="view-table-program" class="display nowrap" style="width:100%">
-                            <thead class="bg-lime-green text-white">
-                                <tr>
+                            <thead class="bg-lime-green">
+                                <!-- <tr>
 
                                     <th>S.No</th>
                                     <th class="text-center" >Actions</th>
@@ -183,48 +211,16 @@
                                     <th>Type Of Activity</th>
                                     <th>Sub Activity</th>
                                     
-                                    <!-- <th>No. Of Days</th> -->
+                                    <th>No. Of Days</th>
                                    
                                     <th>SPOC Name</th>
                                     <th>SPOC Contact No.</th>
                                     <th>Program Location</th>
                                     
-                                </tr>
+                                </tr> -->
                             </thead>
                             <tbody>
-                                <tr *ngFor="let item of tableList; let i = index">
-
-                                    <td>{{ i + 1 }}</td>
-                                    <td *ngIf="loginsessionDetails?.userRole == 'AGENCY_MANAGER' || loginsessionDetails?.userRole == 'AGENCY_EXECUTOR'
-                                    || loginsessionDetails?.userRole == 'ADMIN'">
-                                        <!-- (click)="sessionDetails(item)" data-bs-toggle="modal" data-bs-target="#viewModal" -->
-                                        <button type="button" class="btn btn-default btn-sm text-lime-green"
-                                            title="Sessions" data-bs-toggle="modal" data-bs-target="#viewModal"
-                                            (click)="sessionDetails(item)" title="View"><span
-                                                class="bi bi-eye"></span></button>
-                                                <!-- <button type="button" class="btn btn-default btn-sm text-danger" title="Delete"><span class="bi bi-trash"></span></button> -->
-                                        <!-- <button type="button" class="btn btn-default btn-sm text-primary mx-2" title="Edit" (click)="editProgram(item)"><span class="bi bi-pencil"></span></button> -->
-                                        <!-- <button type="button" class="btn btn-default btn-sm text-danger" title="Delete"><span class="bi bi-trash"></span></button> -->
-                                    </td>
-                                    <td>{{ item.startDate }}</td>
-                                    <td>{{ item.endDate }}</td>
-                                    <td class="text-center">{{ item.startTime }}</td>
-                                    <td class="text-center">{{ item.endTime }}</td>
-                                    <td>{{ item.programType }}</td>
-                                    <td>{{ item.programTitle }}</td>
-                                    <td>{{ item.status }}</td>
-                                    <td>{{ item.activityName }}</td>
-                                    <td>{{ item.subActivityName }}</td>
-                                    
-                                    <!-- <td>{{ item.programDetails }}</td> -->
-                                    
-                                    <!-- <td>{{ item.noOfDays }}</td> -->
-                                    
-                                    <td>{{ item.spocName }}</td>
-                                    <td>{{ item.spocContactNo }}</td>
-                                    <td>{{ item.programLocationName }}</td>
-                                    
-                                </tr>
+                               
                             </tbody>
                         </table>
                     </div>
@@ -245,7 +241,7 @@
             </div>
             <div class="modal-body">
                 <table class="table table-bordered">
-                    <thead class="bg-lime-green text-white">
+                    <thead class="bg-lime-green">
                         <tr>
                             <th>S.No</th>
                             <th>Date</th>
@@ -479,7 +475,7 @@
                 <!-- <h4 class="mb-3 text-start fw-bold text-primary border-bottom pb-2">{{ selectedRescheduleData?.[0]?.programTitle }}</h4> -->
                 <h5 class="mb-3 text-start fw-bold text-primary border-bottom pb-2">Title Of Program : {{ selectedRescheduleData?.[0]?.programTitle }}</h5>
                 <table class="table table-bordered">
-                    <thead class="bg-lime-green text-white">
+                    <thead class="bg-lime-green">
                         <tr>
                             <th>S no</th>
                             <th>Reshedule Date & Time</th>

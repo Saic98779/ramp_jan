@@ -16,6 +16,7 @@ export class CaptureOutcomeDynamicComponent implements OnInit {
   ListOfDynamicFormData:any=[]
   formData:any={}
   agencyId: any;
+  isFromNonTrainingTargets:boolean=false
   constructor(private fb: FormBuilder,
     private toastrService: ToastrService,
     private router: Router,
@@ -24,6 +25,13 @@ export class CaptureOutcomeDynamicComponent implements OnInit {
       this.MobileNumber=this._commonService.getOption('mobileNumberForNonParticipant')
       if(this._commonService.getOption('mobileNumberForNonParticipant')){
         this.Search();
+      }
+      console.log(this._commonService.getOption('subActivityId'))
+      if(this._commonService.getOption('subActivityId')){
+          this.isFromNonTrainingTargets=true
+      }
+      else {
+        this.isFromNonTrainingTargets=false
       }
     }
 
@@ -91,18 +99,29 @@ export class CaptureOutcomeDynamicComponent implements OnInit {
     })
   }
   getDynamicFormBasedOnOutCome(Outcome:any){
+    const outcomeTableName = this.ListOfOutCome.find(
+        (item: any) => (item.outcomeTableDisplayName === Outcome) )?.outcomeTableName;
     this.formData={}
     this.OutComeForm=new FormGroup({outcomesName:new FormControl('',[Validators.required])})
     this.OutComeForm.patchValue({outcomesName:Outcome})
     let type:any=''
-    console.log(Outcome.includes('ZEDCertification'),Outcome)
-    if(Outcome.includes('ZEDCertification')){
-      type=Outcome.split('-')
+    console.log(Outcome.includes('ZED'),Outcome)
+    if(Outcome.includes('ZED')){
+      // console.log('Outcome Table Display Name:', outcomeTableDisplayName);
+      type=Outcome.split(' ')[2]
       console.log(type)
-      Outcome=type[0]+'?type='+type[1]
+      Outcome=outcomeTableName+'?type='+type
     }
+    console.log(outcomeTableName.includes('ZEDCertification'))
     if(this.ParticipantData?.participantId || this.ParticipantData?.influencedId ){
-      this._commonService.getDataByUrl(APIS.captureOutcome.getDynamicFormDataBasedOnOutCome+(this.ParticipantData?.influencedId?this.ParticipantData?.influencedId:this.ParticipantData?.participantId)+'/'+Outcome+'?isInfluenced='+(this.ParticipantData?.influencedId?true:false)).subscribe({
+      let url:any =APIS.captureOutcome.getDynamicFormDataBasedOnOutCome+(this.ParticipantData?.influencedId?this.ParticipantData?.influencedId:this.ParticipantData?.participantId)+'/'+outcomeTableName+'?isInfluenced='+(this.ParticipantData?.influencedId?true:false)
+      if(outcomeTableName.includes('ZED')){
+        url =APIS.captureOutcome.getDynamicFormDataBasedOnOutCome+(this.ParticipantData?.influencedId?this.ParticipantData?.influencedId:this.ParticipantData?.participantId)+'/'+Outcome+'&isInfluenced='+(this.ParticipantData?.influencedId?true:false)
+      }
+      else{
+         url =APIS.captureOutcome.getDynamicFormDataBasedOnOutCome+(this.ParticipantData?.influencedId?this.ParticipantData?.influencedId:this.ParticipantData?.participantId)+'/'+outcomeTableName+'?isInfluenced='+(this.ParticipantData?.influencedId?true:false)
+      }
+      this._commonService.getDataByUrl(url).subscribe({
         next: (res: any) => {
           if(res.status==200){
           let object:any
@@ -149,11 +168,16 @@ export class CaptureOutcomeDynamicComponent implements OnInit {
       }
       
     })
-        if(this.OutComeForm.value?.outcomesName.includes('ZEDCertification')){
-           payload['zedCertificationType']=this.OutComeForm.value?.outcomesName.split('-')?.[1]
-      this.OutComeForm.value['outcomesName']=this.OutComeForm.value?.outcomesName.split('-')?.[0]
+        if(this.OutComeForm.value?.outcomesName.includes('ZED')){
+           payload['zedCertificationType']=this.OutComeForm.value?.outcomesName.split(' ')?.[2]
+        this.OutComeForm.value['outcomesName']= this.ListOfOutCome.find(
+          (item: any) => (item.outcomeTableDisplayName === this.OutComeForm.value?.outcomesName) )?.outcomeTableName;
      
-    }
+      }
+      else{
+        this.OutComeForm.value['outcomesName']= this.ListOfOutCome.find(
+          (item: any) => (item.outcomeTableDisplayName === this.OutComeForm.value?.outcomesName) )?.outcomeTableName;
+      }
     formData.set("data", JSON.stringify({...payload,
       participantId:this.ParticipantData?.participantId,
       influencedId:this.ParticipantData?.influencedId,
@@ -201,4 +225,16 @@ removeArrayItem(fieldName: string, index: number) {
     this.f2[fieldName].setValue(currentArray);
     this.f2[fieldName].markAsTouched();
 }
+BackToPrevious(){
+  if(this._commonService.getOption('subActivityId').split('-')[2]=='tgtpc10'){
+    this.router.navigateByUrl('/non-training-progress-tgtpc10');
+  this._commonService.setOption('subActivityId', this._commonService.getOption('subActivityId') );
+  }
+  else{
+    this.router.navigateByUrl('/non-training-targets');
+  this._commonService.setOption('subActivityId', this._commonService.getOption('subActivityId') );
+  }
+  
+}
+
 }

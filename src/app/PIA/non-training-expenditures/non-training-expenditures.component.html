@@ -1,0 +1,1056 @@
+<main class="mt-4">
+    <section>
+        <div class="card mb-3">
+            <div class="card-header bg-transparent">
+                <div class="row align-items-center mb-3">
+                    <div class="col-12 col-sm-5 col-md-5 col-lg-5">
+                        <h6 class="fw-600 mb-2 mb-sm-0">Non Training Expenditure <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">Verification</ng-container> </h6>  
+                    </div>
+                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">
+                        <div class="col-12 col-sm-2 col-md-2 col-lg-2">
+                           
+                              <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Agencies</mat-label>
+                                <mat-select [(ngModel)]="agencyId" (selectionChange)="getBudgetHeadList($any($event).value)">
+                                <mat-select-filter [array]="agencyList" [displayMember]="'agencyName'" (filteredReturn)="agencyListFiltered = $event">
+                                </mat-select-filter>
+                                <mat-option value="" disabled>Select Agency</mat-option>
+                                <mat-option *ngFor="let list of agencyListFiltered" [value]="list.agencyId">
+                                {{ list.agencyName }}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <div class="col-12 col-sm-2 col-md-2 col-lg-2">
+                          
+                              <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Activities</mat-label>
+                                <mat-select [(ngModel)]="selectedActivity" (selectionChange)="onActivityChange($event.value)">
+                                <mat-select-filter [array]="FilterActivityList" [displayMember]="'activityName'" (filteredReturn)="budgetHeadList = $event">
+                                </mat-select-filter>
+                                <mat-option value="" disabled>Select Activities</mat-option>
+                                <mat-option *ngFor="let list of budgetHeadList" [value]="list?.activityId">
+                                {{ list?.activityName}}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <div class="col-12 col-sm-3 col-md-3 col-lg-3">
+                          
+                              <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Sub Activities</mat-label>
+                                <mat-select [(ngModel)]="selectedSubActivity" (selectionChange)="getExpenditure($event.value)">
+                                <mat-select-filter [array]="FilterSubActivityList" [displayMember]="'subActivityName'" (filteredReturn)="SubActivityList = $event">
+                                </mat-select-filter>
+                                <mat-option value="" disabled>Select Sub Activities</mat-option>
+                                <mat-option *ngFor="let list of SubActivityList" [value]="list?.subActivityId">
+                                {{ list?.subActivityName}}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </ng-container>   
+                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'FINANCE'">
+                         <div class="col-12 col-sm-2 col-md-2 col-lg-2"></div>
+                       <div class="col-12 col-sm-2 col-md-2 col-lg-2">
+                          
+                              <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Activities</mat-label>
+                                <mat-select [(ngModel)]="selectedActivity" (selectionChange)="onActivityChange($event.value)">
+                                <mat-select-filter [array]="FilterActivityList" [displayMember]="'activityName'" (filteredReturn)="budgetHeadList = $event">
+                                </mat-select-filter>
+                                <mat-option value="" disabled>Select Activities</mat-option>
+                                <mat-option *ngFor="let list of budgetHeadList" [value]="list?.activityId">
+                                {{ list?.activityName}}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <div class="col-12 col-sm-3 col-md-3 col-lg-3">
+                          
+                              <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Sub Activities</mat-label>
+                                <mat-select [(ngModel)]="selectedSubActivity" (selectionChange)="getExpenditure($event.value)">
+                                <mat-select-filter [array]="FilterSubActivityList" [displayMember]="'subActivityName'" (filteredReturn)="SubActivityList = $event">
+                                </mat-select-filter>
+                                <mat-option value="" disabled>Select Sub Activities</mat-option>
+                                <mat-option *ngFor="let list of SubActivityList" [value]="list?.subActivityId">
+                                {{ list?.subActivityName}}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </ng-container>
+                   
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table table-bordered nowrap w-100">
+                        <thead class="bg-lime-green">
+                            <tr>
+                                 <th *ngIf="loginsessionDetails.agencyId">Edit</th>
+                                <th>S.No</th>
+                                <th>Category</th>
+                                <th>Payment Date</th>
+                                <th>Expenditure Amount (INR)</th>
+                                <th>Bill No.</th>
+                                <th>Bill Date</th>
+                                <th>Payee Name</th>
+                                <th>Mode of Payment</th>
+                                 <th>Account Number</th>
+                                <!-- <th>Bank Name</th>
+                                <th>IFSC Code</th> -->
+                                 <th>Transaction Id</th>
+                                <th>Purpose</th>
+                                 <!-- <th>Cheque Number</th>
+                                <th>Cheque Date</th> -->
+                                 <th>Status</th>
+                                
+                                <th>Upload Bill/Invoice</th>
+                                <th>SPIU Comment</th>
+                                <th>Agency Response</th>
+                                <th class="text-center">Add {{this.loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'?'SPIU Comment':'Agency Response'}}</th>
+                            </tr>
+                        </thead>
+                        <tbody *ngIf="getExpenditureDataBoth?.length">
+                            <tr *ngFor="let item of getExpenditureDataBoth; let i=index">
+                                <td class="text-center" *ngIf="loginsessionDetails.agencyId">
+                                     <button type="button" class="btn btn-default text-lime-green btn-sm" [ngClass]="{'disabled':item?.status=='APPROVED'}" (click)="openModel('edit', item)">
+                                        <span class="bi bi-pencil"></span>
+                                    </button>
+                                   
+                                </td>
+                                <td class="text-start">{{i+1}}</td>
+                                <td>{{item?.category}}</td>
+                                <td class="noWrap">{{item?.paymentDate}}</td>
+                                <td class="noWrap">{{item?.expenditureAmount | commaSeperationIndia}}</td>
+                                <td>{{item?.billNo}}</td>
+                                <td class="noWrap">{{item?.billDate}}</td>
+                                <td>{{item?.payeeName}}</td>
+                                <td>{{item?.modeOfPayment}}</td>
+                                 <td>{{ item?.accountNumber }}</td>
+                                <!-- <td>{{ item?.bankName }}</td>
+                                <td>{{ item?.ifscCode }}</td> -->
+                                <td>{{ item?.transactionId }}</td>
+                                <td>{{item?.purpose}}</td>
+                                <!-- <td>{{item?.checkNo }}</td>
+                                <td class="noWrap">{{item?.checkDate }}</td> -->
+                                <td>{{item?.status }}</td>
+                                <td *ngIf="item?.uploadBillUrl && item?.uploadBillUrl?.split('.').pop() !== 'pdf'">
+                                    <ng-container *ngIf="item?.uploadBillUrl?.split('public_html/')?.[1]">
+                                        <a (click)="showImagePreview(imageUrlDownloadPath,item?.uploadBillUrl?.split('public_html/')?.[1],'img')" rel="noopener noreferrer">
+                                            <img src="{{imageUrlDownloadPath}}{{item?.uploadBillUrl?.split('public_html/')?.[1]}}" alt="Image" class="img-fluid" style="width: 50px; height: 50px;">
+                                        </a>
+                                    </ng-container>
+                                    <ng-container *ngIf="!item?.uploadBillUrl?.split('public_html/')?.[1]">
+                                        <span class="text-danger">No File</span>
+                                    </ng-container>
+                                </td>
+                                <td *ngIf="item?.uploadBillUrl && item?.uploadBillUrl?.split('.').pop() === 'pdf'">
+                                    <ng-container>
+                                        <a (click)="showImagePreview(imageUrlDownloadPath,item?.uploadBillUrl?.split('public_html/')?.[1],'pdf')">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    </ng-container>
+                                </td>
+                                <td *ngIf="!item?.uploadBillUrl">
+                                    <span class="text-danger">No File</span>
+                                </td>
+                                <td *ngIf="item?.spiuComments?.length > 1">
+                                    <i class="bx docu-hv-text" style="position: relative;">
+                                        {{item?.spiuComments[0]}}..
+                                        <div class="statusmes-data" style="width: 200px !important;background-color: #ffc107;">
+                                            <p>{{item?.spiuComments}}</p>
+                                        </div>
+                                    </i>
+                                </td>
+                                <td *ngIf="item?.spiuComments?.length <= 1">
+                                    {{item?.spiuComments?.[0]}}
+                                </td>
+                                <td *ngIf="item?.agencyComments?.length > 1">
+                                    <i class="bx docu-hv-text" style="position: relative;">
+                                        {{item?.agencyComments[0]}}..
+                                        <div class="statusmes-data" style="width: 200px !important;background-color: #ffc107;">
+                                            <p>{{item?.agencyComments}}</p>
+                                        </div>
+                                    </i>
+                                </td>
+                                <td *ngIf="item?.agencyComments?.length <= 1">
+                                    {{item?.agencyComments?.[0]}}
+                                </td>
+                                <td class="text-center" >
+                                    <button type="button" [ngClass]="{'disabled':item?.status=='APPROVED'}" class="btn btn-default text-lime-green btn-sm" (click)="openRemarks(item)">
+                                        <span class="bi bi-pencil"></span>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tbody *ngIf="getExpenditureDataBoth?.length">
+                            <tr>
+                                <td *ngIf="loginsessionDetails.agencyId"></td>
+                                <td></td>
+                                <td></td>
+                                <td>Total</td>
+                                <td class="noWrap">{{TotalAmount | commaSeperationIndia}}</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                 <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                
+                              
+                            </tr>
+                        </tbody>
+                        <tbody *ngIf="getExpenditureDataBoth?.length==0">
+                            <tr>
+                                <td colspan="100%" class="text-center">No Data Found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- selectedSubActivity=='125' -->
+            <ng-container *ngIf="false">
+                  <div class="card-body mb-3">
+              <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">View Vendor Details</h6>
+              <div class="table-scroll-container">
+                <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
+                  <thead class="bg-lime-green">
+                    <tr>
+                      <th>S.No</th>
+                      <th>Name of the Vendor</th>
+                      <th>Designation</th>
+                      <th>Relevant Experience (Years)</th>
+                      <th>Educational Qualifications</th>
+                      <th>Date of Joining</th>
+                      <th>Remuneration (in Rs.)</th>
+                      <th>Bank Name </th>
+                      <th> IFSC Code</th>
+                      <!-- <th class="text-center">Edit / Delete</th> -->
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngIf="!getContingencyData || getContingencyData.length === 0">
+                      <td colspan="9" class="text-center text-muted">Data Not available.</td>
+                    </tr>
+                    <tr *ngFor="let preliminary of getContingencyData; let i = index">
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ preliminary?.name }}</td>
+                      <td>{{ preliminary?.designation }}</td>
+                      <td>{{ preliminary?.relevantExperience }}</td>
+                      <td>{{ preliminary?.educationalQualification }}</td>
+                      <td>{{ preliminary?.dateOfJoining }}</td>
+                      <td>{{ preliminary?.monthlySal | commaSeperationIndia}}</td>
+                      <td>
+                        {{ preliminary?.bankName }}
+                      </td>
+                      <td>
+                        {{ preliminary?.ifscCode }}
+                      </td>
+                      <!-- <td class="text-center">
+                        <button type="button" class="btn btn-default text-lime-green btn-sm"
+                          (click)="openModelContingency('edit',preliminary)">
+                          <span class="bi bi-pencil"></span>
+                        </button>
+                        <button type="button" class="btn btn-default text-danger btn-sm"
+                          (click)="deletePreliminary(preliminary?.resourceId)">
+                          <span class="bi bi-trash"></span>
+                        </button>
+                      </td> -->
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+            <div class="card-body mb-3">
+              <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">View Payment Details</h6>
+              <div class="table-scroll-container">
+                <table id="view-Payments" class="table table-bordered nowrap w-100 trainingTable">
+                  <thead class="bg-lime-green">
+                    <tr>
+                      <th>S.No</th>
+                      <th>Amount (in Rs.)</th>
+                      <th>Payment For Month</th>
+                      <th>Date of Payment</th>
+                      <th>Vendor Name</th>
+                      <th>Bill Invoice</th>
+                      <!-- <th class="text-center">Edit / Delete</th> -->
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngIf="!getPaymentsData || getPaymentsData.length === 0">
+                      <td colspan="10" class="text-center text-muted">No Payment data available.</td>
+                    </tr>
+                    <tr *ngFor="let payment of getPaymentsData; let i = index">
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ payment?.amount | commaSeperationIndia}}</td>
+                      <td>{{ payment?.paymentForMonth }}</td>
+                      <td>{{ payment?.dateOfPayment }}</td>
+                      <td>{{ payment?.resourceName }}</td>
+                      <td class="text-center">
+                        <a *ngIf="payment?.uploadBillUrl" class="btn btn-default text-primary btn-sm"
+                          (click)="showFileViewer(payment.uploadBillUrl)">
+                          <span class="bi bi-eye"></span>
+                        </a>
+                        <span *ngIf="!payment?.uploadBillUrl" class="text-muted">No file</span>
+                      </td>
+                      <!-- <td class="text-center">
+                        <button type="button" class="btn btn-default text-lime-green btn-sm"
+                          (click)="openModelPayment('edit', payment)">
+                          <span class="bi bi-pencil"></span>
+                        </button>
+                        <button type="button" class="btn btn-default text-danger btn-sm"
+                          (click)="deletePayment(payment?.nonTrainingResourceExpenditureId)">
+                          <span class="bi bi-trash"></span>
+                        </button>
+                      </td> -->
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+            </ng-container>
+           
+           
+              <!-- <div class="mb-3 me-3">
+                <button type="button"  style='margin-left: 20px;' [ngClass]="{'disabled':getExpenditureDataBoth?.length==0 ||  !checkExpenditure(getExpenditureDataBoth)}" class="btn btn-secondary me-2" data-bs-toggle="modal" data-bs-target="#exampleModalDeleteConfirm">Program Expenditure Verfied </button>
+            </div> -->
+        </div>
+
+    </section>
+</main>
+
+<div class="modal fade" id="addRemarksModel"  #addRemarksModel tabindex="-1" role="dialog" aria-labelledby="addRemarkslabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addRemarkslabel">Add {{loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'?'Remarks':'Response'}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+               <form [formGroup]="RemarkForm">
+                    <div class="row">
+                          <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">
+                            
+                            <div class="form-floating mb-3">
+                               <select class="form-select" formControlName="status"  name="status" id="status" >
+                                <option value="NEED_CLARIFICATION">NEED CLARIFICATION</option>
+                                 <option value="APPROVED">APPROVED</option>
+                                  <option value="REJECTED">REJECTED</option>
+                               </select>
+                                <label for="status">Status</label>
+                            </div>
+                            <div *ngIf="fRemark['status'].touched && !fRemark['status'].valid"  class="error"
+                            style="color: red;">Status is required</div>
+                            
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">
+                            <div class="form-floating mb-3" *ngIf="fRemark['status'].value !== 'APPROVED'">
+                                <input type="text" class="form-control" formControlName="spiuComments"  name="spiuComments" id="consumed" >
+                                <label for="consumed">SPIU Comments</label>
+                            </div>
+                            <div *ngIf="fRemark['spiuComments'].touched && !fRemark['spiuComments'].valid"  class="error"
+                            style="color: red;">SPIU Comments is required</div>
+                            
+                        </div>
+                         <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'FINANCE'">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" formControlName="agencyComments"  name="agencyComments" id="consumed" >
+                                <label for="consumed">Agency Response</label>
+                            </div>
+                            <div *ngIf="fRemark['agencyComments'].touched && !fRemark['agencyComments'].valid"  class="error"
+                            style="color: red;">Agency Response is required</div>
+                            
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-lime-green" (click)="SubmitRemarks()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="imagePreview" tabindex="-1" aria-labelledby="imagePreview" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title" id="addResourceLabel">File Preview</h6>
+                
+                <a href="{{imagePreviewUrl}}" style="margin-left: 491px;" target="_blank" class="btn btn-secondary" *ngIf="imagePreviewUrl">Download</a>
+                
+                <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ng-container *ngIf="imagePreviewUrl && type=='img'">
+                    <img [src]="imagePreviewUrl" alt="Image Preview" class="img-fluid" style="width: 100%; height: auto;">
+                </ng-container>
+                <ng-container *ngIf="imagePreviewUrl && type=='pdf'">
+                     <ngx-doc-viewer style="height:93vh;" [url]="imagePreviewUrl" viewer="google">
+                        </ngx-doc-viewer>
+                </ng-container>
+                <ng-container *ngIf="!imagePreviewUrl">
+                    <span class="text-danger">No Preview Available</span>
+                </ng-container>                
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+ <!-- begin:: pre/post event expenditure modal -->
+ <div class="modal fade" #addPreEventModal id="addPreEventModal" tabindex="-1" aria-labelledby="preEventLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title" id="addResourceLabel">{{isEdit?'Edit':'Add'}} {{this.expenditureType=='PRE'?'Pre':'Post'}} Event Expenditure</h6>
+                <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="PrePostExpenditureForm">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" formControlName="headOfExpenseId"   name="headOfExpenseId" id="headExpense">
+                                    <option value="#">Select Head of expense</option>
+                                    <option value="{{list.expenseId}}" *ngFor="let list of ExpenditureData">{{list.expenseName}}</option>
+                                </select>
+                                <label for="headExpense">Head of Expense<span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['headOfExpenseId'].touched && !fPre['headOfExpenseId'].valid" class="error"
+                            style="color: red;">Head of Expense is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control"  formControlName="cost"  name="cost"  id="amount" placeholder="amount">
+                                <label for="amount">Amount(INR)<span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['cost'].touched && !fPre['cost'].valid && !fPre['cost'].errors?.['pattern']" class="error"
+                            style="color: red;">Amount(INR) is required</div>
+                            <div *ngIf="fPre['cost'].errors?.['pattern']" class="error">
+                                Please enter a number greater than zero.
+                              </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="bill" formControlName="billNo"  name="billNo" placeholder="bill">
+                                <label for="bill">Bill No.<span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['billNo'].touched && !fPre['billNo'].valid" class="error"
+                            style="color: red;">Bill No is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="date" class="form-control" id="billDate" formControlName="billDate"  name="billDate" placeholder="bill date">
+                                <label for="billDate">Bill Date<span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['billDate'].touched && !fPre['billDate'].valid" class="error"
+                            style="color: red;">Bill Date is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="modePayment" formControlName="modeOfPayment"  name="modeOfPayment" (change)="modeOfPayment($any($event.target).value)">
+                                    <option value="#">Select Mode</option>
+                                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                                        <option value="CASH">Cash</option>
+                                        <option value="UPI">UPI</option>
+                                        <option value="CHEQUE">CHEQUE</option>
+                                </select>
+                                <label for="modePayment">Mode Of Payment<span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['modeOfPayment'].touched && !fPre['modeOfPayment'].valid" class="error"
+                            style="color: red;">Mode Of Payment is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="payeename" formControlName="payeeName"  name="payeeName" placeholder="payeename">
+                                <label for="payeename">Payee Name<span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['payeeName'].touched && !fPre['payeeName'].valid" class="error"
+                            style="color: red;">Payee Name is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="fPre['modeOfPayment'].value!='CHEQUE'">
+                            <div class="form-floating mb-3 mb-sm-3 mb-md-0">
+                                <input type="text" class="form-control" id="transactionId" placeholder="transactionId" formControlName="transactionId"    name="transactionId" />
+                                <label for="bank">Transaction Id<span *ngIf="fPre['modeOfPayment'].value=='UPI'" class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['transactionId'].touched && !fPre['transactionId'].valid" class="error"
+                            style="color: red;">Transaction Id is required</div>
+                        </div>
+                         <div class="col-12 col-sm-6 col-md-4 col-lg-3" *ngIf="fPre['modeOfPayment'].value=='CHEQUE'">
+                                <div class="form-floating mb-3 mb-sm-3 mb-md-0">
+                                    <input type="text" class="form-control" id="checkNo" placeholder="checkNo" formControlName="checkNo"   name="checkNo" />
+                                    <label for="bank">Cheque No<span *ngIf="fPre['modeOfPayment'].value=='UPI'" class="c-red"> *</span></label>
+                                </div>
+                                <div *ngIf="fPre['checkNo'].touched && !fPre['checkNo'].valid && !fPre['checkNo'].errors?.['pattern']" class="error"
+                                style="color: red;">Cheque No is required</div>
+                                 <div *ngIf="fPre['checkNo'].errors?.['pattern']" class="error">
+                                    Please Enter only numeric Values. </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3" *ngIf="fPre['modeOfPayment'].value=='CHEQUE'">
+                                <div class="form-floating mb-3 mb-sm-3 mb-md-0">
+                                     <input type="date" class="form-control" id="checkDate" placeholder="Cheque Date" formControlName="checkDate"    name="checkDate" >
+                                    <label for="bank">Cheque Date<span *ngIf="fPre['modeOfPayment'].value=='UPI'" class="c-red"> *</span></label>
+                                </div>
+                                <div *ngIf="fPre['checkDate'].touched && !fPre['checkDate'].valid" class="error"
+                                style="color: red;">Cheque Date is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3" >
+                                <input type="text" class="form-control" id="bank" formControlName="bankName"  name="bankName" placeholder="bank">
+                                <label for="bank">Bank<span *ngIf="fPre['modeOfPayment'].value=='BANK_TRANSFER'" class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['bankName'].touched && !fPre['bankName'].valid" class="error"
+                            style="color: red;">Bank is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="ifsc" formControlName="ifscCode"  name="ifscCode" placeholder="ifsc">
+                                <label for="ifsc">IFSC Code<span *ngIf="fPre['modeOfPayment'].value=='BANK_TRANSFER'" class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fPre['ifscCode'].touched && !fPre['ifscCode'].valid && !fPre['ifscCode']?.errors?.['pattern']" class="error"
+                            style="color: red;">IFSC Code is required</div>
+                            <div *ngIf="fPre['ifscCode']?.errors?.['pattern']" class="error">Invalid IFSC format. Correct format: AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)</div>
+                        </div>
+                       
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="purpose" placeholder="purpose" formControlName="purpose"  name="purpose">
+                                <label for="purpose">Purpose</label>
+                            </div>
+                           
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="file" class="form-control" id="upload" placeholder="upload file" (change)="onFileChange($event)" formControlName="uploadBillUrl"  name="uploadBillUrl">
+                                <label for="upload">upload bill/invoice</label>
+                            </div>
+                            <div *ngIf="fileErrors" class="error">{{fileErrors}}</div>
+                        </div>
+                    </div>
+                </form>
+                <div style="float: left;" class="text-danger mb-2">
+                    <strong>Note:</strong> Please upload files in .jpg, .jpeg, ,.png or .pdf format only.
+                    <br> Maximum file size: 1MB
+                </div>
+                <div class="text-end mt-3" >
+                    <button type="button" class="btn btn-lime-green" data-bs-dismiss="modal" [ngClass]="{'disabled': PrePostExpenditureForm.invalid || fileErrors}" (click)="ExpenditureSubmit()">{{isEdit?'Update':'Add'}} Expenditure</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end:: pre/post event expenditure modal -->
+
+ <!-- begin:: bulk expenditure modal -->
+ <div class="modal fade" id="bulkModal"  #BulkEvenModal tabindex="-1" aria-labelledby="bulkLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title" id="addResourceLabel">Bulk Expenditure</h6>
+                <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="BulkExpenditureForm">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="headExpense" formControlName="headOfExpenseId"   name="headOfExpenseId" (change)="getHeadOfExpenseId($any($event.target).value)" >
+                                    <option value="#">Select Head of expense</option>
+                                    <option value="{{list.expenseId}}" *ngFor="let list of ExpenditureData">{{list.expenseName}}</option>
+                                </select>
+                                <label for="headExpense">Head of Expense <span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fBulk['headOfExpenseId'].touched && !fBulk['headOfExpenseId'].valid" class="error"
+                            style="color: red;">Head of Expense is required</div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="item" formControlName="itemName"   name="itemName" (change)="getBulkDataByItem($any($event.target).value,this.fBulk['headOfExpenseId'].value)">
+                                    <option value="">Select Item</option>
+                                    <option value="{{list}}" *ngFor="let list of GetItemsData">{{list}}</option>
+                                </select>
+                                <!-- <input type="text" class="form-control" placeholder="Item Name" formControlName="itemName"   name="itemName" id="item" /> -->
+                                <label for="item">Name of Item <span class="c-red"> *</span></label>
+                            </div>
+                            <div *ngIf="fBulk['itemName'].touched && !fBulk['itemName'].valid" class="error"
+                            style="color: red;">Name of Item  is required</div>
+                        </div>
+                        <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" placeholder="Write here" formControlName="headOfExpenseId"   name="headOfExpenseId" id="description" />
+                                <label for="description">Description</label>
+                            </div>
+                        </div> -->
+                    </div>
+                    <!-- <fieldset class="mb-3">
+                        <legend class="text-lime-green">Quantity Purchased</legend>
+                        <div class="row">                                
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3">
+                                    <input type="date" class="form-control" placeholder="purchaseDate" formControlName="purchaseDate"   name="purchaseDate" id="purchaseDate" />
+                                    <label for="purchaseDate">Purchase Date <span class="c-red"> *</span></label>
+                                </div>
+                                <div *ngIf="fBulk['purchaseDate'].touched && !fBulk['purchaseDate'].valid" class="error"
+                                style="color: red;">Purchase Date  is required</div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3">
+                                    <input type="number" class="form-control" id="quantity"  formControlName="purchasedQuantity"    name="purchasedQuantity" placeholder="total quantity" />
+                                    <label for="quantity">Quantity Purchased <span class="c-red"> *</span></label>
+                                </div>
+                                <div *ngIf="fBulk['purchasedQuantity'].touched && !fBulk['purchasedQuantity'].valid" class="error"
+                                style="color: red;">Quantity Purchased  is required</div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3">
+                                    <input type="number" class="form-control" id="bill" formControlName="unitCost"    name="unitCost"  placeholder="bill" />
+                                    <label for="bill">Unit Price <span class="c-red"> *</span></label>
+                                </div>
+                                <div *ngIf="fBulk['availableQuantity'].touched && !fBulk['unitCost'].valid" class="error"
+                                style="color: red;">Unit Price   is required</div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-0">
+                                    <input type="text" class="form-control" id="cost" formControlName="purchasedQuantity"    name="purchasedQuantity"  placeholder="cost date" />
+                                    <label for="cost">Total Cost</label>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset> -->
+                    <fieldset class="mb-3">
+                        <legend class="text-lime-green">Quantity Purchased</legend>
+                        <div class="row">
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3">
+                                    <input type="text" readonly class="form-control" formControlName="purchasedQuantity"   name="purchasedQuantity"  id="quantity" placeholder="total quantity">
+                                    <label for="quantity">Total Quantity Purchased</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3">
+                                    <input type="text" readonly class="form-control" [value]="(fBulk['unitCost'].value | number:'1.2-2') || ''"   name="unitCost"  id="bill" placeholder="bill">
+                                    <label for="bill">Unit Price</label>
+                                </div>
+                                <div *ngIf="fPre['cost'].errors?.['pattern']" class="error">
+                                    Please enter a Price greater than zero.
+                                  </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3">
+                                    <input type="date" readonly class="form-control" formControlName="purchaseDate"   name="purchaseDate"  id="billDate" placeholder="bill date">
+                                    <label for="billDate">Date Of Purchase</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-3 mb-sm-0">
+                                    <input type="text" readonly class="form-control" formControlName="consumedQuantityFromBulk"   name="consumedQuantityFromBulk"  id="payeename" placeholder="payeename">
+                                    <label for="payeename">Quantity Consumed Already</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                                <div class="form-floating mb-0">
+                                    <input type="text" readonly class="form-control" formControlName="availableQuantity"   name="availableQuantity"  id="bank" placeholder="bank">
+                                    <label for="bank">Quantity Available</label>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                   
+                    <div class="row">
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" formControlName="consumedQuantity"  name="consumedQuantity" id="consumed" placeholder="consumed" (input)="calcCostAllocated($any($event.target).value)">
+                                <label for="consumed">Quantity Consumed For This Program</label>
+                            </div>
+                            <div *ngIf="fBulk['consumedQuantity'].touched && !fBulk['consumedQuantity'].valid && !fBulk['consumedQuantity'].errors?.['pattern']"  class="error"
+                            style="color: red;">Quantity Consumed For This Program is required</div>
+                            <div *ngIf="fBulk['consumedQuantity'].value > fBulk['availableQuantity'].value && !fBulk['consumedQuantity'].errors?.['pattern']" class="error"> Entered Quantity should be less than Or equal to Available Qunatity</div>
+                            <div *ngIf="fBulk['consumedQuantity'].errors?.['pattern']" class="error">
+                                Please enter a Qunatity greater than zero.
+                              </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="cose" readonly formControlName="allocatedCost"  name="allocatedCost" placeholder="cost">
+                                <label for="codt">Cost Allocated</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="text-end mt-3" >
+                    <button type="button" class="btn btn-lime-green" data-bs-dismiss="modal" [ngClass]="{'disabled': BulkExpenditureForm.invalid || fBulk['consumedQuantity'].value >fBulk['availableQuantity'].value}" (click)="BulkExpenditureSubmit()">Add Bulk Expenditure</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end:: bulk expenditure modal -->
+
+
+<!-- Delete Expenditure Modal -->
+<div class="modal fade" id="exampleModalDelete" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteLabel"
+aria-hidden="true">
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalDeleteLabel">Delete Session</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            Are you sure you want to delete this record?
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-lime-green" (click)="ConfirmdeleteExpenditureData(deletePreliminaryID)">Confirm</button>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="modal fade" id="exampleModalDeleteConfirm" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteConfirmLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalDeleteConfirmLabel">Program Expenditure Verification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to submit all the verified expenditures for the current program? You will not be able to add or modify any Expenditure after submission.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-lime-green" (click)="sessionSubmissionFinal()">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addSurvey" tabindex="-1" aria-labelledby="addSurveyLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title" id="addSurveyLabel">{{iseditMode?'Update' :'Add'}} Expenditure</h6>
+        <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"
+          (click)="resetForm()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="financialForm" (ngSubmit)="onSubmit()">
+          <div class="row">
+            <!-- Agency ID (hidden or visible depending on requirements) -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="false">
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" formControlName="agencyId" placeholder="Agency ID">
+                <label for="agencyId">Agency ID</label>
+              </div>
+            </div>
+
+            <!-- Activity ID (hidden or visible depending on requirements) -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="false">
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" formControlName="activityId" placeholder="Activity ID">
+                <label for="activityId">Activity ID</label>
+              </div>
+            </div>
+
+            <!-- Payment Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" formControlName="paymentDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && f['paymentDate'].invalid">
+                <label for="paymentDate">Payment Date</label>
+                <div *ngIf="isSubmitted && f['paymentDate'].invalid" class="invalid-feedback">
+                  Payment date is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Categrory Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="selectedSubActivity=='1' || selectedSubActivity=='11'|| selectedSubActivity=='73' || selectedSubActivity=='66'">
+              <div class="form-floating mb-3">
+                <select class="form-select" id="itCategory" formControlName="category">
+                  <option value="#">Select Category</option>
+                  <option value="Spatial Infrastructure">Spatial Infrastructure</option>
+                  <option value="Technology or Equipment">Technology or Equipment</option>
+                  <option value="Raw Material">Raw Material</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Contingency">Contingency</option>
+                </select>
+                <label for="itCategory">Category</label>
+                <div *ngIf="isSubmitted && f['category'].invalid" class="invalid-feedback">
+                  Category is required
+                </div>
+              </div>
+            </div>
+             <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="selectedSubActivity=='20' || selectedSubActivity=='21' || selectedSubActivity=='22' || selectedSubActivity=='23' || selectedSubActivity=='24' || selectedSubActivity=='25' ">
+              <div class="form-floating mb-3">
+                <select class="form-select" id="itCategory" formControlName="category">
+                  <option value="#">Select Purpose Of Expenditure</option>
+                  <option *ngFor="let val of categroryList" value="{{val}}">{{val}}</option>
+                  <!-- <option value="Spatial Infrastructure">Spatial Infrastructure</option>
+                  <option value="Technology or Equipment">Technology or Equipment</option>
+                  <option value="Raw Material">Raw Material</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Contingency">Contingency</option> -->
+                </select>
+                <label for="itCategory">Purpose Of Expenditure</label>
+                <div *ngIf="isSubmitted && f['category'].invalid" class="invalid-feedback">
+                  Purpose Of Expenditure is required
+                </div>
+              </div>
+            </div>
+            <!-- item -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="itemDetails" placeholder="" formControlName="purpose">
+                <label for="itemDetails">Item Details</label>
+                <div *ngIf="isSubmitted && f['purpose'].invalid" class="invalid-feedback">
+                  Item Details is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Expenditure Amount -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" formControlName="expenditureAmount"
+                  [class.is-invalid]="isSubmitted && f['expenditureAmount'].invalid">
+                <label for="expenditureAmount">Amount</label>
+                <!-- <div *ngIf="isSubmitted && f['expenditureAmount'].invalid" class="invalid-feedback">
+                  Valid amount is required
+                </div> -->
+                 <div *ngIf="isSubmitted && f['expenditureAmount'].errors" class="invalid-feedback">
+                  <span *ngIf="f['expenditureAmount'].errors?.['required']">Amount is required</span>
+                  <span *ngIf="f['expenditureAmount'].errors?.['min']">Amount must be greater than 0</span>
+                  <span *ngIf="f['expenditureAmount'].errors?.['max']">Amount cannot exceed ₹50,00,000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bill No -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="billNo"
+                  [class.is-invalid]="isSubmitted && f['billNo'].invalid">
+                <label for="billNo">Bill No.</label>
+                <div *ngIf="isSubmitted && f['billNo'].invalid" class="invalid-feedback">
+                  Bill number is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Bill Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" formControlName="billDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && f['billDate'].invalid">
+                <label for="billDate">Bill Date</label>
+                <div *ngIf="isSubmitted && f['billDate'].invalid" class="invalid-feedback">
+                  Bill date is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode Of Payment -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <select class="form-select" formControlName="modeOfPayment"
+                  (change)="modeOfPaymentIt($any($event.target).value)"
+                  [class.is-invalid]="isSubmitted && f['modeOfPayment'].invalid">
+                  <option value="BANK_TRANSFER">Bank Transfer</option>
+                  <option value="CASH">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="CHEQUE">CHEQUE</option>
+                </select>
+                <label for="modeOfPayment">Mode Of Payment</label>
+                <div *ngIf="isSubmitted && f['modeOfPayment'].invalid" class="invalid-feedback">
+                  Payment mode is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Payee Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="payeeName"
+                  [class.is-invalid]="isSubmitted && f['payeeName'].invalid">
+                <label for="payeeName">Payee Name</label>
+                <div *ngIf="isSubmitted && f['payeeName'].invalid" class="invalid-feedback">
+                  Payee name is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Account Number -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="accountNumber"
+                  [class.is-invalid]="isSubmitted && f['accountNumber'].invalid" minlength="9" maxlength="18">
+                <label for="accountNumber">Account Number</label>
+                <!-- <div *ngIf="isSubmitted && f['accountNumber'].invalid" class="invalid-feedback">
+                        Please enter a valid account number
+                     </div>
+                    <span *ngIf="f['accountNumber'].errors?.['minlength']" class="invalid-feedback">Account number must be at least 9 digits</span>
+                  <span *ngIf="f['accountNumber'].errors?.['maxlength']" class="invalid-feedback">Account number cannot exceed 18 digits</span> -->
+                <div *ngIf="isSubmitted && f['accountNumber'].invalid" class="invalid-feedback">
+                  <span *ngIf="f['accountNumber'].errors?.['required']">Account number is required</span>
+                  <span *ngIf="f['accountNumber'].errors?.['pattern']">Only numbers are allowed</span>
+                  <span *ngIf="f['accountNumber'].errors?.['minlength']">Account number must be at least 9 digits</span>
+                  <span *ngIf="f['accountNumber'].errors?.['maxlength']">Account number cannot exceed 18 digits</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transaction ID -->
+            <div class="col-12 col-sm-6 col-md-4 ckol-lg-4" *ngIf="f['modeOfPayment']?.value === 'UPI' ">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="transactionId">
+                <label for="transactionId">Transaction Id</label>
+              </div>
+            </div>
+
+            <!-- Bank Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4"
+              *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="bankName"
+                  [class.is-invalid]="isSubmitted && f['bankName'].invalid">
+                <label for="bankName">Bank</label>
+                <div *ngIf="isSubmitted && f['bankName'].invalid" class="invalid-feedback">
+                  Bank name is required
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="checkNo"
+                  [class.is-invalid]="isSubmitted && f['checkNo'].invalid">
+                <label for="checkNo">Cheque No</label>
+                <div *ngIf="isSubmitted && f['checkNo'].invalid" class="invalid-feedback">
+                  Cheque number is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Cheque Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" formControlName="checkDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && f['checkDate'].invalid">
+                <label for="checkDate">Cheque Date</label>
+                <div *ngIf="isSubmitted && f['checkDate'].invalid" class="invalid-feedback">
+                  Cheque date is required
+                </div>
+              </div>
+            </div>
+
+            <!-- IFSC Code -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="ifscCode"
+                  [class.is-invalid]="isSubmitted && f['ifscCode'].invalid">
+                <label for="ifscCode">IFSC Code</label>
+                <div *ngIf="isSubmitted && f['ifscCode'].invalid" class="invalid-feedback">
+                  Invalid IFSC format. Correct format: AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)
+                </div>
+              </div>
+            </div>
+
+            <!-- Cheque No -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="checkNo"
+                  [class.is-invalid]="isSubmitted && f['checkNo'].invalid">
+                <label for="checkNo">Cheque No</label>
+                <div *ngIf="isSubmitted && f['checkNo'].invalid" class="invalid-feedback">
+                  Cheque number is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Cheque Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" formControlName="checkDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && f['checkDate'].invalid">
+                <label for="checkDate">Cheque Date</label>
+                <div *ngIf="isSubmitted && f['checkDate'].invalid" class="invalid-feedback">
+                  Cheque date is required
+                </div>
+              </div>
+            </div>
+
+            <!-- IFSC Code -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="ifscCode"
+                  [class.is-invalid]="isSubmitted && f['ifscCode'].invalid">
+                <label for="ifscCode">IFSC Code</label>
+                <div *ngIf="isSubmitted && f['ifscCode'].invalid" class="invalid-feedback">
+                  Invalid IFSC format. Correct format: AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)
+                </div>
+              </div>
+            </div>
+
+            <!-- Purpose -->
+            <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="purpose" 
+                       [class.is-invalid]="isSubmitted && f['purpose'].invalid">
+                <label for="purpose">Purpose</label>
+                <div *ngIf="isSubmitted && f['purpose'].invalid" class="invalid-feedback">
+                  Purpose is required
+                </div>
+              </div>
+            </div> -->
+
+            <!-- Upload Bill -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="file" id="files" class="form-control" [disabled]="uploadedFilesFinance"
+                  (change)="onFileSelected($event)">
+                <label for="uploadBill" for="files">Upload Bill Invoice</label>
+              </div>
+
+              <div *ngIf=" uploadedFilesFinance " class="mt-2">
+                <div class="d-flex align-items-center mb-1">
+                  <span
+                    class="me-2">{{  this.uploadedFilesFinance.name?uploadedFilesFinance.name:uploadedFilesFinance.split('/').pop() }}</span>
+                  <!-- -->
+                  <button type="button" (click)="removeFile()" class="btn btn-sm btn-lime-green">
+                    <span class="bi bi-trash"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-end mt-3">
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close"
+              (click)="resetForm()">Close</button>
+            <button type="submit" class="btn btn-lime-green">{{iseditMode?'Update' :'Add'}}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

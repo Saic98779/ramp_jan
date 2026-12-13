@@ -42,6 +42,21 @@ export class NonTrainingNimsmeComponent implements OnInit {
      this.getBudgetHeadList()
     
   }
+
+designations = [
+      { value: 'CEO', label: 'CEO' },
+      { value: 'Project Manager', label: 'Project Manager' },
+      { value: 'Designer', label: 'Designer' },
+      { value: 'Developer', label: 'Developer' },
+      { value: 'Analyst', label: 'Analyst' }
+    ];
+    // addd by upendranath reddy for common file preview
+  showFileViewer(filePath: string) {
+    console.log('File path to open:', filePath);
+
+    this._commonService.openFile(filePath);
+
+  }
   getSubactivities(event:any){
         return this.SubActivityList?.find((item:any)=>item?.subActivityId==event)?.subActivityName || ''
       }
@@ -76,11 +91,30 @@ export class NonTrainingNimsmeComponent implements OnInit {
   onBudgetHeadChange(event: any) {
     this.selectedBudgetHead = event;
     console.log('Selected Budget Head:', this.selectedBudgetHead);
+    this.applyPhysicalReportValidators();
+    if( this.selectedBudgetHead=='82'){
+      this.designations=[{value :'EDC Manager' ,label :'EDC Manager'}]
+    }
+    else if(this.selectedBudgetHead=='84'){
+        this.designations=[{value :'EDC Asst Manager' ,label :'EDC Asst Manager'}]
+    }
+    else {
+        this.designations = [
+      { value: 'CEO', label: 'CEO' },
+      { value: 'Project Manager', label: 'Project Manager' },
+      { value: 'Designer', label: 'Designer' },
+      { value: 'Developer', label: 'Developer' },
+      { value: 'Analyst', label: 'Analyst' }
+    ];
+    }
+    
     this.getDeatilOfTargets()
+    
   }
  TargetDetails: any;
     getDeatilOfTargets() {
         this.TargetDetails=[]
+        this.getPreliminaryData = [];
         this._commonService.getDataByUrl(APIS.nontrainingtargets.getNonTrainingtargets+this.selectedBudgetHead).subscribe((res: any) => {
           this.TargetDetails = res.data;
           this.physicalTarget = this.TargetDetails?.physicalTarget || 0;
@@ -91,8 +125,10 @@ export class NonTrainingNimsmeComponent implements OnInit {
             if (
             this.selectedBudgetHead == '77' ||
             this.selectedBudgetHead == '78' ||
-            this.selectedBudgetHead == '79' ||
+            this.selectedBudgetHead == '79'  || this.selectedBudgetHead=='142' || this.selectedBudgetHead=='143' || this.selectedBudgetHead=='144' || this.selectedBudgetHead=='83' || this.selectedBudgetHead=='132' ||
+
             this.selectedBudgetHead == '80' ||
+            this.selectedBudgetHead=='142' || this.selectedBudgetHead=='143' ||
             this.selectedBudgetHead == '81'
             ) {
                this.loadVendorData()
@@ -119,6 +155,23 @@ export class NonTrainingNimsmeComponent implements OnInit {
 
           
         }, (error) => {
+              if (
+            this.selectedBudgetHead == '77' ||
+            this.selectedBudgetHead == '78' ||
+            this.selectedBudgetHead == '79' ||
+            this.selectedBudgetHead=='142' || this.selectedBudgetHead=='143' || this.selectedBudgetHead=='144' || this.selectedBudgetHead=='132' ||
+            this.selectedBudgetHead == '80' || this.selectedBudgetHead == '83' ||
+            this.selectedBudgetHead=='142' || this.selectedBudgetHead=='143' ||
+            this.selectedBudgetHead == '81'
+            ) {
+               this.loadVendorData()
+               this.loadMediaDeatilsData()
+            this.getPreliminaryDataById();
+            }else{
+               this.getContingencyDataById()
+            this.getPaymentsDataById()
+              this.getResourceList()
+            }
           //           if(this.selectedBudgetHead=='26' || this.selectedBudgetHead=='27' || this.selectedBudgetHead=='28'){
           //        this.getPreliminaryDataById()
 
@@ -151,7 +204,7 @@ export class NonTrainingNimsmeComponent implements OnInit {
  onFinalSubmit(){
         let payload={
           "nonTrainingAchievementId": this.TargetDetails?.nonTrainingAchievementId,
-          "nonTrainingActivityId": Number(this.selectedBudgetHead),
+          "nonTrainingSubActivityId": Number(this.selectedBudgetHead),
           "physicalTarget": Number(this.physicalTarget),
           "physicalTargetAchievement": this.physicalTargetAchievement,
           "financialTarget": Number(this.financialTarget),
@@ -173,7 +226,7 @@ createForm(): FormGroup {
       nonTrainingSubActivityId: [0, ],
        nonTrainingActivityId: [0, ],
       paymentDate: [''],
-      expenditureAmount: [0, [Validators.required, Validators.min(0)]],
+      expenditureAmount: [0, [Validators.required, Validators.min(0),Validators.max(5000000)]],
       billNo: ['', Validators.required],
       billDate: ['', Validators.required],
       payeeName: ['', Validators.required],
@@ -187,8 +240,69 @@ createForm(): FormGroup {
        DummyuploadBillUrl: [''],
        category:[''],
        checkNo: [''],
-      checkDate: ['']
+      checkDate: [''],
+      achievementDetails: [''],
     });
+  }
+  get isPhysicalReportBudget(): boolean {
+    const s = String(this.selectedBudgetHead);
+    return s === '83' || s === '144' || s === '132';
+  }
+  uploadedSupportingDoc: any;
+  onSupportingDocSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) this.uploadedSupportingDoc = file;
+  }
+  removeSupportingDoc(): void {
+    this.uploadedSupportingDoc = null;
+  }
+  private applyPhysicalReportValidators() {
+    const ctrl = this.financialForm?.get('achievementDetails');
+    if (!ctrl) return;
+    if (this.isPhysicalReportBudget) {
+      ctrl.setValidators([Validators.required]);
+    } else {
+      ctrl.clearValidators();
+    }
+    ctrl.updateValueAndValidity();
+  }
+  private buildFinancialDto(): any {
+    const { achievementDetails, ...rest } = this.financialForm.value;
+    const dto: any = { ...rest };
+    if (this.isPhysicalReportBudget) {
+      dto.achievementDetails = achievementDetails || '';
+    }
+    return dto;
+  }
+  downloadSupportDocument(filePath: string): void {
+    if (!filePath) return;
+    const trimmed = filePath.split('public_html/')[1];
+    if (!trimmed) return;
+    const encoded = trimmed.split('/').map(seg => encodeURIComponent(seg)).join('/');
+    const fullUrl = `https://ramp-tg.metaversedu.in/${encoded}`;
+    const fileName = trimmed.split('/').pop() || 'supporting-document';
+    fetch(fullUrl)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
+      .then(blob => {
+        const objectUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+      })
+      .catch(() => {
+        const link = document.createElement('a');
+        link.href = fullUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.toastrService.warning('Direct download blocked. File opened in a new tab — right-click and Save.');
+      });
   }
 
   get f() {
@@ -197,21 +311,24 @@ createForm(): FormGroup {
  
   iseditMode = false;
   preliminaryID:any
-  openModel(mode: string,item?: any): void {
+ openModel(mode: string,item?: any): void {
     if (mode === 'add') {
-      this.iseditMode = false;
-      this.preliminaryID = '';
+        this.uploadedFilesFinance=null
       this.financialForm.reset();
+      this.iseditMode = false;
+      this.resetForm();
     }
     if (mode === 'edit') {
+      this.preliminaryID=item?.id
       this.iseditMode = true;
-      this.preliminaryID = item?.id;
-    
+      this.modeOfPaymentIt(item?.modeOfPayment);
+      this.uploadedFilesFinance=item?.uploadBillUrl
+      this.uploadedSupportingDoc = item?.supportDocumentUrl || null;
       this.financialForm.patchValue({
         agencyId: item?.agencyId || 0,
         nonTrainingSubActivityId: item?.nonTrainingSubActivityId || 0,
         paymentDate: item?.paymentDate ? this.convertToISOFormat(item?.paymentDate) : '',
-        category: item?.category ? item?.category : '',
+        // category: item?.category ? item?.category : '',
         expenditureAmount: item?.expenditureAmount || 0,
         billNo: item?.billNo || '',
         billDate: item?.billDate ? this.convertToISOFormat(item?.billDate) : '',
@@ -221,82 +338,54 @@ createForm(): FormGroup {
         ifscCode: item?.ifscCode || '',
         modeOfPayment: item?.modeOfPayment || '',
         transactionId: item?.transactionId || '',
-          checkNo: item?.checkNo || '',
+        checkNo: item?.checkNo || '',
         checkDate: item?.checkDate ? this.convertToISOFormat(item?.checkDate) : '',
         purpose: item?.purpose || '',
-        uploadBillUrl: '',
-        DummyuploadBillUrl: item?.uploadBillUrl || '',
+        achievementDetails: item?.achievementDetails || '',
+        uploadBillUrl: ''
       });
-      this.modeOfPaymentIt(item?.modeOfPayment || '')
+      
     }
+     setTimeout(() => {
+       const fileInput = document.getElementById('files') as HTMLInputElement;
+       if (fileInput) {
+         fileInput.value = '';
+       }
+     }, 100);
     const modal1 = new bootstrap.Modal(document.getElementById('addSurvey'));
     modal1.show();
   }
 
   modeOfPaymentIt(val:any){
+      const clearOne = (name: string) => {
+        this.financialForm.get(name)?.clearValidators();
+        this.financialForm.get(name)?.patchValue('');
+        this.financialForm.get(name)?.updateValueAndValidity();
+      };
+      const requireOne = (name: string, extra: any[] = []) => {
+        this.financialForm.get(name)?.setValidators([Validators.required, ...extra]);
+        this.financialForm.get(name)?.updateValueAndValidity();
+      };
       if(val=='CASH'){
-        this.financialForm.patchValue({
-          ifscCode: '',
-          transactionId: '',
-          checkNo: '',
-          checkDate: ''
-        });
-        this.financialForm.get('ifscCode')?.clearValidators();
-        this.financialForm.get('transactionId')?.clearValidators();
-        this.financialForm.get('checkNo')?.clearValidators();
-        this.financialForm.get('checkDate')?.clearValidators();
-        
-        this.financialForm.get('ifscCode')?.updateValueAndValidity();
-        this.financialForm.get('transactionId')?.updateValueAndValidity();
-        this.financialForm.get('checkNo')?.updateValueAndValidity();
-        this.financialForm.get('checkDate')?.updateValueAndValidity();
+        ['accountNumber','bankName','ifscCode','transactionId','checkNo','checkDate'].forEach(clearOne);
       }
       else if(val=='BANK_TRANSFER'){
-        this.financialForm.patchValue({
-          transactionId: '',
-          checkNo: '',
-          checkDate: ''
-        });
-        this.financialForm.get('ifscCode')?.setValidators([Validators.required, Validators.pattern(/^[A-Z]{4}0[A-Z0-9]{6}$/)]);
-        this.financialForm.get('transactionId')?.setValidators([Validators.required]);
-        this.financialForm.get('checkNo')?.clearValidators();
-        this.financialForm.get('checkDate')?.clearValidators();
-        
-        this.financialForm.get('ifscCode')?.updateValueAndValidity();
-        this.financialForm.get('transactionId')?.updateValueAndValidity();
-        this.financialForm.get('checkNo')?.updateValueAndValidity();
-        this.financialForm.get('checkDate')?.updateValueAndValidity();
+        ['checkNo','checkDate','transactionId'].forEach(clearOne);
+        requireOne('accountNumber');
+        requireOne('bankName');
+        requireOne('ifscCode', [Validators.pattern(/^[A-Z]{4}0[A-Z0-9]{6}$/)]);
       }
       else if(val=='UPI'){
-        this.financialForm.patchValue({
-          ifscCode: '',
-          checkNo: '',
-          checkDate: ''
-        });
-        this.financialForm.get('ifscCode')?.clearValidators();
-        this.financialForm.get('transactionId')?.setValidators([Validators.required]);
-        this.financialForm.get('checkNo')?.clearValidators();
-        this.financialForm.get('checkDate')?.clearValidators();
-        
-        this.financialForm.get('ifscCode')?.updateValueAndValidity();
-        this.financialForm.get('transactionId')?.updateValueAndValidity();
-        this.financialForm.get('checkNo')?.updateValueAndValidity();
-        this.financialForm.get('checkDate')?.updateValueAndValidity();
+        ['accountNumber','bankName','ifscCode','checkNo','checkDate'].forEach(clearOne);
+        requireOne('transactionId');
       }
-       else if(val=='CHEQUE'){
-        this.financialForm.patchValue({
-          ifscCode: '',
-          transactionId: ''
-        });
-        this.financialForm.get('ifscCode')?.clearValidators();
-        this.financialForm.get('transactionId')?.clearValidators();
-        this.financialForm.get('checkNo')?.setValidators([Validators.required]);
-        this.financialForm.get('checkDate')?.setValidators([Validators.required]);
-        
-        this.financialForm.get('ifscCode')?.updateValueAndValidity();
-        this.financialForm.get('transactionId')?.updateValueAndValidity();
-        this.financialForm.get('checkNo')?.updateValueAndValidity();
-        this.financialForm.get('checkDate')?.updateValueAndValidity();
+      else if(val=='CHEQUE'){
+        ['transactionId'].forEach(clearOne);
+        requireOne('accountNumber');
+        requireOne('bankName');
+        requireOne('ifscCode', [Validators.pattern(/^[A-Z]{4}0[A-Z0-9]{6}$/)]);
+        requireOne('checkNo');
+        requireOne('checkDate');
       }
     }
 
@@ -310,10 +399,23 @@ createForm(): FormGroup {
           this.f['nonTrainingSubActivityId'].setValue(Number(this.selectedBudgetHead));
   +        this.f['nonTrainingActivityId'].setValue(Number(this.selectedActivity));
             // this.f['uploadBillUrl'].patchValue(this.f['DummyuploadBillUrl'].value);
-            // delete this.f['DummyuploadBillUrl'];
-          console.log('Form Submitted for Update:', this.financialForm.value);
-          this._commonService.update(APIS.nontrainingtargets.updateNonTrainingtargetsAleapPriliminary,{...this.financialForm.value,nonTrainingSubActivityId:Number(this.selectedBudgetHead),id:this.preliminaryID,uploadBillUrl:this.f['DummyuploadBillUrl'].value},this.preliminaryID).subscribe((res: any) => {
-            this.toastrService.success('Data Updated successfully','Non Training Progress Data Success!');
+         const formData = new FormData();
+            console.log('this.uploadedFilesFinance:', this.uploadedFilesFinance,Object(this.uploadedFilesFinance).length>0,typeof this.uploadedFilesFinance);
+             if (this.uploadedFilesFinance && this.uploadedFilesFinance.name && typeof this.uploadedFilesFinance !== 'string') {
+              formData.append("files", this.uploadedFilesFinance);
+              }
+              else{
+                this.financialForm.patchValue({uploadBillUrl:this.uploadedFilesFinance})
+              }
+
+              if (this.uploadedSupportingDoc && this.uploadedSupportingDoc.name && typeof this.uploadedSupportingDoc !== 'string') {
+                formData.append("supportDocument", this.uploadedSupportingDoc);
+              }
+              formData.append("dto", JSON.stringify({...this.buildFinancialDto(),nonTrainingSubActivityId:Number(this.selectedBudgetHead),id:this.preliminaryID}));
+
+         
+        this._commonService.update(APIS.nontrainingtargets.updateNonTrainingtargetsAleapPriliminary,formData,this.preliminaryID).subscribe((res: any) => {
+           this.toastrService.success('Data Updated successfully','Non Training Progress Data Success!');
             
             console.log('Preliminary Data:', this.getPreliminaryData);
             this.resetForm();
@@ -340,13 +442,17 @@ createForm(): FormGroup {
   +        this.f['nonTrainingActivityId'].setValue(Number(this.selectedActivity));
             this.financialForm.removeControl('DummyuploadBillUrl');
            const formData = new FormData();
-            formData.append("dto", JSON.stringify({...this.financialForm.value}));
-  
-            if (this.financialForm.value.uploadBillUrl) {
-              formData.append("file", this.uploadedFiles);
-              }
+            formData.append("dto", JSON.stringify(this.buildFinancialDto()));
+
+            if (this.uploadedFilesFinance) {
+             formData.append("file", this.uploadedFilesFinance);
+             }
+            if (this.uploadedSupportingDoc) {
+              formData.append("supportDocument", this.uploadedSupportingDoc);
+            }
           this._commonService.add(APIS.nontrainingtargets.saveNonTrainingtargetsCodeIT,formData).subscribe((res: any) => {
             this.toastrService.success('Data saved successfully','Non Training Progress Data Success!');
+
             // this.getPreliminaryData.push(res.data)
             this.resetForm();
             this.isSubmitted = false;
@@ -381,8 +487,9 @@ createForm(): FormGroup {
 
   deletePreliminaryID:any
   deletePreliminary(id:any):void{
+    console.log('Delete Preliminary ID:', id);
     this.deletePreliminaryID=id
-     const previewModal = document.getElementById('exampleModalDelete');
+     const previewModal = document.getElementById('exampleModalDeletepreliminary');
     if (previewModal) {
       const modal = new bootstrap.Modal(previewModal);
       modal.show();
@@ -390,11 +497,12 @@ createForm(): FormGroup {
   }
 
   ConfirmdeleteExpenditure(item:any){
+    console.log('Delete Preliminary ID:', item);
       this._commonService
-      .deleteId(APIS.nontrainingtargets.deleteNonTrainingtargetsAleapContingency,item).subscribe({
+      .deleteId(APIS.nontrainingtargets.deleteNonTrainingtargetsAleapPriliminary,item).subscribe({
         next: (data: any) => {
           this.toastrService.success('Expenditure deleted successfully', 'Success!');
-          const editSessionModal = document.getElementById('exampleModalDelete');
+          const editSessionModal = document.getElementById('exampleModalDeletepreliminary');
           if (editSessionModal) {
             const modal = bootstrap.Modal.getInstance(editSessionModal);
             if (modal) modal.hide();
@@ -407,7 +515,22 @@ createForm(): FormGroup {
         },
       });
     }
-
+ uploadedFilesFinance: any ;
+  onFileSelected(event: any): void {
+    console.log('File selected event:', event);
+    const file = event.target.files[0];
+    if (file) {
+      this.uploadedFilesFinance = file;
+      // Handle file upload logic here
+      // You might want to upload the file and then set the URL
+      // this.financialForm.patchValue({
+      //   uploadBillUrl: file.name // This would be the uploaded file URL
+      // });
+    }
+  }
+removeFile(): void {
+     this.uploadedFilesFinance=null   
+   }
 
 
 // media upload code
@@ -762,6 +885,7 @@ closeModalDelete(): void {
         this.uploadedFilesVendor=''
         this.toastrService.success('Vendor details created successfully', 'Non Training Progress Data Success!');
         this.loadVendorData();
+
         this.closeVendorModal();
       },
       error: (error) => {
@@ -771,6 +895,7 @@ closeModalDelete(): void {
         this.closeVendorModal();
       }
     });
+    this.getDeatilOfTargets()
   }
 
   // Update Vendor
@@ -788,12 +913,14 @@ closeModalDelete(): void {
         this.closeVendorModal();
       }
     });
+    this.getDeatilOfTargets()
   }
+
 
   // Load Vendor Data
   loadVendorData() {
     // Only load vendor data for selectedBudgetHead 79, 80, 81
-    if (!this.selectedBudgetHead || !['79', '80', '81'].includes(this.selectedBudgetHead)) {
+    if (!this.selectedBudgetHead || !['79', '80', '81','142','143','144'].includes(this.selectedBudgetHead)) {
       this.getVendorData = [];
       return;
     }
@@ -834,6 +961,7 @@ closeModalDelete(): void {
         console.error('Delete vendor data error:', error);
       }
     });
+    this.getDeatilOfTargets()
   }
 
   // Close Vendor Delete Modal
@@ -881,7 +1009,7 @@ closeModalDelete(): void {
 
   // Check if current budget head supports vendor management
   isVendorBudgetHead(): boolean {
-    return ['79', '80', '81'].includes(this.selectedBudgetHead);
+    return ['79', '80', '81','142','143','144'].includes(this.selectedBudgetHead);
   }
 
 
@@ -932,13 +1060,7 @@ closeModalDelete(): void {
         // });
       }
   
-     designations = [
-      { value: 'CEO', label: 'CEO' },
-      { value: 'Project Manager', label: 'Project Manager' },
-      { value: 'Designer', label: 'Designer' },
-      { value: 'Developer', label: 'Developer' },
-      { value: 'Analyst', label: 'Analyst' }
-    ];
+     
      contingencyForm!: FormGroup;
        createFormContingency(): FormGroup {
       return this.fb.group({
@@ -947,7 +1069,7 @@ closeModalDelete(): void {
         relevantExperience: [0, [Validators.required, Validators.min(0), Validators.max(50)]],
         educationalQualification: ['', Validators.required],
         dateOfJoining: ['', Validators.required],
-        monthlySal: [0, [Validators.required, Validators.min(0)]],
+        monthlySal: [0, [Validators.required, Validators.min(0), Validators.max(5000000)]],
         bankName: ['', Validators.required],
         ifscCode: ['', [Validators.required, Validators.pattern(/^[A-Z]{4}0[A-Z0-9]{6}$/)]],
         accountNo: ['', [Validators.required]]
@@ -1101,47 +1223,182 @@ closeModalDelete(): void {
   // paymenr 
     iseditModePayment = false;
     paymentID:any
-    openModelPayment(mode: string,item?: any): void {
-      this.paymentID=''
-      if (mode === 'add') {
-        this.iseditModePayment = false;
-        this.paymentForm.reset();
-        this.isSubmitted = false;
-        this.paymentForMonth = ''; // Clear the payment month for add mode
-         setTimeout(() => {
-         this.monthlyRange.setValue('08-2025');
-        }, 0);
-      }
-      if (mode === 'edit') {
+    // openModelPayment(mode: string,item?: any): void {
+    //   this.paymentID=''
+    //   if (mode === 'add') {
+    //     this.iseditModePayment = false;
+    //     this.paymentForm.reset();
+    //     this.isSubmitted = false;
+    //     this.paymentForMonth = ''; // Clear the payment month for add mode
+    //      setTimeout(() => {
+    //      this.monthlyRange.setValue('08-2025');
+    //     }, 0);
+    //   }
+    //   if (mode === 'edit') {
   
-        this.paymentID=item?.nonTrainingResourceExpenditureId
-        this.iseditModePayment = true;
-        // Set the paymentForMonth value from response - this will trigger the monthly-range component update
-        this.paymentForMonth = item?.paymentForMonth || '';
+    //     this.paymentID=item?.nonTrainingResourceExpenditureId
+    //     this.iseditModePayment = true;
+    //     // Set the paymentForMonth value from response - this will trigger the monthly-range component update
+    //     this.paymentForMonth = item?.paymentForMonth || '';
         
-        // Use setTimeout to ensure the monthly-range component is available
-        setTimeout(() => {
-          if (this.monthlyRange && item?.paymentForMonth) {
-            this.monthlyRange.setValue(item.paymentForMonth);
-          }
-        }, 0);
+    //     // Use setTimeout to ensure the monthly-range component is available
+    //     setTimeout(() => {
+    //       if (this.monthlyRange && item?.paymentForMonth) {
+    //         this.monthlyRange.setValue(item.paymentForMonth);
+    //       }
+    //     }, 0);
         
-        this.paymentForm.patchValue({
-          amount: item?.amount || 0,
-          paymentForMonth: item?.paymentForMonth || '',
-          dateOfPayment: item?.dateOfPayment ? this.convertToISOFormat(item?.dateOfPayment) : '',
-          resourceId: item?.resourceId || 0,
-          bankName: item?.bankName || '',
-          ifscCode: item?.ifscCode || '',
-          accountNo: item?.accountNo || '',
-          uploadBillUrl:''
+    //     this.paymentForm.patchValue({
+    //       amount: item?.amount || 0,
+    //       paymentForMonth: item?.paymentForMonth || '',
+    //       dateOfPayment: item?.dateOfPayment ? this.convertToISOFormat(item?.dateOfPayment) : '',
+    //       resourceId: item?.resourceId || 0,
+    //       bankName: item?.bankName || '',
+    //       ifscCode: item?.ifscCode || '',
+    //       accountNo: item?.accountNo || '',
+    //       uploadBillUrl:''
          
-        });
-      }
-      this.onResourceChange(item?.resourceId,this.resourceList)
-      const modal1 = new bootstrap.Modal(document.getElementById('addPayment'));
-      modal1.show();
+    //     });
+    //   }
+    //   this.onResourceChange(item?.resourceId,this.resourceList)
+    //   const modal1 = new bootstrap.Modal(document.getElementById('addPayment'));
+    //   modal1.show();
+    // }
+     uploadedFilesPayment: any;
+      
+      // Update openModelPayment method
+      openModelPayment(mode: string,item?: any): void {
+          this.paymentID=''
+          if (mode === 'add') {
+            this.iseditModePayment = false;
+            this.paymentForm.reset();
+            this.isSubmitted = false;
+            this.uploadedFilesPayment = null; // Add this line
+            this.paymentForMonth = ''; 
+             setTimeout(() => {
+             this.monthlyRange.setValue('08-2025');
+            }, 0);
+          }
+          if (mode === 'edit') {
+            this.paymentID=item?.nonTrainingResourceExpenditureId
+            this.iseditModePayment = true;
+            this.uploadedFilesPayment = item?.uploadBillUrl; // Add this line
+            this.paymentForMonth = item?.paymentForMonth || '';
+            
+            setTimeout(() => {
+              if (this.monthlyRange && item?.paymentForMonth) {
+                this.monthlyRange.setValue(item.paymentForMonth);
+              }
+            }, 0);
+             
+            this.paymentForm.patchValue({
+              amount: item?.amount || 0,
+              paymentForMonth: item?.paymentForMonth || '',
+              dateOfPayment: item?.dateOfPayment ? this.convertToISOFormat(item?.dateOfPayment) : '',
+              resourceId: item?.resourceId || 0,
+              bankName: item?.bankName || '',
+              ifscCode: item?.ifscCode || '',
+              accountNo: item?.accountNo || '',
+              uploadBillUrl: '' // Change this line
+            });
+          }
+            setTimeout(() => {
+       const fileInput = document.getElementById('paymentFile') as HTMLInputElement;
+         if (fileInput) {
+          fileInput.value = '';
+          } 
+     }, 100);
+          this.onResourceChange(item?.resourceId,this.resourceList)
+          const modal1 = new bootstrap.Modal(document.getElementById('addPayment'));
+          modal1.show();
+        }
+      // Update onSubmitPayment method
+      onSubmitPayment(): void {
+          this.isSubmitted = true;
+          console.log(this.paymentForm.value);
+          if (this.paymentForm.valid) {
+            
+             if(this.iseditModePayment){
+              const formData = new FormData();
+              
+              if (this.uploadedFilesPayment?.name && typeof this.uploadedFilesPayment !== 'string') {
+                formData.append("files", this.uploadedFilesPayment);
+              } else {
+                this.paymentForm.patchValue({uploadBillUrl: this.uploadedFilesPayment});
+              }
+      
+              formData.append("expenditureDto", JSON.stringify({
+                nonTrainingResourceExpenditureId: this.paymentID,
+                amount: this.paymentForm.value.amount,
+                paymentForMonth: this.paymentForm.value.paymentForMonth,
+                dateOfPayment: this.paymentForm.value.dateOfPayment,
+                uploadBillUrl: this.paymentForm.value.uploadBillUrl,
+                resourceId: Number(this.paymentForm.value.resourceId)
+              }));
+      
+              this._commonService.update(APIS.nontrainingtargets.updateNonTrainingtargetsAleapContingencyPayment, formData, this.paymentID).subscribe((res: any) => {
+                this.toastrService.success('payments Updated successfully','Non Training Progress Data Success!');
+                this.isSubmitted = false;
+                const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+                modal1.hide();
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+              }, (error) => {
+                this.isSubmitted = false;
+                const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+                modal1.hide();
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                this.toastrService.error(error.message,"Non Training Progress Data Error!");
+              });
+          }
+          else{
+            const formData = new FormData();
+            formData.append("expenditureDto", JSON.stringify({
+              nonTrainingResourceExpenditureId: 0,
+              amount: this.paymentForm.value.amount,
+              paymentForMonth: this.paymentForm.value.paymentForMonth,
+              dateOfPayment: this.paymentForm.value.dateOfPayment,
+              resourceId: Number(this.paymentForm.value.resourceId)
+            }));
+      
+            if (this.uploadedFilesPayment) {
+              formData.append("file", this.uploadedFilesPayment);
+            }
+            
+            this._commonService.add(APIS.nontrainingtargets.saveNonTrainingtargetsAleapContingencyPayment, formData).subscribe((res: any) => {
+              this.toastrService.success('Payments saved successfully','Non Training Progress Data Success!');
+              this.isSubmitted = false;
+              const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+              modal1.hide();
+              document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            }, (error) => {
+              this.isSubmitted = false;
+              const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+              modal1.hide();
+              document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+              this.toastrService.error(error.message);
+            });
+          }
+         
+            setTimeout(() => {
+                 this.getDeatilOfTargets()
+              }, 200);
+          }
+        }
+      
+      // Update onFileSelectedPayment method
+      onFileSelectedPayment(event: any): void {
+          const file = event.target.files[0];
+          if (file) {
+             this.uploadedFilesPayment = file;
+          }
+        }
+        removeFilePayment(): void {
+    this.uploadedFilesPayment = null;
+    const fileInput = document.getElementById('paymentFile') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
     }
+  }
     onResourceChange(event:any,list:any){
       console.log('Selected Resource ID:', list);
       const selectedResource = list.find((item: any) => item.resourceId == event);
@@ -1156,7 +1413,7 @@ closeModalDelete(): void {
     }
       createFormPayment(): FormGroup {
       return this.fb.group({
-        amount: [0, [Validators.required, Validators.min(0), Validators.max(10000000)]],
+        amount: [0, [Validators.required, Validators.min(0), Validators.max(5000000)]],
         paymentForMonth: ['08-2025',],
         dateOfPayment: ['', Validators.required],
         resourceId: [0, [Validators.required,]],
@@ -1177,78 +1434,78 @@ closeModalDelete(): void {
       });
      this.paymentForMonth= event.value ? moment(event.value).format('MM-YYYY') : '';
     }
-     onSubmitPayment(): void {
-      this.isSubmitted = true;
-      console.log(this.paymentForm.value);
-      if (this.paymentForm.valid) {
+    //  onSubmitPayment(): void {
+    //   this.isSubmitted = true;
+    //   console.log(this.paymentForm.value);
+    //   if (this.paymentForm.valid) {
         
-         if(this.iseditModePayment){
-          const formData: any = {
-          nonTrainingResourceExpenditureId: 0, // Generated by backend
-          amount: this.paymentForm.value.amount,
-          paymentForMonth: this.paymentForm.value.paymentForMonth,
-          dateOfPayment: this.paymentForm.value.dateOfPayment,
-          uploadBillUrl: this.paymentForm.value?.uploadBillUrl,
-          resourceId: Number(this.paymentForm.value.resourceId)
-        };
-          this._commonService.update(APIS.nontrainingtargets.updateNonTrainingtargetsAleapContingencyPayment,{...formData},this.paymentID).subscribe((res: any) => {
-            this.toastrService.success('payments Updated successfully','Non Training Progress Data Success!');
+    //      if(this.iseditModePayment){
+    //       const formData: any = {
+    //       nonTrainingResourceExpenditureId: 0, // Generated by backend
+    //       amount: this.paymentForm.value.amount,
+    //       paymentForMonth: this.paymentForm.value.paymentForMonth,
+    //       dateOfPayment: this.paymentForm.value.dateOfPayment,
+    //       uploadBillUrl: this.paymentForm.value?.uploadBillUrl,
+    //       resourceId: Number(this.paymentForm.value.resourceId)
+    //     };
+    //       this._commonService.update(APIS.nontrainingtargets.updateNonTrainingtargetsAleapContingencyPayment,{...formData},this.paymentID).subscribe((res: any) => {
+    //         this.toastrService.success('payments Updated successfully','Non Training Progress Data Success!');
             
-            console.log('Preliminary Data:', this.getContingencyData);
+    //         console.log('Preliminary Data:', this.getContingencyData);
             
-            this.isSubmitted = false;
-            const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
-            modal1.hide();
-             document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    //         this.isSubmitted = false;
+    //         const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+    //         modal1.hide();
+    //          document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
           
-          }, (error) => {
-            //  this.resetForm();
-            this.isSubmitted = false;
-            const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
-            modal1.hide();
-             document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-            this.toastrService.error(error.message,"Non Training Progress Data Error!");
-          });
-      }
-      else{
-        console.log('Form Submitted:', this.contingencyForm.value);
-        const formData = new FormData();
-            formData.append("expenditureDto", JSON.stringify({
-            nonTrainingResourceExpenditureId: 0, // Generated by backend
-          amount: this.paymentForm.value.amount,
-          paymentForMonth: this.paymentForm.value.paymentForMonth,
-          dateOfPayment: this.paymentForm.value.dateOfPayment,
-          resourceId: Number(this.paymentForm.value.resourceId)}));
+    //       }, (error) => {
+    //         //  this.resetForm();
+    //         this.isSubmitted = false;
+    //         const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+    //         modal1.hide();
+    //          document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    //         this.toastrService.error(error.message,"Non Training Progress Data Error!");
+    //       });
+    //   }
+    //   else{
+    //     console.log('Form Submitted:', this.contingencyForm.value);
+    //     const formData = new FormData();
+    //         formData.append("expenditureDto", JSON.stringify({
+    //         nonTrainingResourceExpenditureId: 0, // Generated by backend
+    //       amount: this.paymentForm.value.amount,
+    //       paymentForMonth: this.paymentForm.value.paymentForMonth,
+    //       dateOfPayment: this.paymentForm.value.dateOfPayment,
+    //       resourceId: Number(this.paymentForm.value.resourceId)}));
   
-            if (this.paymentForm.value?.billInvoicePath) {
-              formData.append("file", this.uploadedFiles);
-              }
-          this._commonService.add(APIS.nontrainingtargets.saveNonTrainingtargetsAleapContingencyPayment,formData).subscribe((res: any) => {
-            this.toastrService.success('Payments saved successfully','Non Training Progress Data Success!');
-            this.isSubmitted = false;
-            const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
-            modal1.hide();
-             document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    //         if (this.paymentForm.value?.billInvoicePath) {
+    //           formData.append("file", this.uploadedFiles);
+    //           }
+    //       this._commonService.add(APIS.nontrainingtargets.saveNonTrainingtargetsAleapContingencyPayment,formData).subscribe((res: any) => {
+    //         this.toastrService.success('Payments saved successfully','Non Training Progress Data Success!');
+    //         this.isSubmitted = false;
+    //         const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+    //         modal1.hide();
+    //          document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
            
           
-          }, (error) => {
+    //       }, (error) => {
          
-            this.isSubmitted = false;
-            const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
-            modal1.hide();
-             document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-            this.toastrService.error(error.message);
-          });
-      }
+    //         this.isSubmitted = false;
+    //         const modal1 = bootstrap.Modal.getInstance(document.getElementById('addPayment'));
+    //         modal1.hide();
+    //          document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    //         this.toastrService.error(error.message);
+    //       });
+    //   }
      
-        this.getDeatilOfTargets()
-        // console.log('Form Data:', formData);
-        // Call your API service here
-        // this.paymentService.createPayment(formData).subscribe(...);
+    //     this.getDeatilOfTargets()
+    //     // console.log('Form Data:', formData);
+    //     // Call your API service here
+    //     // this.paymentService.createPayment(formData).subscribe(...);
         
       
-      }
-    }
+    //   }
+    // }
     deletePayment(id:any):void{
       this.deleteContingencyID=id
        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
@@ -1260,17 +1517,6 @@ closeModalDelete(): void {
       }
     }
        uploadedFiles: any ;
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      this.uploadedFiles = file;
-      // Handle file upload logic here
-      // You might want to upload the file and then set the URL
-      this.financialForm.patchValue({
-        uploadBillUrl: file.name // This would be the uploaded file URL
-      });
-    }
-  }
 
     ConfirmdeletePayment(item:any){
         this._commonService
@@ -1306,18 +1552,18 @@ closeModalDelete(): void {
           modalInstance.hide();   
          }
         }
-         onFileSelectedPayment(event: any): void {
-    this.uploadedFiles = null;
-    const file = event.target.files[0];
-    if (file) {
-       this.uploadedFiles = file;
-      // Handle file upload logic here
-      // You might want to upload the file and then set the URL
-      this.paymentForm.patchValue({
-        uploadBillUrl: file.name // This would be the uploaded file URL
-      });
-    }
-  }
+  //        onFileSelectedPayment(event: any): void {
+  //   this.uploadedFiles = null;
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //      this.uploadedFiles = file;
+  //     // Handle file upload logic here
+  //     // You might want to upload the file and then set the URL
+  //     this.paymentForm.patchValue({
+  //       uploadBillUrl: file.name // This would be the uploaded file URL
+  //     });
+  //   }
+  // }
  
 }
 

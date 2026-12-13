@@ -6,7 +6,7 @@
                     <div class="col-12 col-sm-6 col-md-6 col-lg-6">
                         <h6 class="fw-600 mb-2 mb-sm-0">View Participant</h6>
                     </div>
-                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
+                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'SPIU'">
                         <div class="col-12 col-sm-3 col-md-3 col-lg-3">
                             <!-- <label for="Agencies" style="font-weight: 600;">List Of Agencies</label>
                             <select class="form-select" [(ngModel)]="selectedAgencyId" (change)="getProgramsByAgencyAdmin($any($event.target).value)">    
@@ -44,7 +44,7 @@
                             </mat-form-field>
                         </div>
                     </ng-container>   
-                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN'">
+                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'SPIU'">
                         <div class="col-12 col-sm-3 col-md-3 col-lg-3">
                             <label for="Agencies" style="font-weight: 600;">List Of Programs</label>
                             <select class="form-select" [(ngModel)]="programIds" (change)="dropdownProgramsList($event,'table')">
@@ -85,7 +85,7 @@
                     </div> -->
                 </div>
                 <table id="view-table-participant1" class="table table-borderless table-striped nowrap">
-                    <thead class="bg-lime-green text-white">
+                    <thead class="bg-lime-green">
                         <tr>
                             <th>S.No</th>
                             <th>IsAspirant</th>

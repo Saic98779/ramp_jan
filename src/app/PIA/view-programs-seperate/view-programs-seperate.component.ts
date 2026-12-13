@@ -125,11 +125,7 @@ export class ViewProgramsSeperateComponent implements OnInit ,AfterViewInit {
           orderable: false,
           className: 'text-center'
       },
-       { 
-        data: 'agencyName',
-        orderable: false,
-        title: 'Agency Name'
-    },
+      
       { 
         data: 'startDate',
         title: 'Start Date'
@@ -141,34 +137,11 @@ export class ViewProgramsSeperateComponent implements OnInit ,AfterViewInit {
       data: 'programTitle',
       title: 'Title Of Program'
   },
+    { 
+      data: 'status',
+      title: 'Status',
+  },
    { 
-            data: 'spocName',
-            title: 'SPOC Name'
-        },
-        { 
-            data: 'spocContactNo',
-            title: 'SPOC Contact No.'
-        },
-         { 
-    title: 'District',
-    orderable: false ,
-    render: function(data, type, row, meta:any) {
-      // console.log(data,meta,type, row)
-        return row?.district ? row?.district : '-';   
-    },
-    className: 'dt-center'
-},
-    { 
-        data: 'startTime',
-        title: 'In Time',
-        className: 'text-center'
-    },
-    { 
-        data: 'endTime',
-        title: 'Out Time',
-        className: 'text-center'
-    },
-    { 
       data: 'programLocationName',
       orderable: false,
       title: 'Program Location',
@@ -176,17 +149,11 @@ export class ViewProgramsSeperateComponent implements OnInit ,AfterViewInit {
         return data ? data : '';
       }
   },
- 
-    { 
-      data: 'programType',
-      title: 'Budget Head'
-  },
-     
-   
-    { 
-      data: 'status',
-      title: 'Status',
-  },
+  { 
+        data: 'agencyName',
+        orderable: false,
+        title: 'Agency Name'
+    },
         { 
             data: 'activityName',
             orderable: false,
@@ -198,6 +165,44 @@ export class ViewProgramsSeperateComponent implements OnInit ,AfterViewInit {
             title: 'Sub Activity'
         },
        
+      { 
+    title: 'District',
+    orderable: false ,
+    render: function(data, type, row, meta:any) {
+      // console.log(data,meta,type, row)
+        return row?.district ? row?.district : '-';   
+    },
+    className: 'dt-center'
+},
+   
+   { 
+            data: 'spocName',
+            title: 'SPOC Name'
+        },
+        { 
+            data: 'spocContactNo',
+            title: 'SPOC Contact No.'
+        },
+     
+    // { 
+    //     data: 'startTime',
+    //     title: 'In Time',
+    //     className: 'text-center'
+    // },
+    // { 
+    //     data: 'endTime',
+    //     title: 'Out Time',
+    //     className: 'text-center'
+    // },
+   
+ 
+  //   { 
+  //     data: 'programType',
+  //     title: 'Budget Head'
+  // },
+     
+   
+  
       
       
        
@@ -419,3 +424,34 @@ export class ViewProgramsSeperateComponent implements OnInit ,AfterViewInit {
       // console.log(this.ParticipantAttentance)
     }
   }
+
+
+    // <tr *ngFor="let item of tableList; let i = index">
+
+    //                                 <td>{{ i + 1 }}</td>
+    //                                 <td *ngIf="loginsessionDetails?.userRole == 'AGENCY_MANAGER' || loginsessionDetails?.userRole == 'AGENCY_EXECUTOR'
+    //                                 || loginsessionDetails?.userRole == 'ADMIN'">
+    //                                     <!-- (click)="sessionDetails(item)" data-bs-toggle="modal" data-bs-target="#viewModal" -->
+    //                                     <button type="button" class="btn btn-default btn-sm text-lime-green"
+    //                                         title="Sessions" data-bs-toggle="modal" data-bs-target="#viewModal"
+    //                                         (click)="sessionDetails(item)" title="View"><span
+    //                                             class="bi bi-eye"></span></button>
+    //                                     <!-- <button type="button" class="btn btn-default btn-sm text-primary mx-2" title="Edit" (click)="editProgram(item)"><span class="bi bi-pencil"></span></button> -->
+    //                                     <!-- <button type="button" class="btn btn-default btn-sm text-danger" title="Delete"><span class="bi bi-trash"></span></button> -->
+    //                                 </td>
+    //                                 <td>{{ item.status }}</td>
+    //                                 <td>{{ item.activityName }}</td>
+    //                                 <td>{{ item.subActivityName }}</td>
+    //                                 <td>{{ item.programType }}</td>
+    //                                 <!-- <td>{{ item.programDetails }}</td> -->
+    //                                 <td>{{ item.programTitle }}</td>
+    //                                 <!-- <td>{{ item.noOfDays }}</td> -->
+    //                                 <td>{{ item.startDate }}</td>
+    //                                 <td>{{ item.endDate }}</td>
+    //                                 <td class="text-center">{{ item.startTime }}</td>
+    //                                 <td class="text-center">{{ item.endTime }}</td>
+    //                                 <td>{{ item.spocName }}</td>
+    //                                 <td>{{ item.spocContactNo }}</td>
+    //                                 <td>{{ item.programLocationName }}</td>
+                                    
+    //                             </tr>

@@ -36,6 +36,17 @@ import { CaptureOutcomeDynamicComponent } from './PIA/capture-outcome-dynamic/ca
 import { ESDPTrainingComponent } from './PIA/esdp-training/esdp-training.component';
 import { ShgTrainingStatusComponent } from './PIA/shg-training-status/shg-training-status.component';
 import { GlobalDashboardComponent } from './Dashboard/global-dashboard/global-dashboard.component';
+import { DashboardCopyComponent } from './Dashboard/dashboard-copy/dashboard-copy.component';
+import { AgencySummaryComponent } from './Dashboard/dashboard-copy/agency-summary/agency-summary.component';
+import { ParticipantsSummaryComponent } from './Dashboard/dashboard-copy/participants-summary/participants-summary.component';
+import { ProgramsScheduleComponent } from './Dashboard/dashboard-copy/programs-schedule/programs-schedule.component';
+import { ExpenditureSummaryComponent } from './Dashboard/dashboard-copy/expenditure-summary/expenditure-summary.component';
+import { NonTrainingSummaryComponent } from './Dashboard/dashboard-copy/non-training-summary/non-training-summary.component';
+import { AiInsightsComponent } from './Dashboard/dashboard-copy/ai-insights/ai-insights.component';
+import { AiChartCardComponent } from './Dashboard/dashboard-copy/ai-insights/ai-chart-card.component';
+import { AiAssistantComponent } from './Dashboard/dashboard-copy/ai-insights/ai-assistant.component';
+import { InsightAnswerComponent } from './Dashboard/dashboard-copy/ai-insights/insight-answer.component';
+import { InsightChartComponent } from './Dashboard/dashboard-copy/ai-insights/insight-chart.component';
 import { MsmeCouncellorRegisterationComponent } from './PIA/msme-councellor-registeration/msme-councellor-registeration.component';
 import { ViewParticipantComponent } from './PIA/view-participant/view-participant.component';
 import { GetOutcomeComponent } from './PIA/get-outcome/get-outcome.component';
@@ -69,7 +80,7 @@ import { AssignCounsellorComponent } from './PIA/assign-counsellor/assign-counse
 import { ViewApplicationComponent } from './PIA/view-application/view-application.component';
 import { RegistrationNewComponent } from './PIA/registration-new/registration-new.component';
 import { StartupAssesmentComponent } from './PIA/startup-assesment/startup-assesment.component';
-import { MatSelectFilterModule } from 'mat-select-filter';
+import { MatSelectFilterModule } from './shared/mat-select-filter/mat-select-filter.module';
 import { MatFormFieldModule } from '@angular/material/form-field';import { StarRatingComponent } from './manual-components/star-rating/star-rating.component';
 import { UploadParticipantsComponent } from './PIA/upload-participants/upload-participants.component';
 import { TrainingTargetsComponent } from './PIA/training-targets/training-targets.component';
@@ -105,6 +116,32 @@ import { ProgramMonitoringReportApprovalComponent } from './PIA/program-monitori
 import { AddNonParticipantsDataComponent } from './PIA/add-non-participants-data/add-non-participants-data.component';
 import { OutputProgressComponent } from './PIA/output-progress/output-progress.component';
 import { TrainigNontrainingTargetsComponent } from './PIA/trainig-nontraining-targets/trainig-nontraining-targets.component';
+import { NonTrainingTgtpc4Component } from './PIA/non-training-tgtpc4/non-training-tgtpc4.component';
+import { NonTrainingTgtpc10Component } from './PIA/non-training-tgtpc10/non-training-tgtpc10.component';
+import { NonTrainingRich6aComponent } from './PIA/non-training-rich6a/non-training-rich6a.component';
+import { HelpSupportComponent } from './PIA/help-support/help-support.component';
+import { ViewIncompleteParticipantsComponent } from './PIA/view-incomplete-participants/view-incomplete-participants.component';
+import { MasterListComponent } from './master-list/master-list.component';
+import { ViewLocationComponent } from './master-list/pages/view-location/view-location.component';
+import { ViewOrganizationListComponent } from './master-list/pages/view-organization-list/view-organization-list.component';
+import { ViewResourceListComponent } from './master-list/pages/view-resource-list/view-resource-list.component';
+import { CommonFileViewerComponent } from './common_components/common-file-viewer/common-file-viewer.component';
+import { ViewOutcomesComponent } from './PIA/view-outcomes/view-outcomes.component';
+import { CommaSeperationIndiaPipe } from './common_components/comma-seperation-india.pipe';
+import { NonTrainingExpendituresComponent } from './PIA/non-training-expenditures/non-training-expenditures.component';
+import { ClosedTicketsComponent } from './PIA/help-support/pages/closed-tickets/closed-tickets.component';
+import { InprogressTicketsComponent } from './PIA/help-support/pages/inprogress-tickets/inprogress-tickets.component';
+import { ViewProgramDicComponent } from './PIA/view-program-dic/view-program-dic.component';
+import { TrainingExpenditureVerificatonComponent } from './PIA/training-expenditure-verificaton/training-expenditure-verificaton.component';
+import { NonTrainingExpVerficationTrackerComponent } from './PIA/non-training-exp-verfication-tracker/non-training-exp-verfication-tracker.component';
+import { EditProgramStatusViewComponent } from './PIA/edit-program-status-view/edit-program-status-view.component';
+import { SampleUiComponent } from './PIA/sample-ui/sample-ui.component';;
+import { ProgressReportDownloadComponent } from './PIA/progress-report-download/progress-report-download.component';
+import { HandHoldingAleapComponent } from './PIA/hand-holding-aleap/hand-holding-aleap.component';
+import { Tgtpc4NtReportComponent } from './PIA/tgtpc4-nt-report/tgtpc4-nt-report.component';
+import { HandHoldingTgtpc10Component } from './PIA/hand-holding-tgtpc10/hand-holding-tgtpc10.component';
+import { Tgtpc4NtHandholdingComponent } from './PIA/tgtpc4-nt-handholding/tgtpc4-nt-handholding.component';
+import { Tgtpc10HandholdingComponent } from './PIA/tgtpc10-handholding/tgtpc10-handholding.component';
 @NgModule({
     imports: [
         MaterialModule,
@@ -158,6 +195,17 @@ import { TrainigNontrainingTargetsComponent } from './PIA/trainig-nontraining-ta
         ESDPTrainingComponent,
         ShgTrainingStatusComponent,
         GlobalDashboardComponent,
+        DashboardCopyComponent,
+        AgencySummaryComponent,
+        ParticipantsSummaryComponent,
+        ProgramsScheduleComponent,
+        ExpenditureSummaryComponent,
+        NonTrainingSummaryComponent,
+        AiInsightsComponent,
+        AiChartCardComponent,
+        AiAssistantComponent,
+        InsightAnswerComponent,
+        InsightChartComponent,
         MsmeCouncellorRegisterationComponent,
         ViewParticipantComponent,
         GetOutcomeComponent,
@@ -213,8 +261,33 @@ import { TrainigNontrainingTargetsComponent } from './PIA/trainig-nontraining-ta
         ProgramMonitoringReportApprovalComponent,
         AddNonParticipantsDataComponent,
         OutputProgressComponent,
-        TrainigNontrainingTargetsComponent
-
+        TrainigNontrainingTargetsComponent,
+        NonTrainingTgtpc4Component,
+        NonTrainingTgtpc10Component,
+        NonTrainingRich6aComponent,
+        HelpSupportComponent,
+        ViewIncompleteParticipantsComponent,
+        MasterListComponent,
+        ViewLocationComponent,
+        ViewOrganizationListComponent,
+        ViewResourceListComponent,
+        CommonFileViewerComponent,
+        ViewOutcomesComponent,
+        CommaSeperationIndiaPipe,
+        NonTrainingExpendituresComponent,
+        ClosedTicketsComponent,
+        InprogressTicketsComponent,
+        ViewProgramDicComponent,
+        TrainingExpenditureVerificatonComponent,
+        NonTrainingExpVerficationTrackerComponent,
+        EditProgramStatusViewComponent,
+        SampleUiComponent,
+        ProgressReportDownloadComponent,
+        HandHoldingAleapComponent,
+        Tgtpc4NtReportComponent,
+        HandHoldingTgtpc10Component,
+        Tgtpc4NtHandholdingComponent,
+        Tgtpc10HandholdingComponent
     ],
     exports:[MaterialModule,
         LoaderComponent

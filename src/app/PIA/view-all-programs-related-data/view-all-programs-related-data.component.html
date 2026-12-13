@@ -6,7 +6,7 @@
                     <div class="col-12 col-sm-6 col-md-6 col-lg-6">
                         <h6 class="fw-600 mb-2 mb-sm-0">Completed Programs</h6>
                     </div>
-                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
+                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN' || this.loginsessionDetails?.userRole == 'SPIU'">
                         <div class="col-12 col-sm-3 col-md-3 col-lg-3">
                             <!-- <label for="Agencies" style="font-weight: 600;">List Of Agencies</label>
                             <select class="form-select" [(ngModel)]="selectedAgencyId" (change)="getProgramsByAgencyAdmin($any($event.target).value)">     -->
@@ -44,7 +44,7 @@
                             </mat-form-field>
                         </div>
                     </ng-container>   
-                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN'">
+                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'SPIU'">
                         <div class="col-12 col-sm-3 col-md-3 col-lg-3">
                             <!-- <label for="Agencies" style="font-weight: 600;">List Of Programs</label>
                             <select class="form-select" [(ngModel)]="programIds" (change)="dropdownProgramsList($event,'table')">
@@ -73,7 +73,7 @@
                       <button [ngClass]="{ 'active':activeTab==='nav-ones'}" (click)="onTabChange('nav-ones')" class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-ones" type="button" role="tab" aria-controls="nav-home" aria-selected="true"> Session Details</button>
                       <button [ngClass]="{ 'active':activeTab==='nav-twos'}" (click)="onTabChange('nav-twos')" class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-twos" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"> Participant Details </button>
                       <button [ngClass]="{ 'active':activeTab==='nav-three'}" (click)="onTabChange('nav-three')" class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-three" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"> Attendance Details</button>
-                      <button [ngClass]="{ 'active':activeTab==='nav-four'}" (click)="onTabChange('nav-four')" class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-four" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"> Expenditure Details</button>
+                      <button *ngIf="this.loginsessionDetails.userRole != 'DATA_ENTRY'" [ngClass]="{ 'active':activeTab==='nav-four'}" (click)="onTabChange('nav-four')" class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-four" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"> Expenditure Details</button>
                    </div>
                   </nav>
               
@@ -190,7 +190,7 @@
                     <div class="tab-pane fade active show" id="nav-ones" role="tabpanel" aria-labelledby="nav-home-tab" [ngClass]="{ 'active':activeTab==='nav-ones'}" *ngIf="activeTab==='nav-ones'" >
                         <div class="table-container">
                             <table id="session-table" class="table table-bordered nowrap w-100">
-                                <thead class="bg-lime-green text-white">
+                                <thead class="bg-lime-green">
                                     <tr>
                                         <th>S.No</th>
                                         <th>Date</th>
@@ -293,7 +293,7 @@
                     </div>
                     <div class="tab-pane fade show" id="nav-twos" role="tabpanel" aria-labelledby="nav-profile-tab" [ngClass]="{ 'active':activeTab==='nav-twos'}" *ngIf="activeTab==='nav-twos'">
                         <table id="view-table-participant1" class="table table-borderless table-striped nowrap">
-                            <thead class="bg-lime-green text-white">
+                            <thead class="bg-lime-green">
                                 <tr>
                                     <th>S.No</th>
                                     <th>IsAspirant</th>
@@ -348,7 +348,7 @@
                     <div class="tab-pane fade show" id="nav-three" role="tabpanel" aria-labelledby="nav-profile-tab" [ngClass]="{ 'active':activeTab==='nav-three'}" *ngIf="activeTab==='nav-three'">
                         <div class="table-container">
                             <table class="table table-bordered nowrap">
-                                <thead class="bg-lime-green text-white">
+                                <thead class="bg-lime-green">
                                     <tr>
                                         <th>S.No</th>
                                         <th>Participant Name</th>
@@ -389,7 +389,7 @@
                       <div class="tab-pane fade show" id="nav-four" role="tabpanel" aria-labelledby="nav-profile-tab" [ngClass]="{ 'active':activeTab==='nav-four'}" *ngIf="activeTab==='nav-four'">
                         <div class="table-container">
                             <table  class="table table-bordered nowrap w-100">
-                                <thead class="bg-lime-green text-white">
+                                <thead class="bg-lime-green">
                                     <tr>
                                         <!-- <th class="text-center">Edit {{this.loginsessionDetails?.userRole == 'ADMIN'?'SPIU Comment':'Agency Response'}}</th> -->
                                         <th>S.No</th>
@@ -418,7 +418,7 @@
                                         <td class="text-start">{{i+1}}</td>
                                         <td>{{item?.expenditureType}}</td>
                                         <td>{{item?.headOfExpense}}</td>
-                                        <td>{{(item?.cost?item?.cost:item?.allocatedCost) | number:'1.0-1'}}</td>
+                                        <td>{{(item?.cost?item?.cost:item?.allocatedCost) | commaSeperationIndia }}</td>
                                         <td>{{item?.billNo}}</td>
                                         <td>{{item?.billDate}}</td>
                                         <td>{{item?.payeeName}}</td>
@@ -474,7 +474,7 @@
                                         <td></td>
                                         <td></td>
                                         <td>Total</td>
-                                        <td>{{TotalAmount | number:'1.0-1'}}</td>
+                                        <td>{{TotalAmount | commaSeperationIndia}}</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -507,13 +507,13 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="addRemarkslabel">Add {{loginsessionDetails?.userRole == 'ADMIN'?'Remarks':'Response'}}</h5>
+                <h5 class="modal-title" id="addRemarkslabel">Add {{loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'SPIU' ?'Remarks':'Response'}}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
             </div>
             <div class="modal-body">
                <form [formGroup]="RemarkForm">
                     <div class="row">
-                          <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
+                          <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'SPIU'">
                             
                             <div class="form-floating mb-3" >
                                <select class="form-select" formControlName="status"  name="status" id="status" >
@@ -527,7 +527,7 @@
                             style="color: red;">Status is required</div>
                             
                         </div>
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'SPIU'">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" formControlName="spiuComments"  name="spiuComments" id="consumed" >
                                 <label for="consumed">SPIU Comments</label>
@@ -536,7 +536,7 @@
                             style="color: red;">SPIU Comments is required</div>
                             
                         </div>
-                         <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole != 'ADMIN'">
+                         <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'SPIU'">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" formControlName="agencyComments"  name="agencyComments" id="consumed" >
                                 <label for="consumed">Agency Response</label>
@@ -560,7 +560,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">File Preview</h6>
+                <h6 class="modal-title" id="addResourceLabel">File Preview</h6>
                 
                 <a href="{{imagePreviewUrl}}" style="margin-left: 491px;" target="_blank" class="btn btn-secondary" *ngIf="imagePreviewUrl">Download</a>
                 

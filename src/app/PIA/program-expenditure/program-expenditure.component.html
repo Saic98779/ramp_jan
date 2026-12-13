@@ -13,26 +13,44 @@
                     </div>
                     <div class="card-body">
                        
-                        <div class="row mb-3">
+                        <div class="row mb-3 align-items-center">
                             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div class="form-floating mb-3 mb-sm-3 mb-md-0">
-                                    <select class="form-select events-expenditure" id="coverage" name="programId" (change)="getProgramDetailsById($any($event.target).value)" formControlName="programId">
-                                    <option value="">Select Program</option>
-                                    <option *ngFor="let program of programs" [value]="program.programId">{{ program.programTitle }}
-                                    </select>
-                                    <label for="coverage">Program</label>
+                                <mat-form-field appearance="outline" class="w-100">
+                                    <mat-label>Program</mat-label>
+                                    <mat-select formControlName="programId" (selectionChange)="getProgramDetailsById($event.value)">
+                                        <mat-select-filter [array]="programs" [displayMember]="'programTitle'" (filteredReturn)="programsFiltered = $event">
+                                        </mat-select-filter>
+                                        <mat-option value="" disabled>Select Program</mat-option>
+                                        <mat-option *ngFor="let program of programsFiltered" [value]="program.programId">
+                                            {{ program.programTitle }}
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-8 col-lg-9 mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="expenditureType" formControlName="expenditureType" id="preEvent" value="PRE">
+                                    <label class="form-check-label fs-md" for="preEvent">Pre Event Expenditure</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="expenditureType" formControlName="expenditureType" id="postEvent" value="POST">
+                                    <label class="form-check-label fs-md" for="postEvent">Post Event Expenditure</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="expenditureType" formControlName="expenditureType" id="BulkEvent" value="Bulk">
+                                    <label class="form-check-label fs-md" for="BulkEvent">Bulk Expenditure</label>
                                 </div>
                             </div>
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3" hidden>
                                 <div class="form-floating mb-3 mb-sm-3 mb-md-0">
                                     <select class="form-select events-expenditure" name="activityId"  formControlName="activityId">
                                         <option selected value="">Select Type Of Activity</option>
                                         <option value="{{list.activityId}}" *ngFor="let list of activityList">{{list.activityName}}</option>
-                                    </select>                                
+                                    </select>
                                     <label for="activity">Select Activity</label>
                                 </div>
                             </div>
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3" hidden>
                                 <div class="form-floating mb-3 mb-sm-0">
                                     <select class="form-select events-expenditure" name="subActivityId"  formControlName="subActivityId">
                                         <option  value="">Select Sub Activity</option>
@@ -41,30 +59,7 @@
                                     <label for="subActivity">Sub Activity</label>
                                 </div>
                             </div>
-                            
-                           
-                        </div>       
-                        <div class="row">
-                            <div class="col-10 mb-3">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="expenditureType" formControlName="expenditureType" [(ngModel)]="expenditureType" (input)="ChangeexpenditureType($any($event.target).checked,'PRE')" id="preEvent" value="PRE">
-                                    <label class="form-check-label fs-md" for="preEvent">Pre Event Expenditure</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="expenditureType" formControlName="expenditureType" [(ngModel)]="expenditureType" (input)="ChangeexpenditureType($any($event.target).checked,'POST')" id="postEvent" value="POST">
-                                    <label class="form-check-label fs-md" for="postEvent">Post Event Expenditure</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="expenditureType"  formControlName="expenditureType"[(ngModel)]="expenditureType" (input)="ChangeexpenditureType($any($event.target).checked,'Bulk')" id="BulkEvent" value="Bulk">
-                                    <label class="form-check-label fs-md" for="BulkEvent">Bulk Expenditure</label>
-                                </div>
-                            </div>
-                            <!-- <div class="col-2 col-sm-2 col-md-2 col-lg-2">
-                                <div class="">
-                                <button type="button" [ngClass]="{'isDisable': programCreationMain.get('programId')?.value == ''}" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#exampleModalDeleteConfirm">Final Submission</button> &nbsp;&nbsp;
-                                </div>
-                            </div> -->
-                        </div>                 
+                        </div>
                     </div>
                 </div>
             </form>
@@ -86,7 +81,7 @@
                     <div class="card-body">
                         <!-- id="expenditure-table" -->
                         <table  class="table table-bordered nowrap w-100">
-                            <thead class="bg-lime-green text-white">
+                            <thead class="bg-lime-green">
                                 <tr>
                                     <th>S.No</th>
                                     <th>Type Of Expenditure</th>
@@ -110,7 +105,7 @@
                                     <td class="text-start">{{i+1}}</td>
                                     <td>{{item?.expenditureType}}</td>
                                     <td>{{item?.headOfExpense}}</td>
-                                    <td>{{(item?.cost?item?.cost:item?.allocatedCost) | number:'1.0-1'}}</td>
+                                    <td>{{(item?.cost?item?.cost:item?.allocatedCost) | commaSeperationIndia}}</td>
                                     <td>{{item?.billNo}}</td>
                                     <td>{{item?.billDate}}</td>
                                      <td>{{item?.checkNo}}</td>
@@ -157,9 +152,11 @@
                                     <td></td>
                                     <td></td>
                                     <td>Total</td>
-                                    <td>{{TotalAmount | number:'1.0-1'}}</td>
+                                    <td>{{TotalAmount | commaSeperationIndia}}</td>
                                     <td></td>
-                                    
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                     <td></td>
@@ -174,7 +171,7 @@
                 </div>
                 
                     <div class="mb-3">
-                        <button type="button" [ngClass]="{'isDisable': programCreationMain.get('programId')?.value == ''}" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#exampleModalDeleteConfirm">Final Submission</button> &nbsp;&nbsp;
+                        <button type="button" [ngClass]="{'isDisable': programCreationMain.get('programId')?.value == '' || this.Role=='DATA_ENTRY' }" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#exampleModalDeleteConfirm">Final Submission</button> &nbsp;&nbsp;
                     </div>
                 
             </div>
@@ -187,7 +184,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">{{isEdit?'Edit':'Add'}} {{this.expenditureType=='PRE'?'Pre':'Post'}} Event Expenditure</h6>
+                <h6 class="modal-title" id="addResourceLabel">{{isEdit?'Edit':'Add'}} {{this.expenditureType=='PRE'?'Pre':'Post'}} Event Expenditure</h6>
                 <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -315,7 +312,7 @@
                 </form>
                 <div style="float: left;" class="text-danger mb-2">
                     <strong>Note:</strong> Please upload files in .jpg, .jpeg, ,.png or .pdf format only.
-                    <br> Maximum file size: 500kb
+                    <br> Maximum file size: 1MB
                 </div>
                 <div class="text-end mt-3" >
                     <button type="button" class="btn btn-lime-green" data-bs-dismiss="modal" [ngClass]="{'disabled': PrePostExpenditureForm.invalid || fileErrors}" (click)="ExpenditureSubmit()">{{isEdit?'Update':'Add'}} Expenditure</button>
@@ -331,7 +328,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">Bulk Expenditure</h6>
+                <h6 class="modal-title" id="addResourceLabel">Bulk Expenditure</h6>
                 <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -413,7 +410,7 @@
                             </div>
                             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
                                 <div class="form-floating mb-3">
-                                    <input type="text" readonly class="form-control" formControlName="unitCost"   name="unitCost"  id="bill" placeholder="bill">
+                                    <input type="text" readonly class="form-control" [value]="(fBulk['unitCost'].value | number:'1.2-2') || ''"   name="unitCost"  id="bill" placeholder="bill">
                                     <label for="bill">Unit Price</label>
                                 </div>
                                 <div *ngIf="fPre['cost'].errors?.['pattern']" class="error">
@@ -515,7 +512,7 @@ aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">Preview</h6>
+                <h6 class="modal-title" id="addResourceLabel">Preview</h6>
                 
                 <a href="{{imagePreviewUrl}}" style="margin-left: 491px;" target="_blank" class="btn btn-secondary" *ngIf="imagePreviewUrl">Download</a>
                 
@@ -538,7 +535,7 @@ aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">File Preview</h6>
+                <h6 class="modal-title" id="addResourceLabel">File Preview</h6>
                 
                 <a href="{{imagePreviewUrl}}" style="margin-left: 491px;" target="_blank" class="btn btn-secondary" *ngIf="imagePreviewUrl">Download</a>
                 

@@ -1,0 +1,55 @@
+/* Builds on the shared HUD theme in ../dashboard-copy.component.css */
+:host {
+    display: block;
+}
+
+/* Budget utilisation: gauge + figures beside the budget-vs-spend bars */
+.util-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 4fr) 8fr;
+    gap: 18px;
+    align-items: start;
+}
+.util-figures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+}
+.util-figures div {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    min-width: 0;
+}
+.util-figures span {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.util-figures b {
+    display: block;
+    color: #fff;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.util-figures b.over {
+    color: #f87171;
+}
+.util-caption {
+    font-size: 0.75rem;
+    color: var(--text-3);
+    margin-bottom: 6px;
+}
+
+@media (max-width: 1199px) {
+    .util-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

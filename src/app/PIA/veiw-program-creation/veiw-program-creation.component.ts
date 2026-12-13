@@ -10,6 +10,7 @@ import { event } from 'jquery';
 declare var bootstrap: any;
 declare var $: any;
 import { LoaderService } from '@app/common_components/loader-service.service';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-veiw-program-creation',
@@ -324,6 +325,8 @@ onDateRangeChange() {
 
     const startDate = parseDateOnly(row.startDate);
     const isEditDisabled = startDate && (startDate < fiveDaysAgo);
+    let loginsessionDetails = JSON.parse(sessionStorage.getItem('user') || '{}').userRole;
+    
     //  const isEditDisabled = startDate && (startDate < today || startDate > fiveDaysAgo);
 
     // console.log(row.startDate, startDate, isEditDisabled, 'iseditdisable');
@@ -337,12 +340,13 @@ onDateRangeChange() {
       <button type="button" 
         class="btn btn-default btn-sm text-danger editable-btn"
         data-id="${row.id}" title="Edit" 
-        ${isEditDisabled ? 'disabled' : ''}>
+        ${isEditDisabled || loginsessionDetails=='DATA_ENTRY'  ? 'disabled' : ''}>
         <span class="bi bi-pencil"></span>
       </button>
-      <button type="button" class="btn btn-default btn-sm text-lime-green reschedule-btn" 
+      <button type="button" class="btn btn-default btn-sm text-lime-green reschedule-btn ${loginsessionDetails=='DATA_ENTRY' ? 'isDisabled' : ''}" 
         title="Reshedule Data" data-bs-toggle="modal" data-bs-target="#viewSheduleModal" 
-        data-id="${row.id}">
+        data-id="${row.id}" 
+        ${loginsessionDetails=='DATA_ENTRY'  ? 'disabled' : ''} >
         <span class="bi bi-arrow-repeat"></span>
       </button>
     `;
@@ -364,22 +368,36 @@ onDateRangeChange() {
           return data ? data : '';
         }
     },
-      { 
-          data: 'startTime',
-          title: 'In Time',
-          className: 'text-center',
-          render: function(data, type, row) {
-            return data ? data : '';
-          }
-      },
-      { 
-          data: 'endTime',
-          title: 'Out Time',
-          className: 'text-center',
-          render: function(data, type, row) {
-            return data ? data : '';
-          }
-      },
+     { 
+      data: 'programTitle',
+      title: 'Title Of Program',
+      render: function(data, type, row) {
+        return data ? data : '';
+      }
+    },
+     { 
+      data: 'status',
+      title: 'Status',
+      render: function(data, type, row) {
+        return data ? data : '';
+      }
+    },
+      // { 
+      //     data: 'startTime',
+      //     title: 'In Time',
+      //     className: 'text-center',
+      //     render: function(data, type, row) {
+      //       return data ? data : '';
+      //     }
+      // },
+      // { 
+      //     data: 'endTime',
+      //     title: 'Out Time',
+      //     className: 'text-center',
+      //     render: function(data, type, row) {
+      //       return data ? data : '';
+      //     }
+      // },
       { 
         data: 'programLocationName',
         title: 'Program Location',
@@ -389,22 +407,6 @@ onDateRangeChange() {
         }
     },
     { 
-      title: 'District',
-      orderable: false ,
-      render: function(data, type, row, meta:any) {
-        // console.log(data,meta,type, row)
-          return row?.district ? row?.district : '-';   
-      },
-      className: 'dt-center'
-  },
-    { 
-      data: 'programType',
-      title: 'Budget Head',
-      render: function(data, type, row) {
-        return data ? data : '';
-      }
-    },
-    { 
       data: 'agencyName',
       title: 'Agency Name',
       orderable: false,
@@ -412,20 +414,8 @@ onDateRangeChange() {
         return data ? data : '';
       }
     },
-    { 
-      data: 'programTitle',
-      title: 'Title Of Program',
-      render: function(data, type, row) {
-        return data ? data : '';
-      }
-    },
-    { 
-      data: 'status',
-      title: 'Status',
-      render: function(data, type, row) {
-        return data ? data : '';
-      }
-    },
+   
+   
      { 
           data: 'activityName',
           title: 'Type Of Activity',
@@ -442,6 +432,17 @@ onDateRangeChange() {
             return data ? data : '';
           }
       },
+    { 
+      title: 'District',
+      orderable: false ,
+      render: function(data, type, row, meta:any) {
+        // console.log(data,meta,type, row)
+          return row?.district ? row?.district : '-';   
+      },
+      className: 'dt-center'
+  },
+    
+    
       
      
       { 
@@ -458,6 +459,13 @@ onDateRangeChange() {
             return data ? data : '';
           }
       },
+    //   { 
+    //   data: 'programType',
+    //   title: 'Budget Head',
+    //   render: function(data, type, row) {
+    //     return data ? data : '';
+    //   }
+    // },
      
       // { 
       //   data: null,
@@ -838,7 +846,7 @@ if (editSessionModal) {
         })
     }
     downloadProgram(type:any){
-     
+
       let linkUrl = type=='excel'?APIS.programCreation.downloadProgramsDataExcel+this.agencyId:APIS.programCreation.downloadProgramsDataPdf+this.agencyId
       const link = document.createElement("a");
       link.setAttribute("download", linkUrl);
@@ -847,5 +855,103 @@ if (editSessionModal) {
       document.body.appendChild(link);
       link.click();
       link.remove();
+    }
+
+    // ---------- Download the currently-selected status tab as Excel-friendly CSV ----------
+    isStatusDownloadLoading: boolean = false;
+    private readonly statusTabLabels: Record<string, string> = {
+      programsScheduled: 'Scheduled',
+      programsOverdue: 'Overdue',
+      programsYetToBegin: 'Yet to Begin',
+      programsInProcess: 'In Progress',
+      programsCompletedDataPending: 'Completed Data Pending',
+      programExpenditureUpdated: 'Expenditure Updated',
+      programExpenditureApproved: 'Expenditure Verified'
+    };
+    get statusDownloadLabel(): string {
+      const key = this.StatusData || 'programsScheduled';
+      return this.statusTabLabels[key] || 'Programs';
+    }
+    private formatDateDDMMYYYY(d: any): string {
+      if (!d || Object.prototype.toString.call(d) !== '[object Date]' || isNaN(d.getTime())) return '';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}-${month}-${year}`;
+    }
+    downloadStatusTab(): void {
+      const agency = this.selectedAgencyId !== undefined && this.selectedAgencyId !== null && this.selectedAgencyId !== ''
+        ? this.selectedAgencyId
+        : this.agencyId;
+      if (agency === undefined || agency === null || agency === '') {
+        this.toastrService.info('Please select an agency first.');
+        return;
+      }
+      const status = this.StatusData || 'programsScheduled';
+      const fromDate = this.formatDateDDMMYYYY(this.dateRange?.start);
+      const toDate = this.formatDateDDMMYYYY(this.dateRange?.end);
+      const base = `${APIS.programCreation.getProgramsListByAgencyByStatusDetails}${agency}?status=${status}`;
+      const dateParams = (fromDate ? `&fromDate=${fromDate}` : '') + (toDate ? `&toDate=${toDate}` : '');
+      this.isStatusDownloadLoading = true;
+      this.loader?.show?.('Preparing download…');
+      this._commonService.getDataByUrl(`${base}&page=0&size=1${dateParams}`).subscribe({
+        next: (probe: any) => {
+          const total = Number(probe?.totalElements) || (Array.isArray(probe?.data) ? probe.data.length : 0);
+          if (!total) {
+            this.isStatusDownloadLoading = false;
+            this.loader?.hide?.();
+            this.toastrService.info('No records to download for this tab.');
+            return;
+          }
+          this.loader?.show?.(`Downloading ${total} rows…`);
+          this._commonService.getDataByUrl(`${base}&page=0&size=${total}${dateParams}`).subscribe({
+            next: (res: any) => {
+              this.isStatusDownloadLoading = false;
+              this.loader?.hide?.();
+              const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+              if (!rows.length) {
+                this.toastrService.info('No records to download for this tab.');
+                return;
+              }
+              this.exportRowsAsXlsx(rows, `Programs_${this.statusDownloadLabel.replace(/\s+/g, '_')}.xlsx`);
+            },
+            error: (err: any) => {
+              this.isStatusDownloadLoading = false;
+              this.loader?.hide?.();
+              this.toastrService.error(err?.message || err?.error?.message || 'Failed to download programs.');
+            }
+          });
+        },
+        error: (err: any) => {
+          this.isStatusDownloadLoading = false;
+          this.loader?.hide?.();
+          this.toastrService.error(err?.message || err?.error?.message || 'Failed to download programs.');
+        }
+      });
+    }
+    private exportRowsAsXlsx(rows: any[], fileName: string): void {
+      // Column order + headers mirror the on-screen DataTable exactly.
+      const columns: { header: string; key: string }[] = [
+        { header: 'Start Date', key: 'startDate' },
+        { header: 'End Date', key: 'endDate' },
+        { header: 'Title Of Program', key: 'programTitle' },
+        { header: 'Status', key: 'status' },
+        { header: 'Program Location', key: 'programLocationName' },
+        { header: 'Agency Name', key: 'agencyName' },
+        { header: 'Type Of Activity', key: 'activityName' },
+        { header: 'Sub Activity', key: 'subActivityName' },
+        { header: 'District', key: 'district' },
+        { header: 'SPOC Name', key: 'spocName' },
+        { header: 'SPOC Contact No.', key: 'spocContactNo' }
+      ];
+      const header = ['S.No', ...columns.map(c => c.header)];
+      const body = rows.map((row, i) => [
+        i + 1,
+        ...columns.map(c => (row?.[c.key] === null || row?.[c.key] === undefined) ? '' : row[c.key])
+      ]);
+      const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, 'Programs');
+      XLSX.writeFile(workbook, fileName);
     }
 }

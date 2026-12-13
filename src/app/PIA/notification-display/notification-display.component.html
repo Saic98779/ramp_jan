@@ -14,12 +14,20 @@
       <i class="fa fa-inbox fa-2x text-muted"></i>
       <div class="mt-2 text-muted">No notifications</div>
     </div>
-    <div *ngFor="let n of notificationsList" class="notification-card" [ngClass]="{'read': n.readRecipients}">
-      <div class="notification-card-content" (click)="openNotificationDetail(n)">
+    <div *ngFor="let n of notificationsList" class="notification-card" >
+      <div class="notification-card-content"  *ngIf="!(this.userDetails?.userRole=='ADMIN' || this.userDetails?.userRole=='SPIU' || this.userDetails?.userRole=='DIC')" (click)="openNotificationDetailIsRead(n)" [ngClass]="{'bolderData':!n.isRead}">
+        <!-- redirct hide (click)="openNotificationDetail(n)" -->
         <!-- <div class="notification-card-title">{{ n.screenName }}</div> -->
-        <div class="notification-card-message">{{ n.remarksText }}</div>
-         <div class="notification-card-message" style="font-size: 12px !important;">{{ n.remarksDate | date }}</div>
-         <div class="notification-card-message" style="font-size: 12px !important;color: #8f8d8d !important;">{{ this.userDetails.userRole=='CALL_CENTER'?n?.agencyName: n?.ccName }}</div>
+         <div class="notification-card-message fs-8" >{{ n.notificationMessageDto?.[0]?.text || n.notificationMessageDto?.[0]?.message }}</div>
+         <div class="notification-card-message" style="font-size: 12px !important;">{{ n.notificationMessageDto?.[0]?.createdAt | date }}</div>
+         <div class="notification-card-message" style="font-size: 12px !important;color: #8f8d8d !important;">{{ n.notificationMessageDto?.[0]?.sentBy }}</div>
+      </div>
+       <div class="notification-card-content"  *ngIf="(this.userDetails?.userRole=='ADMIN' || this.userDetails?.userRole=='SPIU' || this.userDetails?.userRole=='DIC')"  (click)="openNotificationDetailIsRead(n)" [ngClass]="{'bolderData':!n.isRead}">
+        <!-- redirct hide (click)="openNotificationDetail(n)" -->
+        <!-- <div class="notification-card-title">{{ n.screenName }}</div> -->
+       <div class="notification-card-message fs-8" >{{ n.notificationMessageDto?.[0]?.text || n.notificationMessageDto?.[0]?.message }}</div>
+         <div class="notification-card-message" style="font-size: 12px !important;">{{ n.notificationMessageDto?.[0]?.createdAt | date }}</div>
+         <div class="notification-card-message" style="font-size: 12px !important;color: #8f8d8d !important;">{{ n.notificationMessageDto?.[0]?.sentBy }}</div>
       </div>
     </div>
   </div>

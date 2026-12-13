@@ -14,23 +14,27 @@
   <nav class="navbar fixed-top navbar-expand-lg navbar-light bg-white">
     <div class="container-fluid">
       <div class="d-flex align-items-center justify-content-between w-100">
-        <div class="d-flex align-items-center">
-          <ng-container *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]">
+        <div class="d-flex align-items-center"  >
+          <ng-container *ap
+          pHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]">
              <a class="navbar-brand me-2" href="#"  *ngIf="this.user?.agencyName=='ALEAP'">
-            <img src="../RAMP1/assets/img/aleapLogo.jpeg" alt="Aleap Logo" class="img-fluid" style="height: 47px; width: 100px;">
+            <img src="assets/img/aleapLogo.jpeg" alt="Aleap Logo" class="img-fluid" style="height: 47px; width: 100px;">
           </a>
           </ng-container>
-         <ng-container *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin]">
+         <ng-container *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin,Role.SPIU]">
           
           <a class="navbar-brand" href="#"   *ngIf="this.user?.agencyName!='ALEAP'">
-            <img src="../RAMP1/assets/img/logo.png" alt="Logo" class="img-fluid" style="height: 45px; width: 45px;">
+            <img src="assets/img/logo.png" alt="Logo" class="img-fluid" style="height: 45px; width: 45px;">
           </a>
            <a class="navbar-brand me-2" href="#"   *ngIf="this.user?.agencyName!='ALEAP'">
-            <img src="../RAMP1/assets/img/Ramp final_logo.png" alt="Ramp Final Logo" class="img-fluid" style="height: 45px; width: 36px;">
+            <img src="assets/img/ramp_lion.png" alt="Ramp lion Logo" class="img-fluid" style="height: 40px; width: 30px;">
+          </a>
+           <a class="navbar-brand me-2" href="#"   *ngIf="this.user?.agencyName!='ALEAP'">
+            <img src="assets/img/ramp-logo.png" alt="Ramp Logo" class="img-fluid" style="height: 45px; width: 36px;">
           </a>
          
          </ng-container>
-          <img src="../RAMP1/assets/img/GT Logo.png" alt="GT Logo" class="footer-logo" />
+          <img src="assets/img/GT Logo.png" alt="GT Logo" class="footer-logo" />
          
         </div>
         <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="offcanvasNavbar2"
@@ -284,19 +288,22 @@
           </div>
         </div>
         <div class="d-flex align-items-center justify-content-between" >
-          <div>
+          <div >
             <ul class="navbar-nav justify-content-end flex-grow-1 pe-3" *ngIf="user?.email!='districts@gmail.com'">
 
               <!-- new tab code starts here This is to handle the submenu toggle functionality  || 27th july 2025 -->
               <li class="nav-item dropdown" style="position: relative;" (mouseenter)="openMainDropdown()" (mouseleave)="closeMainDropdown()">
                 <a class="nav-link" href="#"  style="cursor:pointer;" data-bs-toggle="dropdown"  >
-                  <img src="../RAMP1/assets/img/9-dots.png" style="width: 30px;" alt="menu" />
+                  <img src="assets/img/9-dots.png" style="width: 30px;" alt="menu" />
                 </a>
                 <ul class="dropdown-menu shadow"  [class.show]="isMainDropdownOpen"
                   style="min-width:220px; max-width:260px; box-shadow:0 4px 16px rgba(0,0,0,0.13); padding: 8px 0; border-radius: 8px; right:-100%; top:100%;">
                   <!-- Dashboard -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin]">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin,Role.SPIU,Role.FINANCE,Role.DIC]">
                     <a class="dropdown-item" routerLink="/global-dashboard" routerLinkActive="active">Dashboard</a>
+                  </li>
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.CALL_CENTER,Role.Admin,Role.SPIU,Role.FINANCE,Role.DIC]">
+                    <a class="dropdown-item" routerLink="/dashboard-copy" routerLinkActive="active">Dashboard (New)</a>
                   </li>
                   <!-- Program Participation Verification -->
                   <li *appHasRole="[Role.CALL_CENTER]">
@@ -324,7 +331,7 @@
                   </li>
                   <!-- training targets -->
                   <!-- non training targets -->
-                     <li *appHasRole="[Role.Admin]" class="dropdown-submenu" style="position:relative;">
+                     <li *appHasRole="[Role.Admin,Role.SPIU]" class="dropdown-submenu" style="position:relative;">
                     <a [ngClass]="{'submenu-open': openSubMenus['Progress']}"
                       class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('Progress', $event)">
@@ -351,7 +358,7 @@
                     <a class="dropdown-item" routerLink="/msme-by-quarter" routerLinkActive="active">Quaterly Wise MoMSME Report</a>
                     </li> -->
                   <!-- Programs Per Agencies (submenu) -->
-                  <li *appHasRole="[Role.Admin]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.Admin,Role.SPIU]" class="dropdown-submenu" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('programs', $event)">
                       <span>Programs Per Agencies</span>
@@ -363,6 +370,7 @@
                       <li><a class="dropdown-item" routerLink="/veiw-program" routerLinkActive="active">View Programs</a></li>
                       <li><a class="dropdown-item" routerLink="/view-Completed-data" routerLinkActive="active">View Participants</a>
                       </li>
+                       
                       <li><a class="dropdown-item" routerLink="/view-Completed-program-related" routerLinkActive="active">View
                           Completed programs</a></li>
                     </ul>
@@ -377,14 +385,20 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['financeAdmin']"
                       style="position:static; background: #dfebeb; min-width:180px;">
-                      <li><a class="dropdown-item" routerLink="/expenditure-verification" routerLinkActive="active">Expenditure
-                          Verification</a></li>
+                      <li><a class="dropdown-item" routerLink="/expenditure-verification" routerLinkActive="active">Training Expenditure Verfication</a></li>
+                            <li><a class="dropdown-item" routerLink="/Non-training-Expenditure" routerLinkActive="active">Non Training Expenditure Verification
+                          </a></li>
+                          <li><a class="dropdown-item" routerLink="/training-Expenditure-verfication" routerLinkActive="active">Training Exp Verification Tracker</a></li>
+                           <li><a class="dropdown-item" routerLink="/Non-training-Expenditure-tracker" routerLinkActive="active">Non Training Exp Verification Tracker </a></li>
                     </ul>
                   </li>
                   <!-- Masters List (Admin) -->
-                  <li *appHasRole="[Role.Admin]">
+                  <li *appHasRole="[Role.Admin,Role.SPIU]">
                     <a class="dropdown-item" routerLink="/view-table-organization" routerLinkActive="active">Masters List</a>
                   </li>
+                   <!-- <li *appHasRole="[Role.Admin]">
+                    <a class="dropdown-item" routerLink="/view-Outcomes" routerLinkActive="active">View Outcomes</a>
+                  </li> -->
                   <li *appHasRole="[Role.Admin]">
                     <a class="dropdown-item" routerLink="/msme-by-month" routerLinkActive="active">Add MoMSME Report By Month</a>
                     </li>
@@ -400,7 +414,7 @@
                     <a class="dropdown-item" routerLink="/program-monitoring" routerLinkActive="active">Program Monitoring</a>
                   </li> -->
                   <!-- Reports (Admin) -->
-                  <li *appHasRole="[Role.Admin]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.Admin,Role.SPIU]" class="dropdown-submenu" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('reportsAdmin', $event)">
                       <span>Reports</span>
@@ -409,20 +423,31 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['reportsAdmin']"
                       style="position:static; background: #dfebeb;min-width:180px;">
-                      <li><a class="dropdown-item" routerLink="/collage-home" routerLinkActive="active">Create Collage</a></li>
+                      <!-- <li *ngIf="this.user?.userRole=='SPIU'"><a class="dropdown-item" routerLink="/collage-home" routerLinkActive="active">View Collage</a></li> -->
+                      <li *ngIf="this.user?.userRole=='ADMIN'"><a class="dropdown-item" routerLink="/collage-home" routerLinkActive="active">Create Collage</a></li>
                       <li><a class="dropdown-item" routerLink="/program-summary" routerLinkActive="active">Program Summary</a></li>
-                      <li>
-                        <a class="dropdown-item" routerLink="/reshedule-programs" routerLinkActive="active">Reschedule Programs</a>
-                      </li>
+                      <li><a class="dropdown-item" routerLink="/reshedule-programs" routerLinkActive="active">Reschedule Programs</a></li>
+                      <li><a class="dropdown-item" routerLink="/view-participants-incomplete-programs" routerLinkActive="active">View Program Participants</a></li>
                       <li><a class="dropdown-item" routerLink="/progress-monitoring-report" routerLinkActive="active">Program Monitoring Report</a></li>
                        <li><a class="dropdown-item" routerLink="/progress-monitoring-report-approval" routerLinkActive="active">Program Monitoring Report Approval</a></li>
                         <li><a class="dropdown-item" routerLink="/download-excel-pdf" routerLinkActive="active">Download Excel/PDF</a></li>
-
-
+                        <li><a class="dropdown-item" routerLink="/progress-report-download" routerLinkActive="active">Download Progress Report</a></li>
+                    </ul>
+                  </li>
+                   <li *appHasRole="[Role.Admin,Role.SPIU]" class="dropdown-submenu" style="position:relative;">
+                    <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
+                      (click)="toggleSubMenu('Modifications', $event)">
+                      <span>Modifications</span>
+                      <span class="bi"
+                        [ngClass]="{'bi-chevron-down': !openSubMenus['Modifications'], 'bi-chevron-up': openSubMenus['Modifications']}"></span>
+                    </a>
+                    <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['Modifications']"
+                      style="position:static; background: #dfebeb;min-width:180px;">
+                      <li><a class="dropdown-item" routerLink="/edit-program-status-view" routerLinkActive="active">Edit Program Status</a></li>
                     </ul>
                   </li>
                   <!-- Program Creation (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.DATA_ENTRY,Role.SERP,Role.MEPMA]" class="dropdown-submenu" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('programCreation', $event)">
                       <span>Program Creation</span>
@@ -431,16 +456,14 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['programCreation']"
                       style="position:static;background: #dfebeb; min-width:180px;">
-                      <li><a class="dropdown-item" routerLink="/program-creation" routerLinkActive="active">Add Program</a></li>
-                      <li><a class="dropdown-item" routerLink="/add-sessions" routerLinkActive="active">Add Sessions</a></li>
-                      <li><a class="dropdown-item" routerLink="/veiw-program-creation" routerLinkActive="active">View My Programs</a>
-                      </li>
-                      <li><a class="dropdown-item" routerLink="/veiw-program" routerLinkActive="active">View All Agencies Programs</a>
-                      </li>
+                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR, Role.SERP, Role.MEPMA]"><a class="dropdown-item"  routerLink="/program-creation" routerLinkActive="active">Add Program</a></li>
+                      <li ><a class="dropdown-item" routerLink="/add-sessions" routerLinkActive="active">Add Sessions</a></li>
+                      <li ><a class="dropdown-item" routerLink="/veiw-program-creation" routerLinkActive="active">View My Programs</a></li>
+                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]"><a class="dropdown-item" routerLink="/veiw-program" routerLinkActive="active">View All Agencies Programs</a></li>
                     </ul>
                   </li>
                   <!-- Participant Details (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.DATA_ENTRY,Role.SERP,Role.MEPMA]" class="dropdown-submenu" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('participantDetails', $event)">
                       <span>Participant Details</span>
@@ -449,15 +472,15 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['participantDetails']"
                       style="position:static; background: #dfebeb;min-width:180px;">
-                      <li><a class="dropdown-item" routerLink="/add-participant-data" routerLinkActive="active">Add Participant</a>
-                      </li>
+                      <li><a class="dropdown-item" routerLink="/add-participant-data" routerLinkActive="active">Add Participant</a></li>
                       <li><a class="dropdown-item" routerLink="/view-participant-data" routerLinkActive="active">View Participant</a>
-                        <!-- <li><a class="dropdown-item" routerLink="/upload-program-participate" routerLinkActive="active">Upload Participant</a> -->
+                     <!-- <li><a class="dropdown-item" routerLink="/upload-program-participate" routerLinkActive="active">Upload Participant</a> -->
                       </li>
+                       
                     </ul>
                   </li>
                   <!-- Program Execution (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.DATA_ENTRY,Role.SERP,Role.MEPMA]" class="dropdown-submenu" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('programExecution', $event)">
                       <span>Program Execution</span>
@@ -468,13 +491,13 @@
                       style="position:static;background: #dfebeb; min-width:180px;">
                       <li><a class="dropdown-item" routerLink="/attendance-Participant" routerLinkActive="active">Participant
                           Attendance Details</a></li>
-                      <li><a class="dropdown-item" routerLink="/rawMaterials-Participant" routerLinkActive="active">Participant Raw
-                          Material Details</a></li>
+                        <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]"><a class="dropdown-item" routerLink="/rawMaterials-Participant" routerLinkActive="active">Participant Raw Material Details</a></li>
                       <li><a class="dropdown-item" routerLink="/update-program-execution" routerLinkActive="active">Program
                           Execution</a></li>
-                      <li><a class="dropdown-item" routerLink="/program-expenditure" routerLinkActive="active">Program Expenditure</a>
+                      <li><a class="dropdown-item" routerLink="/collage-home" routerLinkActive="active">Create Collage</a></li>
+                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.SERP,Role.MEPMA]"  ><a class="dropdown-item" routerLink="/program-expenditure" routerLinkActive="active">Program Expenditure</a>
                       </li>
-                      <li><a class="dropdown-item" routerLink="/bulk-expenditure" routerLinkActive="active">Bulk Expenditure</a></li>
+                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.SERP,Role.MEPMA]" ><a class="dropdown-item" routerLink="/bulk-expenditure" routerLinkActive="active">Bulk Expenditure</a></li>
                       <li><a class="dropdown-item" routerLink="/view-Completed-program-related" routerLinkActive="active">View
                           Completed programs</a></li>
                     </ul>
@@ -489,12 +512,14 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['financeAgency']"
                       style="position:static; background: #dfebeb;min-width:180px;">
-                      <li><a class="dropdown-item" routerLink="/expenditure-verification" routerLinkActive="active">Expenditure
-                          Verification</a></li>
+                      <li><a class="dropdown-item" routerLink="/expenditure-verification" routerLinkActive="active">Training Expenditure</a></li>
+                      <li><a class="dropdown-item" routerLink="/Non-training-Expenditure" routerLinkActive="active">Non Training Expenditure </a></li>
+                        <li><a class="dropdown-item" routerLink="/training-Expenditure-verfication" routerLinkActive="active">Training Exp Tracker</a></li>
+                        <li><a class="dropdown-item" routerLink="/Non-training-Expenditure-tracker" routerLinkActive="active">Non Training Exp Tracker</a></li>
                     </ul>
                   </li>
                   <!-- Update Outcomes (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.DATA_ENTRY,Role.SERP,Role.MEPMA]" class="dropdown-submenu" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('updateOutcomes', $event)">
                       <span>Update Outcomes</span>
@@ -503,15 +528,16 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['updateOutcomes']"
                       style="position:static; background: #dfebeb;min-width:180px;">
-                      <li><a class="dropdown-item" (click)="clearOutcomes()" routerLink="/capture-outcome" routerLinkActive="active">Capture Outcome</a></li>
-                      <li><a class="dropdown-item" routerLink="/shg-training"  routerLinkActive="active">SHG Training Status</a></li>
+                      <li><a class="dropdown-item" routerLink="/capture-outcome" (click)="ClearNonTrainingTargetsSession()" routerLinkActive="active">Capture Outcome</a></li>
+                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]"><a class="dropdown-item " routerLink="/shg-training"  routerLinkActive="active">SHG Training Status</a></li>
+                       <li > <a class="dropdown-item" routerLink="/view-Outcomes" routerLinkActive="active">View Outcomes</a> </li>
                     </ul>
                   </li>
-                  <!-- <ng-container *ngIf="this.user?.agencyName=='ALEAP' || this.user.agencyId==9">
+                  <ng-container *ngIf="this.user?.agencyName=='ALEAP' || this.user.agencyId==9">
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-targets" routerLinkActive="active">Non Training Progress</a>
                   </li>
-                  </ng-container> -->
+                  </ng-container>
                    <ng-container *ngIf="this.user?.agencyName=='CoDe_IITH' || this.user.agencyId==2">
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-progress" routerLinkActive="active">Non Training Progress</a>
@@ -523,11 +549,12 @@
                   </li>
                   </ng-container>
                     <ng-container *ngIf="this.user?.agencyName=='CoI_01' || this.user.agencyId==12">
+
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-progress-coi" routerLinkActive="active">Non Training Progress</a>
                   </li>
                   </ng-container>
-                   <!-- <ng-container *ngIf="this.user?.agencyName=='WeHub' || this.user.agencyId==7">
+                   <ng-container *ngIf="this.user?.agencyName=='WeHub' || this.user.agencyId==7">
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-progress-wehub" routerLinkActive="active">Non Training Progress</a>
                   </li>
@@ -536,24 +563,45 @@
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-progress-cipet" routerLinkActive="active">Non Training Progress</a>
                   </li>
-                  </ng-container>  -->
+                  </ng-container> 
                    <ng-container *ngIf="this.user?.agencyName=='TiHCL_05' || this.user.agencyId==1">
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-progress-tihcl" routerLinkActive="active">Non Training Progress</a>
                   </li>
                   </ng-container>
-                   <!-- <ng-container *ngIf="this.user?.agencyName=='CITD_11' || this.user.agencyId==5">
+                   <ng-container *ngIf="this.user?.agencyName=='CITD_11' || this.user.agencyId==5">
                      <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
                     <a class="dropdown-item" routerLink="/non-training-progress-cipet" routerLinkActive="active">Non Training Progress</a>
                   </li>
-                  </ng-container> -->
-                  
+                  </ng-container>
+                    <ng-container *ngIf="this.user?.agencyName=='TGTPC-4' || this.user.agencyId==10">
+                     <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
+                    <a class="dropdown-item" routerLink="/non-training-progress-tgtpc4" routerLinkActive="active">Non Training Progress</a>
+                  </li>
+                  </ng-container>
+                    <ng-container *ngIf="this.user?.agencyName=='TGTPC-10' || this.user.agencyId==11">
+                     <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
+                    <a class="dropdown-item" routerLink="/non-training-progress-tgtpc10" routerLinkActive="active">Non Training Progress</a>
+                  </li>
+                  </ng-container>
+                   <ng-container *ngIf="this.user?.agencyName=='RICH_6A' || this.user.agencyId==3">
+                     <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
+                    <a class="dropdown-item" routerLink="/non-training-targets" routerLinkActive="active">Non Training Progress</a>
+                  </li>
+                  </ng-container>
+                   <ng-container *ngIf="this.user?.agencyName=='RICH_6B'">
+                     <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" >
+                    <a class="dropdown-item" routerLink="/non-training-targets" routerLinkActive="active">Non Training Progress</a>
+                  </li>
+                  </ng-container>
+
                  <!-- Masters List (Agency)  -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.DATA_ENTRY,Role.SERP,Role.MEPMA]">
                     <a class="dropdown-item" routerLink="/view-table-organization" routerLinkActive="active">Masters List</a>
                   </li>
+                   
                   <!-- ESPD Training (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu"  style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu isDisabled"  style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('esdpTraining', $event)">
                       <span>ESDP Training</span>
@@ -576,18 +624,21 @@
                     </a>
                     <ul class="dropdown-menu show shadow" *ngIf="openSubMenus['reportsAgency']"
                       style="position:static; background: #dfebeb;min-width:180px;">
+                       <li><a class="dropdown-item" routerLink="/output-progress" routerLinkActive="active">Output Progress</a></li>
                       <li><a class="dropdown-item" routerLink="/program-summary" routerLinkActive="active">Program Summary</a></li>
-                      <li><a class="dropdown-item" routerLink="/collage-home" routerLinkActive="active">Create Collage</a></li>
+                     
+                      <li><a class="dropdown-item" routerLink="/view-participants-incomplete-programs" routerLinkActive="active">View Program Participants</a></li>
                       <li>
                         <a class="dropdown-item" routerLink="/reshedule-programs" routerLinkActive="active">Reschedule Programs</a>
                       </li>
                       <!-- <li><a class="dropdown-item" routerLink="/progress-monitoring-report" routerLinkActive="active">Program Monitoring Report</a></li> -->
                         <li><a class="dropdown-item" routerLink="/download-excel-pdf" routerLinkActive="active">Download Excel/PDF</a></li>
+                        <!-- <li><a class="dropdown-item" routerLink="/progress-report-download" routerLinkActive="active">Download Excel/PDF</a></li> -->
 
                     </ul>
                   </li>
                   <!-- Counsellor (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu isDisabled" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('counsellor', $event)">
                       <span>Counsellor</span>
@@ -605,7 +656,7 @@
                     </ul>
                   </li>
                   <!-- Others (Agency) -->
-                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu" style="position:relative;">
+                  <li *appHasRole="[Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR]" class="dropdown-submenu isDisabled" style="position:relative;">
                     <a class="dropdown-item d-flex justify-content-between align-items-center" href="#"
                       (click)="toggleSubMenu('others', $event)">
                       <span>Others</span>
@@ -619,6 +670,26 @@
                       <li><a class="dropdown-item" routerLink="/assessment" routerLinkActive="active">Startups Assessments</a></li>
                     </ul>
                   </li>
+                  
+                    <li *appHasRole="[Role.DEVELOPER,Role.AGENCY_MANAGER, Role.AGENCY_EXECUTOR,Role.Admin,Role.SPIU,Role.DATA_ENTRY,Role.SERP,Role.MEPMA]">
+                    <a class="dropdown-item" routerLink="/help-support" routerLinkActive="active">Help Support</a>
+                  </li> 
+                    <li *appHasRole="[Role.DIC]">
+                   <a class="dropdown-item" routerLink="/veiw-program-dic" routerLinkActive="active">View Program</a>
+                  </li> 
+                   
+                   <li *appHasRole="[Role.FINANCE]">
+                   <a class="dropdown-item" routerLink="/expenditure-verification" routerLinkActive="active">Training Expenditure Verfication</a>
+
+                  </li> 
+                   
+                   <li *appHasRole="[Role.FINANCE]">
+                    <a class="dropdown-item" routerLink="/Non-training-Expenditure" routerLinkActive="active" routerLinkActive="active">Non Training Expenditure Verification</a>
+                  </li> 
+                    <li *appHasRole="[Role.FINANCE]"><a class="dropdown-item" routerLink="/training-Expenditure-verfication" routerLinkActive="active">Training Exp Verification Tracker</a></li>
+                     <li *appHasRole="[Role.FINANCE]">
+                    <a class="dropdown-item" routerLink="/Non-training-Expenditure-tracker" routerLinkActive="active" routerLinkActive="active">Non Training Exp Verification Tracker</a>
+                  </li> 
                 </ul>
               </li>
               <!-- new tab code ends here -->
@@ -626,10 +697,10 @@
           </div>
 
           <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar2"
-            aria-controls="offcanvasNavbar2" aria-label="Toggle navigation">
+            aria-controls="offcanvasNavbar2" aria-label="Toggle navigation" >
             <span class="navbar-toggler-icon"></span>
           </button>
-          <ul class="navbar-nav me-auto ms-2">
+          <ul class="navbar-nav me-auto ms-2" >
             <li class="nav-item dropdown">
               <a class="nav-link" href="#" id="homeDropdown" role="button" data-bs-toggle="dropdown"
                 aria-expanded="false">
@@ -650,6 +721,8 @@
                       class="bi bi-person fs-5 me-2"></span> My Profile</a></li>
                 <li><a class="dropdown-item" routerLink="/password-settings" routerLinkActive="active"><span
                       class="bi bi-key fs-5 me-2"></span> Change Password</a></li>
+                       <!-- <li><a class="dropdown-item" routerLink="/help-support" routerLinkActive="active"><span
+                      class="bi bi-key fs-5 me-2"></span> Help Support</a></li> -->
                 <li *appHasRole="[Role.Admin]"><a class="dropdown-item" routerLink="/user-registration" 
                     routerLinkActive="active"><span class="bi bi-person-circle fs-5 me-2"></span> Register User</a></li>
                 <li><a class="dropdown-item" (click)="logout()"><span class="bi bi-box-arrow-right fs-5 me-2"></span>
@@ -678,6 +751,7 @@
 <div style="min-height: calc(100vh - 68px); padding-bottom: 60px;">
   <router-outlet></router-outlet>
    <app-loader></app-loader>
+   <app-common-file-viewer></app-common-file-viewer>
 </div>
 
 <!-- credits / footer -->
@@ -711,12 +785,13 @@
     }
   }
   .submenu-open {
-  background: #1976d2 !important;
-  color: #fff !important;
+  background: #fedcc5 !important;
+  color: black !important;
   border-radius: 4px;
 }
 .dropdown-menu.show.shadow {
   box-shadow: 0 4px 16px rgba(25, 118, 210, 0.13), 0 0 0 1px #1976d2;
+  color:black
 }
 
 </style>

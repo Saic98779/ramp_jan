@@ -1,374 +1,506 @@
 <main class="mt-4">
-        <section>
-            <div class="container-fluid">
-                <div class="card mb-3">
-                    <div class="card-header bg-transparent">
-                        <div class="row align-items-center">
-                            <div class="col-12">
-                                <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Non Training Progress</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                      <div class="row">
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div class="form-floating mb-3 mb-sm-3 mb-md-0">
-                                    <select class="form-select events-expenditure" id="budgethead" [(ngModel)]="selectedActivity" (change)="onActivityChange($any($event.target).value)">
-                                        <!-- <option value="#">Select Budget Head</option> -->
-                                        <option *ngFor="let item of budgetHeadList" value="{{item?.activityId}}">{{item?.activityName}}</option>
-                                        <!-- <option value="1">Preliminary survey for selection of potential SHGs</option>
+  <section>
+    <div class="container-fluid">
+      <div class="card mb-3">
+        <div class="card-header bg-transparent">
+          <div class="row align-items-center">
+            <div class="col-12">
+              <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Non Training Progress</h6>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+              <div class="form-floating mb-3 mb-sm-3 mb-md-0">
+                <select class="form-select events-expenditure" id="budgethead" [(ngModel)]="selectedActivity"
+                  (change)="onActivityChange($any($event.target).value)">
+                  <!-- <option value="#">Select Budget Head</option> -->
+                  <option *ngFor="let item of budgetHeadList" value="{{item?.activityId}}">{{item?.activityName}}
+                  </option>
+                  <!-- <option value="1">Preliminary survey for selection of potential SHGs</option>
                                         <option value="2">Dashboard / Central Management System</option> -->
-                                        <!-- <option value="3">Handholding support</option>
+                  <!-- <option value="3">Handholding support</option>
                                         <option value="4">Raw material support</option> -->
-                                        <!-- <option value="5">Contingency fund</option> -->
-                                    </select>
-                                    <label for="budgethead">Budget Head</label>
-                                </div>
-                            </div>
-                             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div class="form-floating mb-3 mb-sm-3 mb-md-0">
-                                    <select class="form-select events-expenditure" id="budgethead" [(ngModel)]="selectedBudgetHead" (change)="onBudgetHeadChange($any($event.target).value)">
-                                        <!-- <option value="#">Select Budget Head</option> -->
-                                        <option *ngFor="let item of SubActivityList" value="{{item?.subActivityId}}">{{item?.subActivityName}}</option>
-                                        <!-- <option value="1">Preliminary survey for selection of potential SHGs</option>
+                  <!-- <option value="5">Contingency fund</option> -->
+                </select>
+                <label for="budgethead">Budget Head</label>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+              <div class="form-floating mb-3 mb-sm-3 mb-md-0">
+                <select class="form-select events-expenditure" id="budgethead" [(ngModel)]="selectedBudgetHead"
+                  (change)="onBudgetHeadChange($any($event.target).value)">
+                  <!-- <option value="#">Select Budget Head</option> -->
+                  <option *ngFor="let item of SubActivityList" value="{{item?.subActivityId}}">{{item?.subActivityName}}
+                  </option>
+                  <!-- <option value="1">Preliminary survey for selection of potential SHGs</option>
                                         <option value="2">Dashboard / Central Management System</option> -->
-                                        <!-- <option value="3">Handholding support</option>
+                  <!-- <option value="3">Handholding support</option>
                                         <option value="4">Raw material support</option> -->
-                                        <!-- <option value="5">Contingency fund</option> -->
-                                    </select>
-                                    <label for="budgethead">Sub Activity</label>
-                                </div>
-                            </div>
-                        </div>         
+                  <!-- <option value="5">Contingency fund</option> -->
+                </select>
+                <label for="budgethead">Sub Activity</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- begin:: Preliminary survey for selection of potential SHGs  selectedBudgetHead=='2'  || selectedBudgetHead=='10' || selectedBudgetHead=='10' || selectedBudgetHead=='8'   || selectedBudgetHead=='11' selectedBudgetHead=='93'
+|| selectedBudgetHead=='11'-->
+      <div class="card budgets mb-3 "
+        *ngIf="selectedBudgetHead=='6' || selectedBudgetHead=='2' || selectedBudgetHead=='13' ||  selectedBudgetHead=='10' || selectedBudgetHead=='8' || selectedBudgetHead=='11' || selectedBudgetHead=='4' || selectedBudgetHead=='12' || selectedBudgetHead=='92' || selectedBudgetHead=='91'  || selectedBudgetHead=='90'   ">
+
+        <div class="card-header bg-transparent">
+          <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0"> {{getSubactivities(selectedBudgetHead)}} </h6>
+          <!-- <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0" *ngIf="selectedBudgetHead=='1'" >IT Infrastructure Setup</h6>
+                        <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0" *ngIf="selectedBudgetHead=='12' || selectedBudgetHead=='92' || selectedBudgetHead=='91' || selectedBudgetHead=='13' || selectedBudgetHead=='14' || selectedBudgetHead=='15' || selectedBudgetHead=='16' || selectedBudgetHead=='17'" >Staff</h6>
+                         <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0"  *ngIf="selectedBudgetHead=='12' || selectedBudgetHead=='92' || selectedBudgetHead=='91'" >Consumables </h6> -->
+          <!-- <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0"  *ngIf="selectedBudgetHead=='19'" >   Travel and Transport </h6> -->
+          <div class="text-end">
+            <button type="button" class="btn btn-sm btn-lime-green" (click)="onFinalSubmit()">Save</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- || selectedBudgetHead=='13' || selectedBudgetHead=='93'|| selectedBudgetHead=='8' selectedBudgetHead=='2'  -->
+          <div class="row"
+            *ngIf="selectedBudgetHead=='6' || selectedBudgetHead=='2' || selectedBudgetHead=='13' || this.selectedBudgetHead=='11' || selectedBudgetHead=='10' || selectedBudgetHead=='8'  || selectedBudgetHead=='4'   || selectedBudgetHead=='12' || selectedBudgetHead=='92' || selectedBudgetHead=='91' || selectedBudgetHead=='90'   ">
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6">
+              <fieldset class="mb-3" style="border: 1px solid #e0e0e0; border-radius: 8px; padding-left: 18px; ">
+                <legend class="text-lime-green" style="padding: 0 8px;">Physical</legend>
+                <div class="row mb-2">
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
+                    <div class="mb-3">
+                      <label class="fs-md fw-600 mb-1 d-block">Physical Target</label>
+                      <label class="fs-md fw-600">{{physicalTarget}}</label>
                     </div>
+                  </div>
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-6" *ngIf="physicalTarget<=1">
+                    <div class="form-floating mb-3 mb-sm-3 mb-md-0 px-2 pe-2">
+                      <select class="form-select" id="pt1" [(ngModel)]="physicalTargetAchievement">
+                        <option value="">Select Physical Achievement</option>
+                        <option value="Not Initiated">Not Initiated</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                      </select>
+                      <label for="pt1">Physical Achievement</label>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-6 px-2" *ngIf="physicalTarget>1">
+                    <div class="form-floating mb-3 mb-sm-3 mb-md-0 pe-2">
+                      <input type="text" class="form-control" placeholder="" id="physicalTargetAchievement"
+                        [(ngModel)]="physicalTargetAchievement">
+                      <label for="physicalTargetAchievement">Physical Achievement</label>
+                    </div>
+                  </div>
                 </div>
-
-                <!-- begin:: Preliminary survey for selection of potential SHGs -->
-                <div class="card budgets mb-3 " *ngIf="selectedBudgetHead=='6' || selectedBudgetHead=='2' || selectedBudgetHead=='4' || selectedBudgetHead=='8' || selectedBudgetHead=='10' || selectedBudgetHead=='12' || selectedBudgetHead=='13' || selectedBudgetHead=='11' ">
-
-                    <div class="card-header bg-transparent">
-                        <!-- <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0" *ngIf="selectedBudgetHead=='1'" >IT Infrastructure Setup</h6>
-                        <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0" *ngIf="selectedBudgetHead=='12' || selectedBudgetHead=='13' || selectedBudgetHead=='14' || selectedBudgetHead=='15' || selectedBudgetHead=='16' || selectedBudgetHead=='17'" >Staff</h6>
-                         <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0"  *ngIf="selectedBudgetHead=='12'" >Consumables </h6> -->
-                          <!-- <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0"  *ngIf="selectedBudgetHead=='19'" >   Travel and Transport </h6> -->
+              </fieldset>
+            </div>
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6">
+              <fieldset class="mb-3" style="border: 1px solid #e0e0e0; border-radius: 8px; padding-left: 18px; ">
+                <legend class="text-lime-green" style="padding: 0 8px;">Financial</legend>
+                <div class="row mb-2">
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
+                    <div class="mb-3">
+                      <label class="fs-md fw-600 mb-1 d-block">Financial Target</label>
+                      <label class="fs-md fw-600">{{financialTarget   | commaSeperationIndia}}</label>
                     </div>
-                    <div class="card-body">
-                        <div class="row" *ngIf="selectedBudgetHead=='6' || selectedBudgetHead=='2' || selectedBudgetHead=='4' || selectedBudgetHead=='8' || selectedBudgetHead=='10' || selectedBudgetHead=='12' || selectedBudgetHead=='13' || selectedBudgetHead=='11'" >
-                             <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-                                <fieldset class="mb-3" style="border: 1px solid #e0e0e0; border-radius: 8px; padding-left: 18px; ">
-                                    <legend class="text-lime-green" style="padding: 0 8px;">Physical</legend>
-                                    <div class="row mb-2">
-                                        <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
-                                            <div class="mb-3">
-                                                <label class="fs-md fw-600 mb-1 d-block">Physical Target</label>
-                                                <label class="fs-md fw-600">{{physicalTarget}}</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 col-sm-6 col-md-6 col-lg-6" *ngIf="physicalTarget<=1">
-                                            <div class="form-floating mb-3 mb-sm-3 mb-md-0 px-2 pe-2">
-                                                <select class="form-select" id="pt1" [(ngModel)]="physicalTargetAchievement">
-                                                    <option value="">Select Physical Achievement</option>
-                                                    <option value="Not Initiated">Not Initiated</option>
-                                                    <option value="In Progress">In Progress</option>
-                                                    <option value="Completed">Completed</option>
-                                                </select>
-                                                <label for="pt1">Physical Achievement</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 col-sm-6 col-md-6 col-lg-6 px-2" *ngIf="physicalTarget>1">
-                                            <div class="form-floating mb-3 mb-sm-3 mb-md-0 pe-2">
-                                                <input type="text" class="form-control" placeholder="" id="physicalTargetAchievement" [(ngModel)]="physicalTargetAchievement">
-                                                <label for="physicalTargetAchievement">Physical Achievement</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                            </div>
-                            <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-                                <fieldset class="mb-3" style="border: 1px solid #e0e0e0; border-radius: 8px; padding-left: 18px; ">
-                                    <legend class="text-lime-green" style="padding: 0 8px;">Financial</legend>
-                                    <div class="row mb-2">
-                                        <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
-                                            <div class="mb-3">
-                                                <label class="fs-md fw-600 mb-1 d-block">Financial Target</label>
-                                                <label class="fs-md fw-600">{{financialTarget}}</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
-                                            <div class="mb-3">
-                                                <label class="fs-md fw-600 mb-1 d-block">Financial Achievement</label>
-                                                <label class="fs-md fw-600">{{financialTargetAchievement}}</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                            </div>
-                        </div>
+                  </div>
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-6 p-2">
+                    <div class="mb-3">
+                      <label class="fs-md fw-600 mb-1 d-block">Financial Achievement</label>
+                      <label class="fs-md fw-600">{{financialTargetAchievement   | commaSeperationIndia}}</label>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          </div>
 
-                        <!-- STARTS from here New roles changes -->
-                  
+          <!-- STARTS from here New roles changes -->
 
-                       
-                        <div class="card" *ngIf="selectedBudgetHead=='12' || selectedBudgetHead=='4'">
-                            <div class="card-header bg-transparent">
-                                <div class="row align-items-center">
-                                    <div class="col-8 col-sm-8 col-md-9 col-lg-10">
-                                        <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Expenditure</h6>
-                                    </div>
-                                    <div class="col-4 col-sm-4 col-md-3 col-lg-2">
-                                        <div class="text-end">
-                                            <button type="button" class="btn btn-sm btn-lime-green" (click)="openModel('add')"><span class="bi bi-plus-lg"></span> Add</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body">                                
-                               <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
-                                <thead class="bg-lime-green text-white">
-                                  <tr>
-                                    <th>S.No</th>
-                                    <!-- <th>Name of the Agency</th> -->
-                                    <th>Date of Expenditure</th>
-                                    <th>Expenditure Amount</th>
-                                    <th>Bill No.</th>
-                                    <th>Bill Date</th>
-                                    <th>Mode Of Payment</th>
-                                    <th>Payee Name</th>
-                                    <th>Account Number</th>
-                                    <th>Bank Name</th>
-                                    <th>IFSC Code</th>
-                                    <th>Transaction Id</th>
-                                    <th>Purpose</th>
-                                    <th>Bill Invoice</th>
-                                    <th class="text-center">Edit / Delete</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr *ngIf="!getPreliminaryData || getPreliminaryData.length === 0">
-                                    <td colspan="15" class="text-center text-muted">Data Not available.</td>
-                                  </tr>
-                                  <tr *ngFor="let preliminary of getPreliminaryData; let i = index">
-                                    <td>{{ i + 1 }}</td>
-                                    <!-- <td>{{ preliminary?.category }}</td> -->
-                                    <td>{{ preliminary?.paymentDate }}</td>
-                                    <td>{{ preliminary?.expenditureAmount }}</td>
-                                    <td>{{ preliminary?.billNo }}</td>
-                                    <td>{{ preliminary?.billDate }}</td>
-                                    <td>{{ preliminary?.modeOfPayment }}</td>
-                                    <td>{{ preliminary?.payeeName }}</td>
-                                    <td>{{ preliminary?.accountNumber }}</td>
-                                    <td>{{ preliminary?.bankName }}</td>
-                                    <td>{{ preliminary?.ifscCode }}</td>
-                                    <td>{{ preliminary?.transactionId }}</td>
-                                    <td>{{ preliminary?.purpose }}</td>
-                                    <td class="text-center">
+
+
+          <div class="card" *ngIf="selectedBudgetHead=='12' || selectedBudgetHead=='11' || selectedBudgetHead=='92' || selectedBudgetHead=='91' || selectedBudgetHead=='4'">
+            <div class="card-header bg-transparent">
+              <div class="row align-items-center">
+                <div class="col-8 col-sm-8 col-md-9 col-lg-10">
+                  <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Expenditure</h6>
+                </div>
+                <div class="col-4 col-sm-4 col-md-3 col-lg-2">
+                  <div class="text-end">
+                    <button type="button" class="btn btn-sm btn-lime-green" (click)="openModel('add')"><span
+                        class="bi bi-plus-lg"></span> Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
+                <thead class="bg-lime-green">
+                  <tr>
+                    <th>S.No</th>
+                   
+                    <th>Date of Expenditure</th>
+                    <th>Expenditure Amount</th>
+                    <th>Bill No.</th>
+                    <th>Bill Date</th>
+                    <th>Mode Of Payment</th>
+                    <th>Payee Name</th>
+                    <th>Account Number</th>
+                    <th>Bank Name</th>
+                    <th>IFSC Code</th>
+                    <th>Transaction Id</th>
+                     <th *ngIf="selectedBudgetHead=='91' || selectedBudgetHead=='92'" >Category</th>
+                    <th>Item Details</th>
+
+                    <th>Bill Invoice</th>
+                    <th class="text-center">Edit / Delete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngIf="!getPreliminaryData || getPreliminaryData.length === 0">
+                    <td colspan="15" class="text-center text-muted">Data Not available.</td>
+                  </tr>
+                  <tr *ngFor="let preliminary of getPreliminaryData; let i = index">
+                    <td>{{ i + 1 }}</td>
+                   
+                    <td>{{ preliminary?.paymentDate }}</td>
+                    <td>{{ preliminary?.expenditureAmount | commaSeperationIndia}}</td>
+                    <td>{{ preliminary?.billNo }}</td>
+                    <td>{{ preliminary?.billDate }}</td>
+                    <td>{{ preliminary?.modeOfPayment }}</td>
+                    <td>{{ preliminary?.payeeName }}</td>
+                    <td>{{ preliminary?.accountNumber }}</td>
+                    <td>{{ preliminary?.bankName }}</td>
+                    <td>{{ preliminary?.ifscCode }}</td>
+                    <td>{{ preliminary?.transactionId }}</td>
+                     <td *ngIf="selectedBudgetHead=='91' || selectedBudgetHead=='92'">{{ preliminary?.category }}</td>
+                    <td>{{ preliminary?.purpose }}</td>
+                    <!-- <td class="text-center">
                                       <a href="#" class="btn btn-default text-primary btn-sm" *ngIf="preliminary?.uploadBillUrl">
                                         <span class="bi bi-eye"></span>
                                       </a>
-                                    </td>
-                                    <td class="text-center">
-                                      <button type="button" class="btn btn-default text-lime-green btn-sm" (click)="openModel('edit', preliminary)">
-                                        <span class="bi bi-pencil"></span>
-                                      </button>
-                                      <button type="button" class="btn btn-default text-danger btn-sm" (click)="deletePreliminary(preliminary?.id)">
-                                        <span class="bi bi-trash"></span>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                            </div>
-                        </div>
+                                    </td> -->
+                    <td class="text-center">
+                      <a *ngIf="preliminary?.uploadBillUrl" class="btn btn-default text-primary btn-sm"
+                        (click)="showFileViewer(preliminary.uploadBillUrl)">
+                        <span class="bi bi-eye"></span>
+                      </a>
+                      <span *ngIf="!preliminary?.uploadBillUrl" class="text-muted">No file</span>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-default text-lime-green btn-sm"
+                        (click)="openModel('edit', preliminary)">
+                        <span class="bi bi-pencil"></span>
+                      </button>
+                      <button type="button" class="btn btn-default text-danger btn-sm"
+                        (click)="deletePreliminary(preliminary?.id)">
+                        <span class="bi bi-trash"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
 
 
 
 
+         
 
-                         <div class="card" *ngIf="selectedBudgetHead=='13'">
-                            <div class="card-header bg-transparent">
-                                <div class="row align-items-center">
-                                    <div class="col-8 col-sm-8 col-md-9 col-lg-10">
-                                        <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Expenditure</h6>
-                                    </div>
-                                    <div class="col-4 col-sm-4 col-md-3 col-lg-2">
-                                        <div class="text-end">
-                                            <button type="button" class="btn btn-sm btn-lime-green" (click)="openModel('add')"><span class="bi bi-plus-lg"></span> Add</button>
-                                        
-                                          </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body">                                
-                              <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
-                                <thead class="bg-lime-green text-white">
-                                  <tr>
-                                    <th>S.No</th>
-                                    <!-- <th>Name of the Agency</th> -->
-                                    <th>Date of Expenditure</th>
-                                    <th>Expenditure Amount</th>
-                                    <th>Bill No.</th>
-                                    <th>Bill Date</th>
-                                    <th>Mode Of Payment</th>
-                                    <th>Payee Name</th>
-                                    <th>Account Number</th>
-                                    <th>Bank Name</th>
-                                    <th>IFSC Code</th>
-                                    <th>Transaction Id</th>
-                                    <th>Purpose</th>
-                                    <th>Bill Invoice</th>
-                                    <th class="text-center">Edit / Delete</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr *ngIf="!getPreliminaryData || getPreliminaryData.length === 0">
-                                    <td colspan="15" class="text-center text-muted">Data Not available.</td>
-                                  </tr>
-                                  <tr *ngFor="let preliminary of getPreliminaryData; let i = index">
-                                    <td>{{ i + 1 }}</td>
-                                    <!-- <td>{{ preliminary?.category }}</td> -->
-                                    <td>{{ preliminary?.paymentDate }}</td>
-                                    <td>{{ preliminary?.expenditureAmount }}</td>
-                                    <td>{{ preliminary?.billNo }}</td>
-                                    <td>{{ preliminary?.billDate }}</td>
-                                    <td>{{ preliminary?.modeOfPayment }}</td>
-                                    <td>{{ preliminary?.payeeName }}</td>
-                                    <td>{{ preliminary?.accountNumber }}</td>
-                                    <td>{{ preliminary?.bankName }}</td>
-                                    <td>{{ preliminary?.ifscCode }}</td>
-                                    <td>{{ preliminary?.transactionId }}</td>
-                                    <td>{{ preliminary?.purpose }}</td>
-                                    <td class="text-center">
+          <!--  || selectedBudgetHead=='11' -->
+          <div class="card" *ngIf="selectedBudgetHead=='6' || selectedBudgetHead=='2' || selectedBudgetHead=='13' || selectedBudgetHead=='10' || selectedBudgetHead=='8' ">
+            <div class="card-header bg-transparent">
+              <div class="row align-items-center">
+                <div class="col-8 col-sm-8 col-md-8 col-lg-8">
+                  <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0" *ngIf="selectedBudgetHead=='6'">Expenditure</h6>
+                </div>
+                <div class="col-4 col-sm-4 col-md-4 col-lg-4">
+                  <div class="text-end">
+                    <button *ngIf="selectedBudgetHead=='6'" type="button" class="btn btn-sm btn-lime-green me-2" (click)="openModelPayment('add')">Add
+                      Payment</button>
+                    <button type="button" class="btn btn-sm btn-lime-green" (click)="openModelContingency('add')"><span
+                        class="bi bi-plus-lg"></span> Add Staff Details</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-body mb-3">
+              <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">View Staff Details</h6>
+              <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
+                <thead class="bg-lime-green">
+                  <tr>
+                    <th>S.No</th>
+                    <th>Name of the Staff</th>
+                    <th>Designation</th>
+                    <th *ngIf="selectedAgencyId==6 || selectedAgencyId=='6'">Relevant Experience (Years)</th>
+                    <th *ngIf="selectedAgencyId==6 || selectedAgencyId=='6'">Educational Qualification</th>
+                    <!-- <th>Date of Joining</th>
+                    <th>Remuneration (in Rs.)</th> -->
+                    <th>Name Of the Organization</th>
+                    <th class="text-center">Edit / Delete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngIf="!getContingencyData || getContingencyData.length === 0">
+                    <td colspan="9" class="text-center text-muted">Data Not available.</td>
+                  </tr>
+                  <tr *ngFor="let preliminary of getContingencyData; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ preliminary?.name }}</td>
+                    <td>{{ preliminary?.designation }}</td>
+                    <td *ngIf="selectedAgencyId==6 || selectedAgencyId=='6'">{{ preliminary?.relevantExperience }}</td>
+                    <td *ngIf="selectedAgencyId==6 || selectedAgencyId=='6'">{{ preliminary?.educationalQualification }}</td>
+                    <!-- <td>{{ preliminary?.dateOfJoining }}</td>
+                    <td>{{ preliminary?.monthlySal | commaSeperationIndia }}</td> -->
+                    <td>
+                      {{ preliminary?.bankName }}
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-default text-lime-green btn-sm"
+                        (click)="openModelContingency('edit',preliminary)">
+                        <span class="bi bi-pencil"></span>
+                      </button>
+                      <button type="button" class="btn btn-default text-danger btn-sm"
+                        (click)="deletePreliminary(preliminary?.id)">
+                        <span class="bi bi-trash"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-body mb-3" *ngIf="selectedBudgetHead=='6'">
+              <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">View Payment Details</h6>
+              <table id="view-Payments" class="table table-bordered nowrap w-100 trainingTable">
+                <thead class="bg-lime-green">
+                  <tr>
+                    <th>S.No</th>
+                    <th>Amount (in Rs.)</th>
+                    <th>Payment For Month</th>
+                    <th>Date of Payment</th>
+                    <th>Staff  Name</th>
+                    <th>View Bill Invoice</th>
+                    <th class="text-center">Edit / Delete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngIf="!getPaymentsData || getPaymentsData.length === 0">
+                    <td colspan="10" class="text-center text-muted">No Payment data available.</td>
+                  </tr>
+                  <tr *ngFor="let payment of getPaymentsData; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ payment?.amount | commaSeperationIndia }}</td>
+                    <td>{{ payment?.paymentForMonth }}</td>
+                    <td>{{ payment?.dateOfPayment }}</td>
+                    <td>{{ payment?.resourceName }}</td>
+                    <td class="text-center">
+                      <a *ngIf="payment?.uploadBillUrl" class="btn btn-default text-primary btn-sm"
+                        (click)="showFileViewer(payment.uploadBillUrl)">
+                        <span class="bi bi-eye"></span>
+                      </a>
+                      <span *ngIf="!payment?.uploadBillUrl" class="text-muted">No file</span>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-default text-lime-green btn-sm"
+                        (click)="openModelPayment('edit', payment)">
+                        <span class="bi bi-pencil"></span>
+                      </button>
+                      <button type="button" class="btn btn-default text-danger btn-sm"
+                        (click)="deletePayment(payment?.nonTrainingResourceExpenditureId)">
+                        <span class="bi bi-trash"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Add this table section before the modals, after the existing tables -->
+
+<!-- Visit Details Table -->
+<div class="card" *ngIf="selectedBudgetHead=='2' || selectedBudgetHead=='13' || selectedBudgetHead=='10' || selectedBudgetHead=='8' ">
+  <div class="card-header bg-transparent">
+   
+    <div class="row align-items-center">
+                <div class="col-8 col-sm-8 col-md-8 col-lg-8">
+                  <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0" >Visit Details</h6>
+                </div>
+                <div class="col-4 col-sm-4 col-md-4 col-lg-4">
+                  <div class="text-end">
+                       <button  type="button" class="btn btn-sm btn-lime-green me-2" (click)="openOrganizationModal()">
+                        Add MSME Organization
+                      </button>
+                      <button type="button" class="btn btn-sm btn-lime-green" (click)="openVisitModal('add')">
+                       <span class="bi bi-plus-lg"></span> Add Visit
+                      </button>
+                  </div>
+                </div>
+              </div>
+  </div>
+  <div class="card-body">
+    <table id="view-VisitDetails" class="table table-bordered nowrap w-100 trainingTable">
+      <thead class="bg-lime-green">
+        <tr>
+          <th>S.No</th>
+          <th>Name Of The MSME</th>
+          <th>Date of Visit</th>
+          <th>Time of Visit</th>
+          <th>Resources</th>
+          <th>Location</th>
+          <th>Contact No</th>
+          <th>Email</th>
+          <th>Within Hyderabad</th>
+          <th class="text-center">Edit / Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="!visitDetailsList || visitDetailsList.length === 0">
+          <td colspan="10" class="text-center text-muted">No visit details available.</td>
+        </tr>
+        <tr *ngFor="let visit of visitDetailsList; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ visit?.organizationName || 'N/A' }}</td>
+          <td>{{ visit?.dateOfVisit }}</td>
+          <td>{{ visit?.timeOfVisit }}</td>
+          <td>
+            <span *ngIf="visit?.resourceNames && visit?.resourceNames.length > 0">
+              {{ visit.resourceNames.join(', ') }}
+            </span>
+            <span *ngIf="!visit?.resourceNames || visit?.resourceNames.length === 0">N/A</span>
+          </td>
+          <td>
+            {{ visit?.town }}, {{ visit?.mandalName }}<br/>
+            {{ visit?.districtName }}, {{ visit?.state }}
+          </td>
+          <td>{{ visit?.contactNo }}</td>
+          <td>{{ visit?.email }}</td>
+          <td>
+            <span class="badge" [ngClass]="visit?.withInHyderabad ? 'bg-success' : 'bg-secondary'">
+              {{ visit?.withInHyderabad ? 'Yes' : 'No' }}
+            </span>
+          </td>
+          <td class="text-center">
+            <button type="button" class="btn btn-default text-lime-green btn-sm"
+              (click)="openVisitModal('edit', visit)">
+              <span class="bi bi-pencil"></span>
+            </button>
+            <button type="button" class="btn btn-default text-danger btn-sm"
+              (click)="deleteVisitDetails(visit?.visitDetailsId)">
+              <span class="bi bi-trash"></span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ...existing code... -->
+           <!-- selectedBudgetHead=='13' || selectedBudgetHead=='93' -->
+          <div class="card" *ngIf="selectedBudgetHead=='90' || selectedBudgetHead=='2' || selectedBudgetHead=='13' || selectedBudgetHead=='10' || selectedBudgetHead=='8' ">
+            <div class="card-header bg-transparent">
+              <div class="row align-items-center">
+                <div class="col-8 col-sm-8 col-md-9 col-lg-10">
+                  <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Expenditure</h6>
+                </div>
+                <div class="col-4 col-sm-4 col-md-3 col-lg-2">
+                  <div class="text-end">
+                    <button type="button" class="btn btn-sm btn-lime-green" (click)="openModel('add')"><span
+                        class="bi bi-plus-lg"></span> Add</button>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
+                <thead class="bg-lime-green">
+                  <tr>
+                    <th>S.No</th>
+                    <!-- <th>Name of the Agency</th> -->
+                    <th>Date of Expenditure</th>
+                    <th>Expenditure Amount</th>
+                    <th>Bill No.</th>
+                    <th>Bill Date</th>
+                    <th>Mode Of Payment</th>
+                    <th>Payee Name</th>
+                    <th>Account Number</th>
+                    <th>Bank Name</th>
+                    <th>IFSC Code</th>
+                    <th>Transaction Id</th>
+                    <th>Purpose</th>
+                    <th>Bill Invoice</th>
+                    <th class="text-center">Edit / Delete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngIf="!getPreliminaryData || getPreliminaryData.length === 0">
+                    <td colspan="15" class="text-center text-muted">Data Not available.</td>
+                  </tr>
+                  <tr *ngFor="let preliminary of getPreliminaryData; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <!-- <td>{{ preliminary?.category }}</td> -->
+                    <td>{{ preliminary?.paymentDate }}</td>
+                    <td>{{ preliminary?.expenditureAmount  | commaSeperationIndia}}</td>
+                    <td>{{ preliminary?.billNo }}</td>
+                    <td>{{ preliminary?.billDate }}</td>
+                    <td>{{ preliminary?.modeOfPayment }}</td>
+                    <td>{{ preliminary?.payeeName }}</td>
+                    <td>{{ preliminary?.accountNumber }}</td>
+                    <td>{{ preliminary?.bankName }}</td>
+                    <td>{{ preliminary?.ifscCode }}</td>
+                    <td>{{ preliminary?.transactionId }}</td>
+                    <td>{{ preliminary?.purpose }}</td>
+                    <!-- <td class="text-center">
                                       <a href="#" class="btn btn-default text-primary btn-sm" *ngIf="preliminary?.uploadBillUrl">
                                         <span class="bi bi-eye"></span>
                                       </a>
-                                    </td>
-                                    <td class="text-center">
-                                      <button type="button" class="btn btn-default text-lime-green btn-sm" (click)="openModel('edit', preliminary)">
-                                        <span class="bi bi-pencil"></span>
-                                      </button>
-                                      <button type="button" class="btn btn-default text-danger btn-sm" (click)="deletePreliminary(preliminary?.id)">
-                                        <span class="bi bi-trash"></span>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                            </div>
-                        </div>
+                                    </td> -->
+                    <td class="text-center">
+                      <a *ngIf="preliminary?.uploadBillUrl" class="btn btn-default text-primary btn-sm"
+                        (click)="showFileViewer(preliminary.uploadBillUrl)">
+                        <span class="bi bi-eye"></span>
+                      </a>
+                      <span *ngIf="!preliminary?.uploadBillUrl" class="text-muted">No file</span>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-default text-lime-green btn-sm"
+                        (click)="openModel('edit', preliminary)">
+                        <span class="bi bi-pencil"></span>
+                      </button>
+                      <button type="button" class="btn btn-default text-danger btn-sm"
+                        (click)="deletePreliminary(preliminary?.id)">
+                        <span class="bi bi-trash"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
 
 
-                      <div class="card" *ngIf="selectedBudgetHead=='6' || selectedBudgetHead=='11'">
-                            <div class="card-header bg-transparent">
-                                <div class="row align-items-center">
-                                    <div class="col-8 col-sm-8 col-md-8 col-lg-8">
-                                        <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">Expenditure</h6>
-                                    </div>
-                                    <div class="col-4 col-sm-4 col-md-4 col-lg-4">
-                                        <div class="text-end">
-                                             <button type="button" class="btn btn-sm btn-lime-green me-2" (click)="openModelPayment('add')">Add Payment</button>
-                                            <button type="button" class="btn btn-sm btn-lime-green" (click)="openModelContingency('add')"><span class="bi bi-plus-lg"></span> Add Resource</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body mb-3">
-                                <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">View Resource Details</h6>
-                                <table id="view-Priliminary" class="table table-bordered nowrap w-100 trainingTable">
-                                  <thead class="bg-lime-green text-white">
-                                    <tr>
-                                      <th>S.No</th>
-                                      <th>Name of the Employee</th>
-                                      <th>Designation</th>
-                                      <th>Relevant Experience (Years)</th>
-                                      <th>Educational Qualifications</th>
-                                      <th>Date of Joining</th>
-                                      <th>Remuneration (in Rs.)</th>
-                                      <th>Bank Name / IFSC Code</th>
-                                      <th class="text-center">Edit / Delete</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    <tr *ngIf="!getContingencyData || getContingencyData.length === 0">
-                                      <td colspan="9" class="text-center text-muted">Data Not available.</td>
-                                    </tr>
-                                    <tr *ngFor="let preliminary of getContingencyData; let i = index">
-                                      <td>{{ i + 1 }}</td>
-                                      <td>{{ preliminary?.name }}</td>
-                                      <td>{{ preliminary?.designation }}</td>
-                                      <td>{{ preliminary?.relevantExperience }}</td>
-                                      <td>{{ preliminary?.educationalQualification }}</td>
-                                      <td>{{ preliminary?.dateOfJoining }}</td>
-                                      <td>{{ preliminary?.monthlySal }}</td>
-                                      <td>
-                                        {{ preliminary?.bankName }}<br/>
-                                        {{ preliminary?.ifscCode }}
-                                      </td>
-                                      <td class="text-center">
-                                        <button type="button" class="btn btn-default text-lime-green btn-sm" (click)="openModelContingency('edit',preliminary)">
-                                          <span class="bi bi-pencil"></span>
-                                        </button>
-                                        <button type="button" class="btn btn-default text-danger btn-sm" (click)="deletePreliminary(preliminary?.id)">
-                                          <span class="bi bi-trash"></span>
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  </tbody>
-                                </table>
-                            </div>
-                             <div class="card-body mb-3">
-                                <h6 class="fw-600 mb-2 mb-sm-3 mb-md-0">View Payment Details</h6>
-                                <table id="view-Payments" class="table table-bordered nowrap w-100 trainingTable">
-                                    <thead class="bg-lime-green text-white">
-                                        <tr>
-                                            <th>S.No</th>
-                                            <th>Amount (in Rs.)</th>
-                                            <th>Payment For Month</th>
-                                            <th>Date of Payment</th>
-                                            <th>Resource Name</th>
-                                            <th class="text-center">Edit / Delete</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                         <tr *ngIf="!getPaymentsData || getPaymentsData.length === 0">
-                                        <td colspan="10" class="text-center text-muted">No Payment data available.</td>
-                                    </tr>
-                                        <tr *ngFor="let payment of getPaymentsData; let i = index">
-                                            <td>{{ i + 1 }}</td>
-                                            <td>{{ payment?.amount }}</td>
-                                            <td>{{ payment?.paymentForMonth }}</td>
-                                            <td>{{ payment?.dateOfPayment }}</td>
-                                            <td>{{ payment?.resourceName }}</td>
-                                            <td class="text-center">
-                                                <button type="button" class="btn btn-default text-lime-green btn-sm" (click)="openModelPayment('edit', payment)">
-                                                    <span class="bi bi-pencil"></span>
-                                                </button>
-                                                <button type="button" class="btn btn-default text-danger btn-sm" (click)="deletePayment(payment?.nonTrainingResourceExpenditureId)">
-                                                    <span class="bi bi-trash"></span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-
-                        <div class="text-end mt-4">
+          <!-- <div class="text-end mt-4">
                             <button type="button" class="btn btn-sm btn-lime-green" (click)="onFinalSubmit()">Save</button>
-                        </div>
-                    </div>
-                    
-             </div>
-             </div>
-</section>
+                        </div> -->
+        </div>
+
+      </div>
+    </div>
+  </section>
 </main>
-  <!-- begin:: add Preliminary survey for selection of potential SHGs modal -->
-    <div class="modal fade" id="addSurvey" tabindex="-1" aria-labelledby="addSurveyLabel" aria-hidden="true">
+<!-- begin:: add Preliminary survey for selection of potential SHGs modal -->
+<div class="modal fade" id="addSurvey" tabindex="-1" aria-labelledby="addSurveyLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header py-2">
-        <h6 class="modal-title text-white" id="addSurveyLabel">{{iseditMode?'Update' :'Add'}} Financial Target</h6>
-        <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close" (click)="resetForm()" ></button>
+        <h6 class="modal-title" id="addSurveyLabel">{{iseditMode?'Update' :'Add'}} Expenditure</h6>
+        <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"
+          (click)="resetForm()"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="financialForm" (ngSubmit)="onSubmit()">
@@ -392,51 +524,54 @@
             <!-- Payment Date -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="date" class="form-control" formControlName="paymentDate" 
-                       [class.is-invalid]="isSubmitted && f['paymentDate'].invalid">
+                <input type="date" class="form-control" formControlName="paymentDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && f['paymentDate'].invalid">
                 <label for="paymentDate">Date of Expenditure</label>
                 <div *ngIf="isSubmitted && f['paymentDate'].invalid" class="invalid-feedback">
                   Date of Expenditure is required
                 </div>
               </div>
             </div>
-            
-             <!-- Categrory Date -->
-           <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+
+            <!-- Categrory Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="selectedBudgetHead=='91' || selectedBudgetHead=='92'">
                                <div class="form-floating mb-3">
                                     <select class="form-select" id="itCategory" formControlName="category" >
                                         <option value="#">Select Category</option>
-                                        <option value="Spatial Infrastructure">Spatial Infrastructure</option>
-                                        <option value="Technology or Equipment">Technology or Equipment</option>
-                                        <option value="Raw Material">Raw Material</option>
-                                        <option value="Utilities">Utilities</option>
-                                        <option value="Contingency">Contingency</option>
+                                        <option value="Binding & Printing">Binding & Printing</option>
+                                        <option value="Milestone payment to 3rd party">Milestone payment to 3rd party</option>
+                                        <option value="Validation Payment">Validation Payment</option>
                                     </select>
                                     <label for="itCategory">Category</label>
                                        <div *ngIf="isSubmitted && f['category'].invalid" class="invalid-feedback">
                                         Category is required
                                          </div>
                                 </div>
-                            </div> -->
-            <!-- item -->
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                                <div class="form-floating mb-3">
-                                    <input type="text" class="form-control" id="itemDetails" placeholder="" formControlName="purpose" >
-                                    <label for="itemDetails">Item Details</label>
-                                       <div *ngIf="isSubmitted && f['purpose'].invalid" class="invalid-feedback">
-                                         Item Details is required
-                                    </div>
-                                </div>
                             </div>
+            <!-- item -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="itemDetails" placeholder="" formControlName="purpose">
+                <label for="itemDetails">Item Details</label>
+                <div *ngIf="isSubmitted && f['purpose'].invalid" class="invalid-feedback">
+                  Item Details is required
+                </div>
+              </div>
+            </div>
 
             <!-- Expenditure Amount -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="number" class="form-control" formControlName="expenditureAmount" 
-                       [class.is-invalid]="isSubmitted && f['expenditureAmount'].invalid">
+                <input type="number" class="form-control" formControlName="expenditureAmount"
+                  [class.is-invalid]="isSubmitted && f['expenditureAmount'].invalid">
                 <label for="expenditureAmount">Amount</label>
-                <div *ngIf="isSubmitted && f['expenditureAmount'].invalid" class="invalid-feedback">
+                <!-- <div *ngIf="isSubmitted && f['expenditureAmount'].invalid" class="invalid-feedback">
                   Valid amount is required
+                </div> -->
+                <div *ngIf="isSubmitted && f['expenditureAmount'].errors" class="invalid-feedback">
+                  <span *ngIf="f['expenditureAmount'].errors?.['required']">Amount is required</span>
+                  <span *ngIf="f['expenditureAmount'].errors?.['min']">Amount must be greater than 0</span>
+                  <span *ngIf="f['expenditureAmount'].errors?.['max']">Amount cannot exceed ₹50,00,000</span>
                 </div>
               </div>
             </div>
@@ -444,8 +579,8 @@
             <!-- Bill No -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="billNo" 
-                       [class.is-invalid]="isSubmitted && f['billNo'].invalid">
+                <input type="text" class="form-control" formControlName="billNo"
+                  [class.is-invalid]="isSubmitted && f['billNo'].invalid">
                 <label for="billNo">Bill No.</label>
                 <div *ngIf="isSubmitted && f['billNo'].invalid" class="invalid-feedback">
                   Bill number is required
@@ -456,8 +591,8 @@
             <!-- Bill Date -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="date" class="form-control" formControlName="billDate" 
-                       [class.is-invalid]="isSubmitted && f['billDate'].invalid">
+                <input type="date" class="form-control" formControlName="billDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && f['billDate'].invalid">
                 <label for="billDate">Bill Date</label>
                 <div *ngIf="isSubmitted && f['billDate'].invalid" class="invalid-feedback">
                   Bill date is required
@@ -468,12 +603,13 @@
             <!-- Mode Of Payment -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <select class="form-select" formControlName="modeOfPayment"  (change)="modeOfPaymentIt($any($event.target).value)"
-                        [class.is-invalid]="isSubmitted && f['modeOfPayment'].invalid">
+                <select class="form-select" formControlName="modeOfPayment"
+                  (change)="modeOfPaymentIt($any($event.target).value)"
+                  [class.is-invalid]="isSubmitted && f['modeOfPayment'].invalid">
                   <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="CASH">Cash</option>
-                <option value="UPI">UPI</option>
-                <option value="CHEQUE">CHEQUE</option>
+                  <option value="CASH">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="CHEQUE">CHEQUE</option>
                 </select>
                 <label for="modeOfPayment">Mode Of Payment</label>
                 <div *ngIf="isSubmitted && f['modeOfPayment'].invalid" class="invalid-feedback">
@@ -485,8 +621,8 @@
             <!-- Payee Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="payeeName" 
-                       [class.is-invalid]="isSubmitted && f['payeeName'].invalid">
+                <input type="text" class="form-control" formControlName="payeeName"
+                  [class.is-invalid]="isSubmitted && f['payeeName'].invalid">
                 <label for="payeeName">Payee Name</label>
                 <div *ngIf="isSubmitted && f['payeeName'].invalid" class="invalid-feedback">
                   Payee name is required
@@ -495,23 +631,24 @@
             </div>
 
             <!-- Account Number -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
-                <div class="form-floating mb-3">
-                    <input type="text" class="form-control" formControlName="accountNumber" 
-                                 [class.is-invalid]="isSubmitted && f['accountNumber'].invalid"  minlength="9" maxlength="18">
-                    <label for="accountNumber">Account Number</label>
-                     <!-- <div *ngIf="isSubmitted && f['accountNumber'].invalid" class="invalid-feedback">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4"
+              *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="accountNumber"
+                  [class.is-invalid]="isSubmitted && f['accountNumber'].invalid" minlength="9" maxlength="18">
+                <label for="accountNumber">Account Number</label>
+                <!-- <div *ngIf="isSubmitted && f['accountNumber'].invalid" class="invalid-feedback">
                         Please enter a valid account number
                      </div>
                     <span *ngIf="f['accountNumber'].errors?.['minlength']" class="invalid-feedback">Account number must be at least 9 digits</span>
                   <span *ngIf="f['accountNumber'].errors?.['maxlength']" class="invalid-feedback">Account number cannot exceed 18 digits</span> -->
-                   <div *ngIf="isSubmitted && f['accountNumber'].invalid" class="invalid-feedback">
+                <div *ngIf="isSubmitted && f['accountNumber'].invalid" class="invalid-feedback">
                   <span *ngIf="f['accountNumber'].errors?.['required']">Account number is required</span>
                   <span *ngIf="f['accountNumber'].errors?.['pattern']">Only numbers are allowed</span>
                   <span *ngIf="f['accountNumber'].errors?.['minlength']">Account number must be at least 9 digits</span>
                   <span *ngIf="f['accountNumber'].errors?.['maxlength']">Account number cannot exceed 18 digits</span>
                 </div>
-                </div>
+              </div>
             </div>
 
             <!-- Transaction ID -->
@@ -523,10 +660,11 @@
             </div>
 
             <!-- Bank Name -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4"
+              *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="bankName" 
-                       [class.is-invalid]="isSubmitted && f['bankName'].invalid">
+                <input type="text" class="form-control" formControlName="bankName"
+                  [class.is-invalid]="isSubmitted && f['bankName'].invalid">
                 <label for="bankName">Bank</label>
                 <div *ngIf="isSubmitted && f['bankName'].invalid" class="invalid-feedback">
                   Bank name is required
@@ -535,10 +673,11 @@
             </div>
 
             <!-- IFSC Code -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4"
+              *ngIf="f['modeOfPayment']?.value === 'BANK_TRANSFER' || f['modeOfPayment']?.value === 'CHEQUE'">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="ifscCode" 
-                       [class.is-invalid]="isSubmitted && f['ifscCode'].invalid">
+                <input type="text" class="form-control" formControlName="ifscCode"
+                  [class.is-invalid]="isSubmitted && f['ifscCode'].invalid">
                 <label for="ifscCode">IFSC Code</label>
                 <div *ngIf="isSubmitted && f['ifscCode'].invalid" class="invalid-feedback">
                   Invalid IFSC format. Correct format: AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)
@@ -546,10 +685,34 @@
               </div>
             </div>
 
+            <!-- Cheque No -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="checkNo"
+                  [class.is-invalid]="isSubmitted && f['checkNo'].invalid">
+                <label for="checkNo">Cheque No</label>
+                <div *ngIf="isSubmitted && f['checkNo'].invalid" class="invalid-feedback">
+                  Cheque number is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Cheque Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="f['modeOfPayment']?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" formControlName="checkDate"
+                  [class.is-invalid]="isSubmitted && f['checkDate'].invalid">
+                <label for="checkDate">Cheque Date</label>
+                <div *ngIf="isSubmitted && f['checkDate'].invalid" class="invalid-feedback">
+                  Cheque date is required
+                </div>
+              </div>
+            </div>
+
             <!-- Purpose -->
             <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="purpose" 
+                <input type="text" class="form-control" formControlName="purpose"
                        [class.is-invalid]="isSubmitted && f['purpose'].invalid">
                 <label for="purpose">Purpose</label>
                 <div *ngIf="isSubmitted && f['purpose'].invalid" class="invalid-feedback">
@@ -561,48 +724,63 @@
             <!-- Upload Bill -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="file" class="form-control" (change)="onFileSelected($event)">
-                <label for="uploadBill">Upload Bill Invoice</label>
+                <input type="file" id="files" class="form-control" [disabled]="uploadedFilesFinance"
+                  (change)="onFileSelected($event)">
+                <label for="uploadBill" for="files">Upload Bill Invoice</label>
+              </div>
+
+              <div *ngIf=" uploadedFilesFinance " class="mt-2">
+                <div class="d-flex align-items-center mb-1">
+                  <span
+                    class="me-2">{{  this.uploadedFilesFinance.name?uploadedFilesFinance.name:uploadedFilesFinance.split('/').pop() }}</span>
+                  <!-- -->
+                  <button type="button" (click)="removeFile()" class="btn btn-sm btn-lime-green">
+                    <span class="bi bi-trash"></span>
+                  </button>
+                </div>
               </div>
             </div>
+
           </div>
 
           <div class="text-end mt-3">
-            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close" (click)="resetForm()">Close</button>
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close"
+              (click)="resetForm()">Close</button>
             <button type="submit" class="btn btn-lime-green">{{iseditMode?'Update' :'Add'}}</button>
           </div>
         </form>
       </div>
     </div>
   </div>
-        </div> 
-    <!-- end:: add Preliminary survey for selection of potential SHGs modal -->
-     <!-- begin --Delete preliminary -->
-      <div class="modal fade" id="exampleModalDelete" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteLabel"
-aria-hidden="true">
-<div class="modal-dialog" role="document">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalDeleteLabel">Delete Session</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            Are you sure you want to delete this record?
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-lime-green" (click)="ConfirmdeleteExpenditure(deletePreliminaryID)">Confirm</button>
-        </div>
-    </div>
 </div>
+<!-- end:: add Preliminary survey for selection of potential SHGs modal -->
+<!-- begin --Delete preliminary -->
+<div class="modal fade" id="exampleModalDelete" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteLabel"
+  aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalDeleteLabel">Delete Session</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this record?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-lime-green"
+          (click)="ConfirmdeleteExpenditure(deletePreliminaryID)">Confirm</button>
+      </div>
+    </div>
+  </div>
 </div>
 <!-- end--Delete preliminary -->
-  <!-- begin:: add Contingency fund modal -->
-    <div class="modal fade" id="addContingency" tabindex="-1" aria-labelledby="addContingencyLabel" aria-hidden="true">
+<!-- begin:: add Contingency fund modal -->
+<div class="modal fade" id="addContingency" tabindex="-1" aria-labelledby="addContingencyLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header py-2">
-        <h6 class="modal-title text-white" id="addContingencyLabel">{{iseditModeContingency?'Update' :'Add'}} Resource</h6>
+        <h6 class="modal-title" id="addContingencyLabel">{{iseditModeContingency?'Update' :'Add'}} Staff Details</h6>
         <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -611,12 +789,10 @@ aria-hidden="true">
             <!-- Employee Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                
-                <input type="text" class="form-control" id="employeeName" 
-                       formControlName="name"
-                       [class.is-invalid]="isSubmitted && fContingency['name'].invalid"
-                       placeholder="Enter employee name">
-                <label for="employeeName">Name Of The Employee</label>
+
+                <input type="text" class="form-control" id="employeeName" formControlName="name"
+                  [class.is-invalid]="isSubmitted && fContingency['name'].invalid" placeholder="Enter Staff name">
+                <label for="employeeName">Name Of The Staff</label>
                 <div *ngIf="isSubmitted && fContingency['name'].invalid" class="invalid-feedback">
                   <span *ngIf="fContingency['name'].errors?.['required']">Name is required</span>
                   <span *ngIf="fContingency['name'].errors?.['minlength']">Name must be at least 2 characters</span>
@@ -627,13 +803,13 @@ aria-hidden="true">
             <!-- Designation -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <select class="form-select" id="designation" 
-                        formControlName="designation"
-                        [class.is-invalid]="isSubmitted && fContingency['designation'].invalid">
+                <select class="form-select" id="designation" formControlName="designation"
+                  [class.is-invalid]="isSubmitted && fContingency['designation'].invalid">
                   <option value="">Select Designation</option>
                   <option *ngFor="let desig of designations" [value]="desig.value">
                     {{ desig.label }}
                   </option>
+                  <option *ngIf="selectedBudgetHead=='6'" value="Project Intern">Project Intern</option>
                 </select>
                 <label for="designation">Designation</label>
                 <div *ngIf="isSubmitted && fContingency['designation'].invalid" class="invalid-feedback">
@@ -643,120 +819,114 @@ aria-hidden="true">
             </div>
 
             <!-- Date of Joining -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="date" class="form-control" id="dateOfJoining" 
-                       formControlName="dateOfJoining"
-                       [class.is-invalid]="isSubmitted && fContingency['dateOfJoining'].invalid"
-                       placeholder="Date of joining">
+                <input type="date" class="form-control" id="dateOfJoining" formControlName="dateOfJoining"
+                  [class.is-invalid]="isSubmitted && fContingency['dateOfJoining'].invalid"
+                  placeholder="Date of joining">
                 <label for="dateOfJoining">Date of Joining</label>
                 <div *ngIf="isSubmitted && fContingency['dateOfJoining'].invalid" class="invalid-feedback">
                   Date of joining is required
                 </div>
               </div>
-            </div>
+            </div> -->
 
             <!-- Relevant Experience -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="this.selectedAgencyId=='6' || this.selectedAgencyId==6">
               <div class="form-floating mb-3">
-                <input type="number" class="form-control" id="relevantExperience" 
-                       formControlName="relevantExperience"
-                       [class.is-invalid]="isSubmitted && fContingency['relevantExperience'].invalid"
-                       min="0" max="50" step="0.1"
-                       placeholder="Years of experience">
+                <input type="number" class="form-control" id="relevantExperience" formControlName="relevantExperience"
+                  [class.is-invalid]="isSubmitted && fContingency['relevantExperience'].invalid" min="0" max="50"
+                  step="0.1" placeholder="Years of experience">
                 <label for="relevantExperience">Relevant Experience (years)</label>
                 <div *ngIf="isSubmitted && fContingency['relevantExperience'].invalid" class="invalid-feedback">
                   <span *ngIf="fContingency['relevantExperience'].errors?.['required']">Experience is required</span>
                   <span *ngIf="fContingency['relevantExperience'].errors?.['min']">Experience cannot be negative</span>
-                  <span *ngIf="fContingency['relevantExperience'].errors?.['max']">Experience cannot exceed 50 years</span>
+                  <span *ngIf="fContingency['relevantExperience'].errors?.['max']">Experience cannot exceed 50
+                    years</span>
                 </div>
               </div>
             </div>
 
             <!-- Educational Qualification -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="this.selectedAgencyId=='6' || this.selectedAgencyId==6">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="educationalQualification" 
-                       formControlName="educationalQualification"
-                       [class.is-invalid]="isSubmitted && fContingency['educationalQualification'].invalid"
-                       placeholder="Educational qualification">
-                <label for="educationalQualification">Educational Qualification</label>
+                <input type="text" class="form-control" id="educationalQualification"
+                  formControlName="educationalQualification"
+                  [class.is-invalid]="isSubmitted && fContingency['educationalQualification'].invalid"
+                  placeholder="Educational Qualification">
+                <label for="educationalQualification"> Educational Qualification</label>
                 <div *ngIf="isSubmitted && fContingency['educationalQualification'].invalid" class="invalid-feedback">
-                  Educational qualification is required
+                   Educational Qualification is required
                 </div>
               </div>
             </div>
 
             <!-- Monthly Salary -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="number" class="form-control" id="monthlySal" 
-                       formControlName="monthlySal"
-                       [class.is-invalid]="isSubmitted && fContingency['monthlySal'].invalid"
-                       min="0" step="0.01"
-                       placeholder="Monthly salary">
+                <input type="number" class="form-control" id="monthlySal" formControlName="monthlySal"
+                  [class.is-invalid]="isSubmitted && fContingency['monthlySal'].invalid" min="0" step="0.01"
+                  placeholder="Monthly salary">
                 <label for="monthlySal">Monthly Salary (₹)</label>
                 <div *ngIf="isSubmitted && fContingency['monthlySal'].invalid" class="invalid-feedback">
                   <span *ngIf="fContingency['monthlySal'].errors?.['required']">Salary is required</span>
                   <span *ngIf="fContingency['monthlySal'].errors?.['min']">Salary cannot be negative</span>
+                  <span *ngIf="fContingency['monthlySal'].errors?.['max']">Salary cannot exceed ₹50,00,000</span>
                 </div>
+                
               </div>
-            </div>
+            </div> -->
 
             <!-- Bank Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="bankName" 
-                       formControlName="bankName"
-                       [class.is-invalid]="isSubmitted && fContingency['bankName'].invalid"
-                       placeholder="Bank name">
-                <label for="bankName">Bank Name</label>
+                <input type="text" class="form-control" id="bankName" formControlName="bankName"
+                  [class.is-invalid]="isSubmitted && fContingency['bankName'].invalid" placeholder="Bank name">
+                <label for="bankName">Organization Name</label>
                 <div *ngIf="isSubmitted && fContingency['bankName'].invalid" class="invalid-feedback">
-                  Bank name is required
+                  Oraganization name is required
                 </div>
               </div>
             </div>
 
             <!-- IFSC Code -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="ifscCode" 
-                       formControlName="ifscCode"
-                       [class.is-invalid]="isSubmitted && fContingency['ifscCode'].invalid"
-                       placeholder="IFSC code" 
-                       pattern="^[A-Z]{4}0[A-Z0-9]{6}$"
-                       maxlength="11"
-                       (input)="fContingency['ifscCode'].setValue($any($event.target).value.toUpperCase())">
+                <input type="text" class="form-control" id="ifscCode" formControlName="ifscCode"
+                  [class.is-invalid]="isSubmitted && fContingency['ifscCode'].invalid" placeholder="IFSC code"
+                  pattern="^[A-Z]{4}0[A-Z0-9]{6}$" maxlength="11"
+                  (input)="fContingency['ifscCode'].setValue($any($event.target).value.toUpperCase())">
                 <label for="ifscCode">IFSC Code</label>
                 <div *ngIf="isSubmitted && fContingency['ifscCode'].invalid" class="invalid-feedback">
                   <span *ngIf="fContingency['ifscCode'].errors?.['required']">IFSC code is required</span>
-                  <span *ngIf="fContingency['ifscCode'].errors?.['pattern']">Invalid IFSC format. Correct format: AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)</span>
+                  <span *ngIf="fContingency['ifscCode'].errors?.['pattern']">Invalid IFSC format. Correct format:
+                    AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)</span>
                 </div>
               </div>
-            </div>
+            </div> -->
 
             <!-- Account Number -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="accountNo" 
-                       formControlName="accountNo"
-                       [class.is-invalid]="isSubmitted && fContingency['accountNo'].invalid"
-                       placeholder="Account number"
-                       pattern="[0-9]*"
-                       minlength="9" maxlength="18">
+                <input type="text" class="form-control" id="accountNo" formControlName="accountNo"
+                  [class.is-invalid]="isSubmitted && fContingency['accountNo'].invalid" placeholder="Account number"
+                  pattern="[0-9]*" minlength="9" maxlength="18">
                 <label for="accountNo">Account Number</label>
                 <div *ngIf="isSubmitted && fContingency['accountNo'].invalid" class="invalid-feedback">
                   <span *ngIf="fContingency['accountNo'].errors?.['required']">Account number is required</span>
                   <span *ngIf="fContingency['accountNo'].errors?.['pattern']">Only numbers are allowed</span>
-                  <span *ngIf="fContingency['accountNo'].errors?.['minlength']">Account number must be at least 9 digits</span>
-                  <span *ngIf="fContingency['accountNo'].errors?.['maxlength']">Account number cannot exceed 18 digits</span>
+                  <span *ngIf="fContingency['accountNo'].errors?.['minlength']">Account number must be at least 9
+                    digits</span>
+                  <span *ngIf="fContingency['accountNo'].errors?.['maxlength']">Account number cannot exceed 18
+                    digits</span>
                 </div>
               </div>
-            </div>
+            </div> -->
           </div>
 
           <div class="text-end mt-3">
-            <button type="button" class="btn btn-secondary me-2"  data-bs-dismiss="modal" aria-label="Close" (click)="resetFormContingency()">Close</button>
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close"
+              (click)="resetFormContingency()">Close</button>
             <button type="submit" class="btn btn-lime-green">{{iseditModeContingency?'Update' :'Add'}}</button>
           </div>
         </form>
@@ -764,13 +934,13 @@ aria-hidden="true">
     </div>
   </div>
 </div>
-    <!-- end:: add Contingency fund modal -->
+<!-- end:: add Contingency fund modal -->
 
-    <!-- <div class="modal fade" id="addPayment" tabindex="-1" aria-labelledby="addPaymentLabel" aria-hidden="true">
+<!-- <div class="modal fade" id="addPayment" tabindex="-1" aria-labelledby="addPaymentLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
             <div class="modal-content">
                 <div class="modal-header py-2">
-                    <h6 class="modal-title text-white" id="addPaymentLabel">Add Payment</h6>
+                    <h6 class="modal-title" id="addPaymentLabel">Add Payment</h6>
                     <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -851,88 +1021,90 @@ aria-hidden="true">
         </div>
     </div> -->
 
-    <div class="modal fade" id="viewPayment" tabindex="-1" aria-labelledby="viewpaymentLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
-            <div class="modal-content">
-                <div class="modal-header py-2">
-                    <h6 class="modal-title text-white" id="viewpaymentLabel">View Payment Details</h6>
-                    <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                     <table class="table table-bordered nowrap w-100 trainingTable">
-                                    <thead class="bg-lime-green text-white">
-                                        <tr>
-                                            <th>S.No</th>
-                                            <th>Amount (in Rs.)</th>
-                                            <th>Payment For Month</th>
-                                            <th>Date of Payment</th>
-                                            <th>Resource Name</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                         <tr *ngIf="!viewPaymentData || viewPaymentData.length === 0">
-                                        <td colspan="10" class="text-center text-muted">No Payment data available.</td>
-                                    </tr>
-                                        <tr *ngFor="let payment of viewPaymentData; let i = index">
-                                            <td>{{ i + 1 }}</td>
-                                            <td>{{ payment?.amount }}</td>
-                                            <td>{{ payment?.paymentForMonth }}</td>
-                                            <td>{{ payment?.dateOfPayment }}</td>
-                                            <td>{{ payment?.resourceName }}</td>
-                                          
-                                        </tr>
-                                    </tbody>
-                                </table>
-
-                    <div class="text-end mt-3">
-                        <button type="button" class="btn btn-lime-green" data-bs-dismiss="modal">Cancel</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="addPayment" tabindex="-1" aria-labelledby="addPaymentLabel" aria-hidden="true">
+<div class="modal fade" id="viewPayment" tabindex="-1" aria-labelledby="viewpaymentLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header py-2">
-        <h6 class="modal-title text-white" id="addPaymentLabel">{{iseditModePayment?'Update' :'Add'}} Payment</h6>
+        <h6 class="modal-title" id="viewpaymentLabel">View Payment Details</h6>
+        <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-bordered nowrap w-100 trainingTable">
+          <thead class="bg-lime-green">
+            <tr>
+              <th>S.No</th>
+              <th>Amount (in Rs.)</th>
+              <th>Payment For Month</th>
+              <th>Date of Payment</th>
+              <th>Name Of The Staff</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="!viewPaymentData || viewPaymentData.length === 0">
+              <td colspan="10" class="text-center text-muted">No Payment data available.</td>
+            </tr>
+            <tr *ngFor="let payment of viewPaymentData; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ payment?.amount | commaSeperationIndia }}</td>
+              <td>{{ payment?.paymentForMonth }}</td>
+              <td>{{ payment?.dateOfPayment }}</td>
+              <td>{{ payment?.resourceName }}</td>
+
+
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="text-end mt-3">
+          <button type="button" class="btn btn-lime-green" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="addPayment" tabindex="-1" aria-labelledby="addPaymentLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title" id="addPaymentLabel">{{iseditModePayment?'Update' :'Add'}} Payment</h6>
         <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="paymentForm" (ngSubmit)="onSubmitPayment()">
           <div class="row">
-             <!-- Resource ID -->
+            <!-- Resource ID -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                 <select class="form-select events-expenditure" id="resourceId" formControlName="resourceId" (change)="onResourceChange($any($event.target).value,resourceList)">
-                        <option value="">Select Resource ID</option>
-                    <option *ngFor="let item of resourceList" value="{{item?.resourceId}}">{{item?.name}}</option>
-                        <!-- <option value="#">Select Budget Head</option>
+                <select class="form-select events-expenditure" id="resourceId" formControlName="resourceId"
+                  (change)="onResourceChange($any($event.target).value,resourceList)">
+                  <option value="">Select Staff Name</option>
+                  <option *ngFor="let item of resourceList" value="{{item?.resourceId}}">{{item?.name}}</option>
+                  <!-- <option value="#">Select Budget Head</option>
                         <option value="1">Preliminary survey for selection of potential SHGs</option>
                         <option value="2">Dashboard / Central Management System</option>
                         <option value="5">Contingency fund</option> -->
                 </select>
-                <label for="resourceId">Resource ID</label>
+                <label for="resourceId">Name Of The Staff</label>
                 <div *ngIf="isSubmitted && fPayment['resourceId'].invalid" class="invalid-feedback" id="resourceError">
-                  <span *ngIf="fPayment['resourceId'].errors?.['required']">Resource ID is required</span>
-                  
+                  <span *ngIf="fPayment['resourceId'].errors?.['required']">Name Of The Staff is required</span>
+
                 </div>
               </div>
             </div>
-             <!-- Bank Name -->
+            <!-- Bank Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="bankName"  readonly
-                       formControlName="bankName"
-                       placeholder="Bank name">
+                <input type="text" class="form-control" id="bankName" readonly formControlName="bankName"
+                  placeholder="Bank name">
                 <label for="bankName">Bank Name</label>
-              
+
               </div>
             </div>
             <!-- IFSC Code -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="ifscCode"  formControlName="ifscCode" placeholder="IFSC code" readonly >
+                <input type="text" class="form-control" id="ifscCode" formControlName="ifscCode" placeholder="IFSC code"
+                  readonly>
                 <label for="ifscCode">IFSC Code</label>
               </div>
             </div>
@@ -940,8 +1112,7 @@ aria-hidden="true">
             <!-- Account Number -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="accountNo" 
-                       formControlName="accountNo" readonly>
+                <input type="text" class="form-control" id="accountNo" formControlName="accountNo" readonly>
                 <label for="accountNo">Account Number</label>
               </div>
             </div>
@@ -949,18 +1120,15 @@ aria-hidden="true">
             <!-- Amount -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="number" class="form-control" id="amount" 
-                       formControlName="amount"
-                       [class.is-invalid]="isSubmitted && fPayment['amount'].invalid"
-                       placeholder="Amount" 
-                       min="0" 
-                       step="0.01"
-                       [attr.aria-describedby]="isSubmitted && fPayment['amount'].invalid ? 'amountError' : null">
+                <input type="number" class="form-control" id="amount" formControlName="amount"
+                  [class.is-invalid]="isSubmitted && fPayment['amount'].invalid" placeholder="Amount" min="0"
+                  step="0.01"
+                  [attr.aria-describedby]="isSubmitted && fPayment['amount'].invalid ? 'amountError' : null">
                 <label for="amount">Amount (₹)</label>
-                <div *ngIf="isSubmitted && fPayment['amount'].invalid" class="invalid-feedback" id="amountError">
+               <div *ngIf="isSubmitted && fPayment['amount'].invalid" class="invalid-feedback" id="amountError">
                   <span *ngIf="fPayment['amount'].errors?.['required']">Amount is required</span>
                   <span *ngIf="fPayment['amount'].errors?.['min']">Amount must be positive</span>
-                  <span *ngIf="fPayment['amount'].errors?.['max']">Amount is too large</span>
+                  <span *ngIf="fPayment['amount'].errors?.['max']">Amount can not be exceed ₹50,00,000 </span>
                 </div>
               </div>
             </div>
@@ -968,8 +1136,9 @@ aria-hidden="true">
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
                 <!-- <app-monthly-range (monthChangeValue)="onChangeDate($event)" [paymentForMonth]="paymentForMonth" ></app-monthly-range> -->
-                <app-monthly-range [paymentForMonth]="paymentForMonth" (monthChangeValue)="onChangeDate($event)"></app-monthly-range>
-                                <!-- <mat-form-field appearance="outline">
+                <app-monthly-range [paymentForMonth]="paymentForMonth" (monthChangeValue)="onChangeDate($event)">
+                </app-monthly-range>
+                <!-- <mat-form-field appearance="outline">
                     <mat-label>Payment For Month</mat-label>
                     <input matInput [matDatepicker]="dp1" [formControl]="date1"
                     (click)="dp1.open()" (keydown)="false">    
@@ -983,86 +1152,110 @@ aria-hidden="true">
             <!-- Date of Payment -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="date" class="form-control" id="dateOfPayment" 
-                       formControlName="dateOfPayment"
-                       [class.is-invalid]="isSubmitted && fPayment['dateOfPayment'].invalid"
-                       placeholder="Date of payment"
-                       [attr.aria-describedby]="isSubmitted && fPayment['dateOfPayment'].invalid ? 'dateError' : null">
+                <input type="date" class="form-control" id="dateOfPayment" appDisableFutureDates
+                  formControlName="dateOfPayment" [class.is-invalid]="isSubmitted && fPayment['dateOfPayment'].invalid"
+                  placeholder="Date of payment"
+                  [attr.aria-describedby]="isSubmitted && fPayment['dateOfPayment'].invalid ? 'dateError' : null">
                 <label for="dateOfPayment">Date of Payment</label>
                 <div *ngIf="isSubmitted && fPayment['dateOfPayment'].invalid" class="invalid-feedback" id="dateError">
                   Date of payment is required
                 </div>
               </div>
             </div>
-             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+             <!-- Update the file upload section in addPayment modal -->
+           <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+             <div class="form-floating mb-3">
+                <!-- <input type="file" id="files" class="form-control" [disabled]="uploadedFilesFinance"
+                  (change)="onFileSelected($event)"> -->
+                   <input type="file" id="paymentFile" class="form-control"  (change)="onFileSelectedPayment($event)"
+                   [disabled]="uploadedFilesPayment">
+                <label for="uploadBill" for="files">Upload Bill Invoice</label>
+              </div>
+              <!-- <label for="uploadBillUrl" class="form-label">Upload Bill</label>
+              <input type="file" class="form-control" id="paymentFile" (change)="onFileSelectedPayment($event)"
+                accept=".pdf,.jpg,.jpeg,.png"> -->
+              <div *ngIf="uploadedFilesPayment" class="mt-2">
+                <span
+                  class="me-2">{{  this.uploadedFilesPayment.name?uploadedFilesPayment.name:uploadedFilesPayment.split('/').pop() }}</span>
+                <button type="button" class="btn btn-sm btn-lime-green" (click)="removeFilePayment()">
+                    <span class="bi bi-trash"></span>
+                  </button>
+
+              </div>
+            </div>
+            <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
                 <input type="file" class="form-control" (change)="onFileSelectedPayment($event)">
                 <label for="uploadBill">Upload Bill Invoice</label>
               </div>
-            </div>
-          
-           
+            </div> -->
+
+
           </div>
 
           <div class="text-end mt-3">
-            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close" (click)="resetForm()">Close</button>
-            <button type="submit" class="btn btn-lime-green">{{iseditModePayment?'Update' :'Add'}}  Payment</button>
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close"
+              (click)="resetForm()">Close</button>
+            <button type="submit" class="btn btn-lime-green">{{iseditModePayment?'Update' :'Add'}} Payment</button>
           </div>
         </form>
       </div>
     </div>
   </div>
-<!-- delete continuity -->
+  <!-- delete continuity -->
 
-   <!-- begin --Delete preliminary -->
-   
-<!-- end--Delete preliminary -->
+  <!-- begin --Delete preliminary -->
+
+  <!-- end--Delete preliminary -->
 </div>
-   <div class="modal fade" id="exampleModalDeleteContinuty" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteContinutyLabel"
-aria-hidden="true">
-<div class="modal-dialog" role="document">
+<div class="modal fade" id="exampleModalDeleteContinuty" tabindex="-1" role="dialog"
+  aria-labelledby="exampleModalDeleteContinutyLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
     <div class="modal-content">
-        <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalDeleteContinutyLabel">Delete Record</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            Are you sure you want to delete this record?
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-lime-green" (click)="ConfirmdeleteContingency(deleteContingencyID)">Confirm</button>
-        </div>
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalDeleteContinutyLabel">Delete Record</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this record?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-lime-green"
+          (click)="ConfirmdeleteContingency(deleteContingencyID)">Confirm</button>
+      </div>
     </div>
+  </div>
 </div>
-</div>
-   <div class="modal fade" id="exampleModalDeletePayment" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeletePaymentLabel"
-aria-hidden="true">
-<div class="modal-dialog" role="document">
+<div class="modal fade" id="exampleModalDeletePayment" tabindex="-1" role="dialog"
+  aria-labelledby="exampleModalDeletePaymentLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
     <div class="modal-content">
-        <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalDeletePaymentLabel">Delete Session</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            Are you sure you want to delete this record?
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-lime-green" (click)="ConfirmdeletePayment(deleteContingencyID)">Confirm</button>
-        </div>
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalDeletePaymentLabel">Delete Session</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this record?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-lime-green"
+          (click)="ConfirmdeletePayment(deleteContingencyID)">Confirm</button>
+      </div>
     </div>
-</div>
+  </div>
 </div>
 
 
- <!-- begin:: add travel survey for selection of potential SHGs modal -->
-    <div class="modal fade" id="addTravel" tabindex="-1" aria-labelledby="addTravelLabel" aria-hidden="true">
+<!-- begin:: add travel survey for selection of potential SHGs modal -->
+<div class="modal fade" id="addTravel" tabindex="-1" aria-labelledby="addTravelLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header py-2">
-        <h6 class="modal-title text-white" id="addTravelLabel">{{iseditMode?'Update' :'Add'}} Travel and Transport</h6>
-        <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close" (click)="resetForm()" ></button>
+        <h6 class="modal-title" id="addTravelLabel">{{iseditMode?'Update' :'Add'}} Travel and Transport</h6>
+        <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"
+          (click)="resetForm()"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="travelForm" (ngSubmit)="onSubmitTravel()">
@@ -1083,63 +1276,71 @@ aria-hidden="true">
               </div>
             </div>
 
-           <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                                <div class="form-floating mb-3">
-                                    <input type="date" class="form-control" id="dateOfTravel" formControlName="dateOfTravel" name="dateOfTravel" placeholder="">
-                                    <label for="travelDate">Date Of Travel</label>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                                <div class="form-floating mb-3">
-                                    <input type="text" class="form-control" id="travelPurpose" formControlName="purposeOfTravel" name="purposeOfTravel" placeholder="">
-                                    <label for="travelPurpose">Purpose Of Travel</label>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                                <div class="form-floating mb-3">
-                                    <select class="form-select" id="travelMode" formControlName="modeOfTravel" name="modeOfTravel">
-                                        <option value="#">Select Travel Mode</option>
-                                        <option value="Bus">Bus</option>
-                                        <option value="Bike">Bike</option>
-                                         <option value="Train">Train</option>
-                                         <option value="Flight">Flight</option>
-                                    </select>
-                                    <label for="travelMode">Mode Of Travel</label>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                                <div class="form-floating mb-3">
-                                    <input type="text" class="form-control" id="travelDestination" placeholder="" formControlName="destination" name="destination">
-                                    <label for="travelDestination">Destination</label>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                                <div class="form-floating mb-3">
-                                    <input type="text" class="form-control" id="personsTravelled" placeholder=""  [class.is-invalid]="isSubmitted && fTravel['noOfPersonsTraveled'].invalid" formControlName="noOfPersonsTraveled" name="noOfPersonsTraveled">
-                                    <label for="personsTravelled">No. Of Persons Travelled</label>
-                                 <div *ngIf="isSubmitted && fTravel['noOfPersonsTraveled'].invalid" class="invalid-feedback">
-                           Valid Number is required
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" id="dateOfTravel" formControlName="dateOfTravel"
+                  name="dateOfTravel" appDisableFutureDates placeholder="">
+                <label for="travelDate">Date Of Travel</label>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="travelPurpose" formControlName="purposeOfTravel"
+                  name="purposeOfTravel" placeholder="">
+                <label for="travelPurpose">Purpose Of Travel</label>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <select class="form-select" id="travelMode" formControlName="modeOfTravel" name="modeOfTravel">
+                  <option value="#">Select Travel Mode</option>
+                  <option value="Bus">Bus</option>
+                  <option value="Bike">Bike</option>
+                  <option value="Car">Car</option>
+                  <option value="Train">Train</option>
+                  <option value="Flight">Flight</option>
+                </select>
+                <label for="travelMode">Mode Of Travel</label>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="travelDestination" placeholder=""
+                  formControlName="destination" name="destination">
+                <label for="travelDestination">Destination</label>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="personsTravelled" placeholder=""
+                  [class.is-invalid]="isSubmitted && fTravel['noOfPersonsTraveled'].invalid"
+                  formControlName="noOfPersonsTraveled" name="noOfPersonsTraveled">
+                <label for="personsTravelled">No. Of Persons Travelled</label>
+                <div *ngIf="isSubmitted && fTravel['noOfPersonsTraveled'].invalid" class="invalid-feedback">
+                  Valid Number is required
                 </div>
-                                  </div>
-                            </div>
+              </div>
+            </div>
 
             <!-- Expenditure Amount -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="number" class="form-control" formControlName="amount" 
-                       [class.is-invalid]="isSubmitted && fTravel['amount'].invalid">
+                <input type="number" class="form-control" formControlName="amount"
+                  [class.is-invalid]="isSubmitted && fTravel['amount'].invalid">
                 <label for="amount">Amount</label>
-                <div *ngIf="isSubmitted && fTravel['amount'].invalid" class="invalid-feedback">
-                  Valid amount is required
-                </div>
+               <div *ngIf="isSubmitted && fTravel['amount'].invalid" class="invalid-feedback">
+             <span *ngIf="fTravel['amount'].errors?.['required']">Amount is required</span>
+             <span *ngIf="fTravel['amount'].errors?.['min']">Amount must be positive</span>
+             <span *ngIf="fTravel['amount'].errors?.['max']">Cash payments cannot exceed ₹50,00,000</span>
+             </div>
               </div>
             </div>
 
             <!-- Bill No -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="billNo" 
-                       [class.is-invalid]="isSubmitted && fTravel['billNo'].invalid">
+                <input type="text" class="form-control" formControlName="billNo"
+                  [class.is-invalid]="isSubmitted && fTravel['billNo'].invalid">
                 <label for="billNo">Bill No.</label>
                 <div *ngIf="isSubmitted && fTravel['billNo'].invalid" class="invalid-feedback">
                   Bill number is required
@@ -1150,8 +1351,8 @@ aria-hidden="true">
             <!-- Bill Date -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="date" class="form-control" formControlName="billDate" 
-                       [class.is-invalid]="isSubmitted && fTravel['billDate'].invalid">
+                <input type="date" class="form-control" formControlName="billDate" appDisableFutureDates
+                  [class.is-invalid]="isSubmitted && fTravel['billDate'].invalid">
                 <label for="billDate">Bill Date</label>
                 <div *ngIf="isSubmitted && fTravel['billDate'].invalid" class="invalid-feedback">
                   Bill date is required
@@ -1163,12 +1364,13 @@ aria-hidden="true">
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
                 <!--  (change)="modeOfPayment($any($event.target).value)" -->
-                <select class="form-select" formControlName="modeOfPayment"   (change)="modeOfPayment($any($event.target).value)"
-                        [class.is-invalid]="isSubmitted && fTravel['modeOfPayment'].invalid">
+                <select class="form-select" formControlName="modeOfPayment"
+                  (change)="modeOfPayment($any($event.target).value)"
+                  [class.is-invalid]="isSubmitted && fTravel['modeOfPayment'].invalid">
                   <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="CASH">Cash</option>
-                <option value="UPI">UPI</option>
-                <option value="CHEQUE">CHEQUE</option>
+                  <option value="CASH">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="CHEQUE">CHEQUE</option>
                 </select>
                 <label for="modeOfPayment">Mode Of Payment</label>
                 <div *ngIf="isSubmitted && fTravel['modeOfPayment'].invalid" class="invalid-feedback">
@@ -1180,8 +1382,8 @@ aria-hidden="true">
             <!-- Payee Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="payeeName" 
-                       [class.is-invalid]="isSubmitted && fTravel['payeeName'].invalid">
+                <input type="text" class="form-control" formControlName="payeeName"
+                  [class.is-invalid]="isSubmitted && fTravel['payeeName'].invalid">
                 <label for="payeeName">Payee Name</label>
                 <div *ngIf="isSubmitted && fTravel['payeeName'].invalid" class="invalid-feedback">
                   Payee name is required
@@ -1212,8 +1414,8 @@ aria-hidden="true">
             <!-- Bank Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="travelForm.get('modeOfPayment')?.value !== 'CASH'">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="bank" 
-                       [class.is-invalid]="isSubmitted && fTravel['bank'].invalid">
+                <input type="text" class="form-control" formControlName="bank"
+                  [class.is-invalid]="isSubmitted && fTravel['bank'].invalid">
                 <label for="bankName">Bank</label>
                 <div *ngIf="isSubmitted && fTravel['bank'].invalid" class="invalid-feedback">
                   Bank name is required
@@ -1224,8 +1426,8 @@ aria-hidden="true">
             <!-- IFSC Code -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="travelForm.get('modeOfPayment')?.value !== 'CASH'">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="ifscCode" 
-                       [class.is-invalid]="isSubmitted && fTravel['ifscCode'].invalid">
+                <input type="text" class="form-control" formControlName="ifscCode"
+                  [class.is-invalid]="isSubmitted && fTravel['ifscCode'].invalid">
                 <label for="ifscCode">IFSC Code</label>
                 <div *ngIf="isSubmitted && fTravel['ifscCode'].invalid" class="invalid-feedback">
                   Invalid IFSC format. Correct format: AAAA0BBBBBB (4 Captial letters, then 0, then 6 letters/numbers)
@@ -1233,11 +1435,35 @@ aria-hidden="true">
               </div>
             </div>
 
-            <!-- Purpose -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4" >
+            <!-- Cheque No -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="travelForm.get('modeOfPayment')?.value === 'CHEQUE'">
               <div class="form-floating mb-3">
-                <input type="text" class="form-control" formControlName="purpose" 
-                       [class.is-invalid]="isSubmitted && fTravel['purpose'].invalid">
+                <input type="text" class="form-control" formControlName="checkNo"
+                  [class.is-invalid]="isSubmitted && fTravel['checkNo'].invalid">
+                <label for="checkNo">Cheque No</label>
+                <div *ngIf="isSubmitted && fTravel['checkNo'].invalid" class="invalid-feedback">
+                  Cheque number is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Cheque Date -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4" *ngIf="travelForm.get('modeOfPayment')?.value === 'CHEQUE'">
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" formControlName="checkDate"
+                  [class.is-invalid]="isSubmitted && fTravel['checkDate'].invalid">
+                <label for="checkDate">Cheque Date</label>
+                <div *ngIf="isSubmitted && fTravel['checkDate'].invalid" class="invalid-feedback">
+                  Cheque date is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Purpose -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" formControlName="purpose"
+                  [class.is-invalid]="isSubmitted && fTravel['purpose'].invalid">
                 <label for="purpose">Purpose</label>
                 <div *ngIf="isSubmitted && fTravel['purpose'].invalid" class="invalid-feedback">
                   Purpose is required
@@ -1255,32 +1481,636 @@ aria-hidden="true">
           </div>
 
           <div class="text-end mt-3">
-            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close" (click)="resetForm()">Close</button>
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" aria-label="Close"
+              (click)="resetForm()">Close</button>
             <button type="submit" class="btn btn-lime-green">{{iseditMode?'Update' :'Add'}}</button>
           </div>
         </form>
       </div>
     </div>
   </div>
-        </div> 
-    <!-- end:: add travel survey for selection of potential SHGs modal -->
-     <!-- begin --Delete travel -->
-      <div class="modal fade" id="exampleModalDeleteTravell" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteLabel"
-aria-hidden="true">
-<div class="modal-dialog" role="document">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalDeleteLabel">Delete Session</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            Are you sure you want to delete this record?
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-lime-green" (click)="ConfirmdeleteExpenditureTravel(deleteTravelID)">Confirm</button>
-        </div>
-    </div>
 </div>
+<!-- end:: add travel survey for selection of potential SHGs modal -->
+<!-- begin --Delete travel -->
+<div class="modal fade" id="exampleModalDeleteTravell" tabindex="-1" role="dialog"
+  aria-labelledby="exampleModalDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalDeleteLabel">Delete Session</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this record?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-lime-green"
+          (click)="ConfirmdeleteExpenditureTravel(deleteTravelID)">Confirm</button>
+      </div>
+    </div>
+  </div>
 </div>
 <!-- end--Delete travel -->
+
+
+
+<!-- oraganization code -->
+<!-- Add Organization Modal -->
+<div class="modal fade" id="addOrganisation" tabindex="-1" aria-labelledby="addOrganisationLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+    <form [formGroup]="OrganisationForm">
+      <div class="modal-content">
+        <div class="modal-header py-2" >
+          <h6 class="modal-title" id="addOrganisationLabel">Add Organisation</h6>
+          <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          
+          <!-- Type of Organisation - Hidden, always MSME -->
+          <input type="hidden" formControlName="organizationType" value="MSME">
+
+          <!-- First Row: Category, Organization Name, Sector, Udyam Registration -->
+          <div class="row mb-3">
+            <!-- Category -->
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="fw-600 fs-md mb-2">Category <span class="text-danger">*</span></label>
+              <div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="organizationCategory" 
+                         id="Micro" value="Micro" formControlName="organizationCategory">
+                  <label class="form-check-label fs-md" for="Micro">Micro</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="organizationCategory" 
+                         id="Small" value="Small" formControlName="organizationCategory">
+                  <label class="form-check-label fs-md" for="Small">Small</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="organizationCategory" 
+                         id="Medium" value="Medium" formControlName="organizationCategory">
+                  <label class="form-check-label fs-md" for="Medium">Medium</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Organization Name -->
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="organizationName" 
+                       formControlName="organizationName" placeholder="Organization Name">
+                <label for="organizationName">Name Of The MSME <span class="text-danger">*</span></label>
+              </div>
+              <div *ngIf="fOrg['organizationName'].touched && fOrg['organizationName'].invalid" 
+                   class="text-danger small mt-1">
+                Name Of The MSME is required
+              </div>
+            </div>
+
+            <!-- Sectors -->
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="fw-600 fs-md mb-2">Select sector <span class="text-danger">*</span></label>
+              <ng-multiselect-dropdown
+                [placeholder]="'Select sector*'"
+                [settings]="dropdownSettings"
+                [data]="dropdownList1"
+                formControlName="sectorIds"
+                (onSelect)="onItemSelect($event)"
+                (onSelectAll)="onSelectAll($event)"
+                (onDeSelect)="onItemDeSelect($event)"
+                (onDeSelectAll)="onDeSelectAll($event)">
+              </ng-multiselect-dropdown>
+              <div *ngIf="fOrg['sectorIds'].touched && fOrg['sectorIds'].invalid" 
+                   class="text-danger small mt-1">
+                At least one sector is required
+              </div>
+            </div>
+
+            <!-- Udyam Registration Number -->
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="fw-600 fs-md mb-2">Udyam Registration Number <span class="text-danger">*</span></label>
+              <div class="mb-2">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="udyamYesOrNo" 
+                         id="udyamYes" value="Yes" formControlName="udyamYesOrNo"
+                         (change)="chnageUdyam($event)">
+                  <label class="form-check-label fs-md" for="udyamYes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="udyamYesOrNo" 
+                         id="udyamNo" value="No" formControlName="udyamYesOrNo"
+                         (change)="chnageUdyam($event)">
+                  <label class="form-check-label fs-md" for="udyamNo">No</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Udyam Details (Conditional) -->
+          <div class="row mb-3" *ngIf="fOrg['udyamYesOrNo'].value === 'Yes'">
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="udyamregistrationNo" 
+                       formControlName="udyamregistrationNo" placeholder="Udyam Registration No">
+                <label for="udyamregistrationNo">Udyam Registration No <span class="text-danger">*</span></label>
+              </div>
+              <div *ngIf="fOrg['udyamregistrationNo'].touched && fOrg['udyamregistrationNo'].invalid" 
+                   class="text-danger small mt-1">
+                Udyam Registration No is required
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="form-floating">
+                <input type="date" class="form-control" id="dateOfRegistration" 
+                       formControlName="dateOfRegistration" placeholder="Date of Registration">
+                <label for="dateOfRegistration">Date of Registration </label>
+              </div>
+              <div *ngIf="fOrg['dateOfRegistration'].touched && fOrg['dateOfRegistration'].invalid" 
+                   class="text-danger small mt-1">
+                Date of Registration is required
+              </div>
+            </div>
+
+            <!-- <div class="col-12 col-sm-6 col-md-3">
+              <div class="form-floating">
+                <input type="date" class="form-control" id="dateOfIssue" 
+                       formControlName="dateOfIssue" placeholder="Date of Issue">
+                <label for="dateOfIssue">Date of Issue</label>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <div class="form-floating">
+                <input type="date" class="form-control" id="validupto" 
+                       formControlName="validupto" placeholder="Valid Upto">
+                <label for="validupto">Valid Upto</label>
+              </div>
+            </div> -->
+          </div>
+
+          <!-- Address Section -->
+          <div class="card shadow-sm p-3 mb-3" style="border: 1px solid #e0e0e0;">
+            <h6 class="fw-600 mb-3" style="color: #6c757d;">Address</h6>
+            <div class="row">
+              <!-- State -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="stateId" 
+                         formControlName="stateId" placeholder="State" readonly>
+                  <label for="stateId">State <span class="text-danger">*</span></label>
+                </div>
+              </div>
+
+              <!-- District -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <select class="form-select" id="distId" formControlName="distId"
+                          (change)="GetMandalByDistrict($event)">
+                    <option value="" disabled>Select District</option>
+                    <option *ngFor="let dist of allDistricts" [value]="dist.districtId">
+                      {{dist.districtName}}
+                    </option>
+                  </select>
+                  <label for="distId">District <span class="text-danger">*</span></label>
+                </div>
+                <div *ngIf="fOrg['distId'].touched && fOrg['distId'].invalid" 
+                     class="text-danger small mt-1">
+                  District is required
+                </div>
+              </div>
+
+              <!-- Mandal -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <select class="form-select" id="mandal" formControlName="mandal">
+                    <option value="" disabled>Select Mandal</option>
+                    <option *ngFor="let mandal of MandalList" [value]="mandal.mandalId">
+                      {{mandal.mandalName}}
+                    </option>
+                  </select>
+                  <label for="mandal">Mandal <span class="text-danger">*</span></label>
+                </div>
+                <div *ngIf="fOrg['mandal'].touched && fOrg['mandal'].invalid" 
+                     class="text-danger small mt-1">
+                  Mandal is required
+                </div>
+              </div>
+
+              <!-- Town/Village -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="town" 
+                         formControlName="town" placeholder="Town/Village">
+                  <label for="town">Town/Village <span class="text-danger">*</span></label>
+                </div>
+                <div *ngIf="fOrg['town'].touched && fOrg['town'].invalid" 
+                     class="text-danger small mt-1">
+                  Town/Village is required
+                </div>
+              </div>
+
+              <!-- Street No -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="streetNo" 
+                         formControlName="streetNo" placeholder="Street No.">
+                  <label for="streetNo">Street No.</label>
+                </div>
+              </div>
+
+              <!-- House No -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="houseNo" 
+                         formControlName="houseNo" placeholder="House No.">
+                  <label for="houseNo">House No.</label>
+                </div>
+              </div>
+
+              <!-- Geo Location Longitude -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="longitude" 
+                         formControlName="longitude" placeholder="Geo Location Longitude">
+                  <label for="longitude">Geo Location Longitude</label>
+                </div>
+              </div>
+
+              <!-- Geo Location Latitude -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="latitude" 
+                         formControlName="latitude" placeholder="Geo Location Latitude">
+                  <label for="latitude">Geo Location Latitude</label>
+                </div>
+              </div>
+
+              <!-- Contact No -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="contactNo" 
+                         formControlName="contactNo" placeholder="Contact No">
+                  <label for="contactNo">Contact No <span class="text-danger">*</span></label>
+                </div>
+                <div *ngIf="fOrg['contactNo'].touched && fOrg['contactNo'].invalid" 
+                     class="text-danger small mt-1">
+                  Valid 10-digit mobile number required
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="email" class="form-control" id="email" 
+                         formControlName="email" placeholder="Email">
+                  <label for="email">Email</label>
+                </div>
+                <div *ngIf="fOrg['email'].touched && fOrg['email'].invalid" 
+                     class="text-danger small mt-1">
+                  Valid email required
+                </div>
+              </div>
+
+              <!-- Website -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="website" 
+                         formControlName="website" placeholder="Website">
+                  <label for="website">Website</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Director Details Section -->
+          <div class="card shadow-sm p-3 mb-3" style="border: 1px solid #e0e0e0;">
+            <h6 class="fw-600 mb-3" style="color: #6c757d;">Director Details</h6>
+            <div class="row">
+              <!-- Name -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="ownerName" 
+                         formControlName="ownerName" placeholder="Name">
+                  <label for="ownerName">Name <span class="text-danger">*</span></label>
+                </div>
+                <div *ngIf="fOrg['ownerName'].touched && fOrg['ownerName'].invalid" 
+                     class="text-danger small mt-1">
+                  Owner Name is required
+                </div>
+              </div>
+
+              <!-- Contact -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="text" class="form-control" id="ownerContactNo" 
+                         formControlName="ownerContactNo" placeholder="Contact">
+                  <label for="ownerContactNo">Contact <span class="text-danger">*</span></label>
+                </div>
+                <div *ngIf="fOrg['ownerContactNo'].touched && fOrg['ownerContactNo'].invalid" 
+                     class="text-danger small mt-1">
+                  Valid 10-digit mobile number required
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <input type="email" class="form-control" id="ownerEmail" 
+                         formControlName="ownerEmail" placeholder="Email">
+                  <label for="ownerEmail">Email</label>
+                </div>
+                <div *ngIf="fOrg['ownerEmail'].touched && fOrg['ownerEmail'].invalid" 
+                     class="text-danger small mt-1">
+                  Valid email required
+                </div>
+              </div>
+
+              <!-- Address -->
+              <div class="col-12 col-sm-6 col-md-3">
+                <div class="form-floating mb-3">
+                  <textarea class="form-control" id="ownerAddress" 
+                            formControlName="ownerAddress" placeholder="Address" 
+                            style="height: 56px;"></textarea>
+                  <label for="ownerAddress">Address</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="text-end">
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-lime-green" 
+                    [disabled]="!OrganisationForm.valid" 
+                    [ngClass]="{'disabled': OrganisationForm.invalid}" 
+                    (click)="SubmitformOrganization()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- visit details  -->
+
+
+<!-- ...existing code... -->
+<!-- Convert Bootstrap modal to ng-template -->
+<ng-template #addVisitDetailsModal let-modal>
+  <div class="modal-header py-2">
+    <h6 class="modal-title">{{iseditModeVisit ? 'Update' : 'Add'}} Visit Details</h6>
+    <button type="button" class="btn-close me-1" (click)="closeVisitModal()"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="visitForm" (ngSubmit)="onSubmitVisit()">
+      <div class="row">
+        <!-- Organization -->
+          <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Name of Oragnization *</mat-label>
+            <mat-select formControlName="organizationId" (selectionChange)="onOrganizationSelect($event.value)">
+              <div class="search-option">
+                <i class="bx bx-search me-2"></i>
+                <input class="search-input" #searchDropdownInput (input)="onSearchChange($any($event.target).value)"
+                  (keydown.space)="$event.stopPropagation()" type="text" placeholder="Search" autocomplete="off" />
+              </div>
+              <span *ngIf="searchValue" class="no-results1">
+                Please enter atleast 2 characters to search
+              </span>
+              <mat-option *ngFor="let list of filteredOrganizationData" [value]="list.organizationId">
+                {{ list.organizationName }}
+              </mat-option>
+              <span *ngIf="filteredOrganizationData?.length === 0" class="no-results">
+                No results found
+              </span>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Organization <span class="text-danger">*</span></label>
+          <ng-multiselect-dropdown
+            [settings]="dropdownSettingsOrg"
+            [data]="dropdownListOrg"
+            [(ngModel)]="selectedItems"
+            [ngModelOptions]="{standalone: true}"
+            (onSelect)="onOrganizationSelect($event)"
+            (onDeSelect)="onItemDeSelectOrg($event)">
+          </ng-multiselect-dropdown>
+        </div> -->
+
+        <!-- Copy Address Checkbox -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <div class="form-check mt-4">
+            <input class="form-check-input" type="checkbox" 
+              [(ngModel)]="copyFromOrganization"
+              [ngModelOptions]="{standalone: true}"
+              (change)="onCopyAddressChange($event,selectedItems)" id="copyAddress">
+            <label class="form-check-label" for="copyAddress">
+              Same As Organization Address
+            </label>
+          </div>
+        </div>
+
+        <!-- Date of Visit -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Date of Visit <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" formControlName="dateOfVisit"
+            [class.is-invalid]="isSubmitted && fVisit['dateOfVisit'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['dateOfVisit'].errors?.['required']">
+            Date of Visit is required
+          </div>
+        </div>
+
+        <!-- Time of Visit -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Time of Visit <span class="text-danger">*</span></label>
+          <input type="time" class="form-control" formControlName="timeOfVisit"
+            [class.is-invalid]="isSubmitted && fVisit['timeOfVisit'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['timeOfVisit'].errors?.['required']">
+            Time of Visit is required
+          </div>
+        </div>
+
+        <!-- Resources -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Select Resources <span class="text-danger">*</span></label>
+          <ng-multiselect-dropdown
+            [settings]="dropdownSettingsResource"
+            [data]="dropdownListResource"
+            formControlName="nonTrainingResourceIds"
+            (onSelect)="onItemSelectResource($event)"
+            (onDeSelect)="onItemDeSelectResource($event)">
+          </ng-multiselect-dropdown>
+          <div class="text-danger small" *ngIf="isSubmitted && fVisit['nonTrainingResourceIds'].errors?.['required']">
+            At least one resource is required
+          </div>
+        </div>
+
+        <!-- Within Hyderabad -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Within Hyderabad <span class="text-danger">*</span></label>
+          <div class="d-flex gap-3 mt-2">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" formControlName="withInHyderabad" 
+                [value]="true" id="withinHydYes">
+              <label class="form-check-label" for="withinHydYes">Yes</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" formControlName="withInHyderabad" 
+                [value]="false" id="withinHydNo">
+              <label class="form-check-label" for="withinHydNo">No</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- State -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">State <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="state" readonly>
+        </div>
+
+        <!-- District -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">District <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="district" 
+            (change)="GetMandalByDistrict($event)"
+            [class.is-invalid]="isSubmitted && fVisit['district'].errors">
+            <option value="">Select District</option>
+            <option *ngFor="let dist of allDistricts" [value]="dist.districtId">
+              {{dist.districtName}}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['district'].errors?.['required']">
+            District is required
+          </div>
+        </div>
+
+        <!-- Mandal -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Mandal <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="mandal"
+            [class.is-invalid]="isSubmitted && fVisit['mandal'].errors">
+            <option value="">Select Mandal</option>
+            <option *ngFor="let mandal of MandalList" [value]="mandal.mandalId">
+              {{mandal.mandalName}}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['mandal'].errors?.['required']">
+            Mandal is required
+          </div>
+        </div>
+
+        <!-- Town -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Town <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="town"
+            [class.is-invalid]="isSubmitted && fVisit['town'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['town'].errors?.['required']">
+            Town is required
+          </div>
+        </div>
+
+        <!-- Street No -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Street No<span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="streetNo">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['streetNo'].errors?.['required']">
+            Street No is required
+          </div>
+        </div>
+
+        <!-- House No -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">House No<span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="houseNo">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['houseNo'].errors?.['required']">
+            House No is required
+          </div>
+        </div>
+
+        <!-- Latitude -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Latitude<span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="latitude"
+            [class.is-invalid]="isSubmitted && fVisit['latitude'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['latitude'].errors?.['required']">
+            Latitude is required
+          </div>
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['latitude'].errors?.['pattern']">
+            Invalid latitude format
+          </div>
+        </div>
+
+        <!-- Longitude -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Longitude<span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="longitude"
+            [class.is-invalid]="isSubmitted && fVisit['longitude'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['longitude'].errors?.['required']">
+            Longitude is required
+          </div>
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['longitude'].errors?.['pattern']">
+            Invalid longitude format
+          </div>
+        </div>
+
+        <!-- Contact No -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Contact No <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="contactNo" maxlength="10"
+            [class.is-invalid]="isSubmitted && fVisit['contactNo'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['contactNo'].errors?.['required']">
+            Contact number is required
+          </div>
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['contactNo'].errors?.['pattern']">
+            Invalid contact number
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-3">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input type="email" class="form-control" formControlName="email"
+            [class.is-invalid]="isSubmitted && fVisit['email'].errors">
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['email'].errors?.['required']">
+            Email is required
+          </div>
+          <div class="invalid-feedback" *ngIf="isSubmitted && fVisit['email'].errors?.['email']">
+            Invalid email format
+          </div>
+        </div>
+      </div>
+
+      <div class="text-end mt-3">
+        <button type="button" class="btn btn-secondary me-2" (click)="closeVisitModal()">Close</button>
+        <button type="submit" class="btn btn-lime-green">{{iseditModeVisit ? 'Update' : 'Add'}}</button>
+      </div>
+    </form>
+  </div>
+</ng-template>
+
+
+<!-- Delete Visit Details Modal -->
+<div class="modal fade" id="exampleModalDeleteVisit" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Delete Visit Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this visit record?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-lime-green" (click)="confirmDeleteVisit(deleteVisitID)">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ...existing code... -->

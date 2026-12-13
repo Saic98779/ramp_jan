@@ -1,0 +1,226 @@
+/* The assistant lives under <body>, outside the dashboard's .hud, so it carries the HUD theme variables itself. */
+:host {
+    --bg: #060b18;
+    --panel: rgba(13, 22, 45, 0.72);
+    --panel-solid: #0d162d;
+    --line: rgba(56, 189, 248, 0.18);
+    --line-strong: rgba(34, 211, 238, 0.55);
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --violet: #a78bfa;
+    --text: #e6edf7;
+    --text-2: #9fb0c8;
+    --text-3: #64748b;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    color-scheme: dark;
+}
+
+/* ---------- AI orb (spinning conic ring around a glowing core) ---------- */
+.ai-orb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #22d3ee, #6366f1, #c084fc, #f472b6, #22d3ee);
+    animation: orb-spin 4s linear infinite;
+    box-shadow: 0 0 24px rgba(99, 102, 241, 0.55), 0 0 48px rgba(34, 211, 238, 0.25);
+}
+.ai-orb::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #1e293b, #020617 70%);
+}
+.ai-orb span {
+    position: absolute;
+    inset: 30%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #e0f2fe, #22d3ee 45%, #6366f1 100%);
+    box-shadow: 0 0 14px #22d3ee;
+    animation: orb-pulse 1.8s ease-in-out infinite;
+}
+.ai-orb.small { width: 34px; height: 34px; }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-pulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.85; }
+    50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* ---------- Floating launcher ---------- */
+.ai-fab {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 1990;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 22px 9px 10px;
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(8, 47, 73, 0.95), rgba(49, 46, 129, 0.95));
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 12px 40px rgba(2, 6, 23, 0.6), 0 0 30px rgba(99, 102, 241, 0.45);
+    backdrop-filter: blur(10px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: fab-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.ai-fab:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 16px 48px rgba(2, 6, 23, 0.7), 0 0 44px rgba(34, 211, 238, 0.6);
+}
+.ai-fab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.fab-halo {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 2px solid rgba(34, 211, 238, 0.6);
+    animation: halo 2.4s ease-out infinite;
+    pointer-events: none;
+}
+.fab-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.fab-text strong { font-size: 0.95rem; letter-spacing: 0.02em; }
+.fab-text small { color: #a5b4fc; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+@keyframes halo {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.25, 1.6); opacity: 0; }
+}
+@keyframes fab-in {
+    from { transform: translateY(30px) scale(0.8); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+/* ---------- Full-screen window ---------- */
+.ai-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    visibility: hidden;
+    pointer-events: none;
+}
+.ai-overlay.open { visibility: visible; pointer-events: auto; }
+.ai-backdrop {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 20% 0%, rgba(34, 211, 238, 0.16), transparent 55%),
+        radial-gradient(ellipse at 90% 100%, rgba(168, 85, 247, 0.18), transparent 55%),
+        rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.ai-overlay.open .ai-backdrop { opacity: 1; }
+
+.ai-window {
+    position: absolute;
+    /* Full screen: covers the whole viewport, including the app's sidebar and header. */
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(34, 211, 238, 0.12), transparent 50%),
+        radial-gradient(ellipse at 90% 100%, rgba(168, 85, 247, 0.14), transparent 55%),
+        var(--bg);
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(1.02);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.ai-overlay.open .ai-window { opacity: 1; transform: none; }
+/* Faint grid behind the content, like the dashboard backdrop. */
+.ai-window::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(to bottom, #000, transparent 70%);
+}
+
+.ai-window-head::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #22d3ee, #6366f1, #f472b6);
+    box-shadow: 0 0 14px rgba(99, 102, 241, 0.8);
+}
+.ai-window-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(8, 47, 73, 0.55), rgba(30, 27, 75, 0.55));
+}
+.ai-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ai-brand h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff;
+}
+.ai-brand h1 span {
+    background: linear-gradient(90deg, #67e8f9, #a5b4fc, #f0abfc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.ai-brand p { margin: 2px 0 0; color: var(--text-2); font-size: 0.82rem; }
+.ai-window-tools { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+.kbd-hint { color: var(--text-3); font-size: 0.75rem; }
+kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 0.72rem;
+}
+.ai-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.ai-close:hover { color: #fff; border-color: #f472b6; box-shadow: 0 0 16px rgba(244, 114, 182, 0.5); transform: rotate(90deg); }
+
+.ai-window-body {
+    position: relative;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 26px 32px 40px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
+}
+
+@media (max-width: 767px) {
+    .ai-fab { right: 16px; bottom: 16px; padding-right: 16px; }
+    .fab-text small, .kbd-hint { display: none; }
+    .ai-window-body { padding: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-orb, .ai-orb span, .fab-halo, .ai-fab { animation: none; }
+    .ai-window, .ai-backdrop { transition: none; }
+}
