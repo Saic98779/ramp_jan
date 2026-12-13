@@ -9,8 +9,10 @@ const CHARS_PER_TICK = 2;
 const TICK_MS = 16;
 const COUNT_UP_MS = 900;
 
-/** Narration audio from the server, by text, so replaying an answer costs no second request. */
+/** Narration audio from the server, by chunk text, so replaying an answer costs no second request. */
 const audioCache = new Map<string, string>();
+/** Later narration chunks are batched up to this size; the first chunk is one sentence so playback starts quickly. */
+const SPEECH_CHUNK_CHARS = 400;
 
 /**
  * One answer, revealed in order: the narrative is typed out, then the figures count up,
@@ -94,7 +96,8 @@ export class InsightAnswerComponent implements OnChanges, OnDestroy {
   private timer?: any;
   private timeouts: any[] = [];
   private audio?: HTMLAudioElement;
-  private speechRequest?: Subscription;
+  private speechRequests: Subscription[] = [];
+  private speechRun = 0;
 
   constructor(private zone: NgZone, private cdr: ChangeDetectorRef, private http: HttpClient) { }
 
@@ -180,30 +183,51 @@ export class InsightAnswerComponent implements OnChanges, OnDestroy {
     this.timeouts = [];
   }
 
-  /** Natural voice from the server (OpenAI TTS); falls back to the browser's voice if that is unavailable. */
+  /**
+   * Natural voice from the server (OpenAI TTS); falls back to the browser's voice if that is unavailable.
+   * Synthesis time grows with text length, so the narration is split into chunks that are all requested at once
+   * and played in order: the first (one sentence) is ready in a second or two while the rest generate behind it.
+   */
   private speak(): void {
     if (!this.speechSupported) return;
     // Rupee sign and "Cr" read poorly; spell them out for the voice.
     const text = this.insight.lines.join(' ').replace(/₹\s?([\d.,]+)\s?Cr/g, '$1 crore rupees').replace(/₹/g, 'rupees ');
+    const chunks = splitForSpeech(text);
+    if (!chunks.length) return;
+    const run = ++this.speechRun;
     this.speaking = true;
-    const cached = audioCache.get(text);
-    if (cached) { this.play(cached, text); return; }
-    this.speechRequest = this.http.post(APIS.dashboard.aiSpeech, { text }, { responseType: 'blob' }).subscribe({
-      next: blob => {
-        const url = URL.createObjectURL(blob);
-        audioCache.set(text, url);
-        this.play(url, text);
-      },
-      error: () => this.speakWithBrowser(text)
+    const urls = chunks.map(chunk => this.fetchAudio(chunk));
+    urls.forEach(u => u.catch(() => undefined));   // failures are handled when that chunk's turn comes
+    this.playChunk(run, chunks, urls, 0);
+  }
+
+  private fetchAudio(chunk: string): Promise<string> {
+    const cached = audioCache.get(chunk);
+    if (cached) return Promise.resolve(cached);
+    return new Promise((resolve, reject) => {
+      this.speechRequests.push(this.http.post(APIS.dashboard.aiSpeech, { text: chunk }, { responseType: 'blob' }).subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          audioCache.set(chunk, url);
+          resolve(url);
+        },
+        error: reject
+      }));
     });
   }
 
-  private play(url: string, text: string): void {
-    const audio = new Audio(url);
-    this.audio = audio;
-    audio.onended = () => this.zone.run(() => { this.speaking = false; });
-    audio.onerror = () => this.speakWithBrowser(text);
-    audio.play().catch(() => this.zone.run(() => { this.speaking = false; }));
+  private playChunk(run: number, chunks: string[], urls: Promise<string>[], i: number): void {
+    if (run !== this.speechRun) return;
+    if (i >= chunks.length) { this.zone.run(() => { this.speaking = false; }); return; }
+    const fallback = () => { if (run === this.speechRun) this.speakWithBrowser(chunks.slice(i).join(' ')); };
+    urls[i].then(url => {
+      if (run !== this.speechRun) return;
+      const audio = new Audio(url);
+      this.audio = audio;
+      audio.onended = () => this.playChunk(run, chunks, urls, i + 1);
+      audio.onerror = fallback;
+      audio.play().catch(() => this.zone.run(() => { this.speaking = false; }));
+    }, fallback);
   }
 
   private speakWithBrowser(text: string): void {
@@ -222,7 +246,9 @@ export class InsightAnswerComponent implements OnChanges, OnDestroy {
   }
 
   private stopSpeech(): void {
-    this.speechRequest?.unsubscribe();
+    this.speechRun++;
+    this.speechRequests.forEach(r => r.unsubscribe());
+    this.speechRequests = [];
     if (this.audio) { this.audio.onended = this.audio.onerror = null; this.audio.pause(); this.audio = undefined; }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     this.speaking = false;
@@ -256,4 +282,17 @@ function pickFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice |
   };
   const ranked = english.map(v => ({ v, s: score(v) })).filter(x => x.s >= 0).sort((a, b) => a.s - b.s);
   return ranked[0]?.v || null;
+}
+
+/** First sentence alone, then whole sentences grouped up to SPEECH_CHUNK_CHARS. */
+function splitForSpeech(text: string): string[] {
+  const sentences = text.split(/(?<=[.!?])\s+/).map(t => t.trim()).filter(Boolean);
+  const chunks: string[] = sentences.length ? [sentences[0]] : [];
+  let current = '';
+  for (const sentence of sentences.slice(1)) {
+    if (current && current.length + sentence.length + 1 > SPEECH_CHUNK_CHARS) { chunks.push(current); current = ''; }
+    current = current ? `${current} ${sentence}` : sentence;
+  }
+  if (current) chunks.push(current);
+  return chunks;
 }

@@ -155,78 +155,6 @@
     font-size: 0.8rem;
 }
 
-/* ---------- Suggestion cards ---------- */
-.suggest-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 14px;
-    max-width: 1480px;
-    margin: 32px auto 0;
-}
-.suggest-card {
-    --tone: #22d3ee;
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    background: linear-gradient(160deg, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.55));
-    color: var(--text);
-    text-align: left;
-    cursor: pointer;
-    overflow: hidden;
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    animation: rise-in 0.45s ease both;
-}
-.suggest-card::after {
-    content: '';
-    position: absolute;
-    inset: auto -30% -60% auto;
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    background: var(--tone);
-    opacity: 0.08;
-    filter: blur(20px);
-    transition: opacity 0.22s ease;
-}
-.suggest-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--tone);
-    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.5), 0 0 22px color-mix(in srgb, var(--tone) 35%, transparent);
-}
-.suggest-card:hover::after { opacity: 0.22; }
-.suggest-card:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
-.suggest-icon {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--tone) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-    color: var(--tone);
-    font-size: 1.05rem;
-}
-.suggest-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
-.suggest-text strong { font-size: 0.93rem; color: #fff; }
-.suggest-text small { color: var(--text-2); font-size: 0.78rem; line-height: 1.35; }
-.suggest-go {
-    color: var(--text-3);
-    font-size: 0.8rem;
-    transition: transform 0.22s ease, color 0.22s ease;
-}
-.suggest-card:hover .suggest-go { color: var(--tone); transform: translateX(4px); }
-.tone-cyan { --tone: #22d3ee; }
-.tone-blue { --tone: #60a5fa; }
-.tone-violet { --tone: #a78bfa; }
-.tone-pink { --tone: #f472b6; }
-.tone-amber { --tone: #fbbf24; }
-.tone-emerald { --tone: #34d399; }
-
 .ai-footnote {
     margin: 26px auto 0;
     text-align: center;
@@ -235,7 +163,7 @@
 }
 .ai-footnote i { color: #34d399; margin-right: 4px; }
 
-/* ---------- Quick follow-ups ---------- */
+/* ---------- Recent questions ---------- */
 .quick-row {
     display: flex;
     gap: 8px;

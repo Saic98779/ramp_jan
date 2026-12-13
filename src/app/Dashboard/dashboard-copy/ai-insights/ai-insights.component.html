@@ -2,7 +2,7 @@
 <div class="ai-hero" *ngIf="!current && !busy">
     <div class="hero-orb" aria-hidden="true"><span></span></div>
     <h2>{{ greeting }}! What would you like to know about <span>RAMP Telangana</span>?</h2>
-    <p>Pick a question below or ask your own. Figures come from the monthly progress report and the RAMP portal.</p>
+    <p>Ask your question. Figures come from the monthly progress report and the RAMP portal.</p>
 </div>
 
 <!-- Ask bar -->
@@ -25,24 +25,6 @@
 <div class="ai-error" *ngIf="error" role="alert"><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
 <div class="ai-note" *ngIf="loading">Loading dashboard data…</div>
 
-<!-- Suggestion cards on the welcome screen -->
-<div class="suggest-grid" *ngIf="!current && !busy">
-    <button type="button" class="suggest-card" *ngFor="let s of suggestions; let i = index; trackBy: trackByTitle"
-            [ngClass]="'tone-' + s.tone" [style.animation-delay.ms]="i * 45" (click)="ask(s.question)">
-        <span class="suggest-icon"><i class="fas" [ngClass]="s.icon"></i></span>
-        <span class="suggest-text">
-            <strong>{{ s.title }}</strong>
-            <small>{{ s.hint }}</small>
-        </span>
-        <i class="fas fa-arrow-right suggest-go" aria-hidden="true"></i>
-    </button>
-</div>
-
-<!-- Quick follow-ups once a conversation has started -->
-<div class="quick-row" *ngIf="current || busy">
-    <button type="button" class="quick-chip" *ngFor="let s of suggestions; trackBy: trackByTitle" [disabled]="busy" (click)="ask(s.question)">
-        <i class="fas" [ngClass]="s.icon"></i> {{ s.title }}</button>
-</div>
 <div class="quick-row recent" *ngIf="history.length > 1">
     <span class="quick-label"><i class="fas fa-history"></i> Recent</span>
     <button type="button" class="quick-chip" *ngFor="let h of history.slice(1)" [disabled]="busy" (click)="ask(h)">{{ h }}</button>
