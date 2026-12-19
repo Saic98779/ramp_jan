@@ -1073,7 +1073,7 @@
                              <div *ngIf="isSubmitted && f['expenditureAmount'].invalid" class="invalid-feedback">
                                <span *ngIf="f['expenditureAmount'].errors?.['required']">Expenditure amount is required</span>
                                <span *ngIf="f['expenditureAmount'].errors?.['min']">Amount must be greater than 0</span>
-                               <span *ngIf="f['expenditureAmount'].errors?.['max']">Amount cannot exceed ₹5000</span>
+                               <span *ngIf="f['expenditureAmount'].errors?.['max']">Amount cannot exceed {{ f['expenditureAmount'].errors?.['max']?.max | commaSeperationIndia }}</span>
                              </div>
                            </div>
                          </div>
@@ -2555,7 +2555,7 @@
                  <div *ngIf="isSubmitted && fPayment['amount'].invalid" class="invalid-feedback" id="amountError">
                   <span *ngIf="fPayment['amount'].errors?.['required']">Amount is required</span>
                   <span *ngIf="fPayment['amount'].errors?.['min']">Amount must be positive</span>
-                  <span *ngIf="fPayment['amount'].errors?.['max']">Amount can not be exceed ₹5,000 </span>
+                  <span *ngIf="fPayment['amount'].errors?.['max']">Amount cannot exceed {{ fPayment['amount'].errors?.['max']?.max | commaSeperationIndia }}</span>
                 </div>
                </div>
              </div>
@@ -2842,7 +2842,7 @@
                <div *ngIf="isSubmitted && fTravel['amount'].invalid" class="invalid-feedback">
              <span *ngIf="fTravel['amount'].errors?.['required']">Amount is required</span>
              <span *ngIf="fTravel['amount'].errors?.['min']">Amount must be positive</span>
-             <span *ngIf="fTravel['amount'].errors?.['max']">Cash payments cannot exceed ₹5,000</span>
+             <span *ngIf="fTravel['amount'].errors?.['max']">Cash payments cannot exceed {{ fTravel['amount'].errors?.['max']?.max | commaSeperationIndia }}</span>
              </div>
               </div>
             </div>

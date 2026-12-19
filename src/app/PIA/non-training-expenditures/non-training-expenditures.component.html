@@ -841,7 +841,7 @@ aria-hidden="true">
                  <div *ngIf="isSubmitted && f['expenditureAmount'].errors" class="invalid-feedback">
                   <span *ngIf="f['expenditureAmount'].errors?.['required']">Amount is required</span>
                   <span *ngIf="f['expenditureAmount'].errors?.['min']">Amount must be greater than 0</span>
-                  <span *ngIf="f['expenditureAmount'].errors?.['max']">Amount cannot exceed ₹50,00,000</span>
+                  <span *ngIf="f['expenditureAmount'].errors?.['max']">Amount cannot exceed {{ f['expenditureAmount'].errors?.['max']?.max | commaSeperationIndia }}</span>
                 </div>
               </div>
             </div>
