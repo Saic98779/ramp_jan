@@ -1,12 +1,10 @@
 /*
  * Types for the AI Insights answers.
  *
- * Money and targets come from assets/data/ramp-insights.json, generated from the monthly MPR workbook
- * (tools/insights/extract_insights_data.py) and editable by hand. Program and participant counts come from
- * the dashboard's own data (programs counted from "Participants Added" onwards).
+ * Money and targets come from GET /dashboard/insights (stored in the dashboard_mpr_data DB table).
+ * Updated via PUT /dashboard/insights with the InsightData JSON payload.
+ * Program and participant counts come from the dashboard's own data (programs counted from "Participants Added" onwards).
  */
-
-export const INSIGHTS_DATA_URL = 'assets/data/ramp-insights.json';
 
 export type IndicatorKind = 'programs' | 'participants' | 'deliverable';
 

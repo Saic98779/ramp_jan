@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommonServiceService } from '@app/_services/common-service.service';
 import { APIS } from '@app/constants/constants';
@@ -6,7 +5,7 @@ import { DashboardFact, DashboardParticipantRow } from '../dashboard.models';
 import { AiCard } from './ai-chart-card.component';
 import { buildContext, runSpec, validateSpec } from './ai-chart.models';
 import { answer } from './insight-engine';
-import { Insight, InsightData, INSIGHTS_DATA_URL } from './insight.models';
+import { Insight, InsightData } from './insight.models';
 
 const MAX_QUERY = 500;
 const MAX_HISTORY = 8;
@@ -46,12 +45,12 @@ export class AiInsightsComponent implements OnInit, OnDestroy {
   private thinkTimers: any[] = [];
   private recognition: any;
 
-  constructor(private commonService: CommonServiceService, private http: HttpClient, private zone: NgZone) { }
+  constructor(private commonService: CommonServiceService, private zone: NgZone) { }
 
   ngOnInit(): void {
-    this.http.get<InsightData>(INSIGHTS_DATA_URL).subscribe({
-      next: d => this.data = d,
-      error: () => this.error = 'Could not load the MPR data file (assets/data/ramp-insights.json).'
+    this.commonService.getDataByUrl(APIS.dashboard.insights).subscribe({
+      next: (res: any) => this.data = res?.data as InsightData,
+      error: () => this.error = 'Could not load the MPR insights data from the server.'
     });
   }
 
