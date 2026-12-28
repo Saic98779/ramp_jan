@@ -1,3 +1,4 @@
+import { isUploadWithinSizeLimit } from '../../common_components/file-size.util';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -787,6 +788,7 @@ getPreliminaryData:any=[]
     uploadedFiles:any
   uploadedFilesFinance: any ;
   onFileSelected(event: any): void {
+    if (!isUploadWithinSizeLimit(event, this.toastrService, 'Bill invoice')) { return; }
     const file = event.target.files[0];
     if (file) {
       this.uploadedFilesFinance = file;
@@ -802,6 +804,7 @@ removeFile(): void {
    }
   uploadedSupportingDoc: any;
   onSupportingDocSelected(event: any): void {
+    if (!isUploadWithinSizeLimit(event, this.toastrService, 'Supporting document')) { return; }
     const file = event.target.files[0];
     if (file) {
       this.uploadedSupportingDoc = file;
@@ -1248,6 +1251,7 @@ removeFile(): void {
   
   // Update onFileSelectedPayment method
   onFileSelectedPayment(event: any): void {
+    if (!isUploadWithinSizeLimit(event, this.toastrService, 'Payment document')) { return; }
       const file = event.target.files[0];
       if (file) {
          this.uploadedFilesPayment = file;
@@ -1505,6 +1509,7 @@ removeFile(): void {
      }
    }
    onOrderUploadSelected(event: any): void {
+     if (!isUploadWithinSizeLimit(event, this.toastrService, 'Order document')) { return; }
      this.uploadedFilesVendor = '';
      const file = event.target.files[0];
      if (file) {
@@ -1831,6 +1836,7 @@ removeFile(): void {
          this.getDeatilOfTargets()
        } 
      onFileSelectedTravel(event: any): void {
+       if (!isUploadWithinSizeLimit(event, this.toastrService, 'Travel bill')) { return; }
        this.uploadedFiles = null;
        const file = event.target.files[0];
        if (file) {

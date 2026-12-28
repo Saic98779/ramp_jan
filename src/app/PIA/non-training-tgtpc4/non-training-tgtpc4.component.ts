@@ -1,3 +1,4 @@
+import { isUploadWithinSizeLimit } from '../../common_components/file-size.util';
 import { Component, OnInit, ViewChild } from '@angular/core';
  import { FormBuilder, FormGroup, Validators } from '@angular/forms';
  import { Router } from '@angular/router';
@@ -680,6 +681,7 @@ export class NonTrainingTgtpc4Component implements OnInit {
      uploadedFiles: any ;
    uploadedFilesFinance: any ;
   onFileSelected(event: any): void {
+    if (!isUploadWithinSizeLimit(event, this.toastrService, 'Bill invoice')) { return; }
     console.log('File selected event:', event);
     const file = event.target.files[0];
     if (file) {
@@ -1079,6 +1081,7 @@ removeFile(): void {
      
      // Update onFileSelectedPayment method
      onFileSelectedPayment(event: any): void {
+       if (!isUploadWithinSizeLimit(event, this.toastrService, 'Payment document')) { return; }
          const file = event.target.files[0];
          if (file) {
             this.uploadedFilesPayment = file;
@@ -1337,6 +1340,7 @@ removeFile(): void {
        this.getDeatilOfTargets()
      } 
    onFileSelectedTravel(event: any): void {
+     if (!isUploadWithinSizeLimit(event, this.toastrService, 'Travel bill')) { return; }
      this.uploadedFiles = null;
      const file = event.target.files[0];
      if (file) {
