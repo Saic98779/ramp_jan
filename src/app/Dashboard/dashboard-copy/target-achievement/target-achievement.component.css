@@ -1,0 +1,212 @@
+.ta-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.ta-kpi {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ta-kpi-label {
+  font-size: 11px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.ta-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.2;
+}
+
+.ta-kpi-sub {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.ta-kpi-pct {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.pct-green { color: #34d399; }
+.pct-amber { color: #fbbf24; }
+.pct-red   { color: #f87171; }
+
+.ta-section-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  padding-bottom: 10px;
+}
+
+.ta-section-tabs button {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 18px;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.ta-section-tabs button.on {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: #34d399;
+  color: #34d399;
+}
+
+.ta-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.ta-search {
+  flex: 1;
+  min-width: 200px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+  color: #f1f5f9;
+  font-size: 13px;
+  padding: 7px 12px;
+  outline: none;
+}
+
+.ta-search:focus { border-color: #22d3ee; }
+.ta-search::placeholder { color: #475569; }
+
+.ta-export-btn {
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 8px;
+  color: #34d399;
+  font-size: 12px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.ta-export-btn:hover { background: rgba(52, 211, 153, 0.18); }
+
+.ta-table-wrap {
+  overflow-x: auto;
+}
+
+.ta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.ta-table th {
+  background: rgba(15, 23, 42, 0.9);
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: 10px 10px;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.ta-table th:hover { color: #94a3b8; }
+.ta-table th.sorted { color: #22d3ee; }
+
+.ta-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ta-table tr:hover td { background: rgba(34, 211, 238, 0.04); }
+
+.ta-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ta-table .dim { color: #94a3b8; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.ta-table .bold { color: #f1f5f9; font-weight: 600; }
+
+.ta-pct-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.pct-green.ta-pct-badge { background: rgba(52, 211, 153, 0.12); }
+.pct-amber.ta-pct-badge { background: rgba(251, 191, 36, 0.12); }
+.pct-red.ta-pct-badge   { background: rgba(248, 113, 113, 0.12); }
+
+.ta-approved { color: #34d399; }
+.ta-rejected { color: #f87171; }
+.ta-needclar { color: #fbbf24; }
+
+.ta-pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.ta-pagination button {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+  min-width: 32px;
+  text-align: center;
+  transition: all .12s;
+}
+
+.ta-pagination button.on,
+.ta-pagination button:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.12);
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+.ta-pagination button:disabled { opacity: .4; cursor: default; }
+
+.ta-empty {
+  text-align: center;
+  padding: 48px 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.ta-loading {
+  text-align: center;
+  padding: 56px 0;
+  color: #22d3ee;
+  font-size: 14px;
+}

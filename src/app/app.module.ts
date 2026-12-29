@@ -42,6 +42,7 @@ import { ParticipantsSummaryComponent } from './Dashboard/dashboard-copy/partici
 import { ProgramsScheduleComponent } from './Dashboard/dashboard-copy/programs-schedule/programs-schedule.component';
 import { ExpenditureSummaryComponent } from './Dashboard/dashboard-copy/expenditure-summary/expenditure-summary.component';
 import { NonTrainingSummaryComponent } from './Dashboard/dashboard-copy/non-training-summary/non-training-summary.component';
+import { TargetAchievementComponent } from './Dashboard/dashboard-copy/target-achievement/target-achievement.component';
 import { AiInsightsComponent } from './Dashboard/dashboard-copy/ai-insights/ai-insights.component';
 import { AiChartCardComponent } from './Dashboard/dashboard-copy/ai-insights/ai-chart-card.component';
 import { AiAssistantComponent } from './Dashboard/dashboard-copy/ai-insights/ai-assistant.component';
@@ -201,6 +202,7 @@ import { Tgtpc10HandholdingComponent } from './PIA/tgtpc10-handholding/tgtpc10-h
         ProgramsScheduleComponent,
         ExpenditureSummaryComponent,
         NonTrainingSummaryComponent,
+        TargetAchievementComponent,
         AiInsightsComponent,
         AiChartCardComponent,
         AiAssistantComponent,

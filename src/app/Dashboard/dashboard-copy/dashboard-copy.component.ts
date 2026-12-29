@@ -51,7 +51,7 @@ export class DashboardCopyComponent implements OnInit, AfterViewInit, OnDestroy 
   dashboardTitle = 'Dashboard';
   userName = '';
 
-  view: 'overview' | 'agency' | 'participants' | 'schedule' | 'expenditure' | 'nonTraining' = 'overview';
+  view: 'overview' | 'agency' | 'participants' | 'schedule' | 'expenditure' | 'nonTraining' | 'targetAchievement' = 'overview';
 
   loading = false;
   error = '';

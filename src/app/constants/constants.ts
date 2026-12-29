@@ -269,6 +269,7 @@ tgtpc10: {
     getNonTrainigTargetsAchievementsNew: API_BASE_URL + '/non-training/targets/by-agency?year=',
     saveTrainingTargets: API_BASE_URL + '/training-target/save',
     saveNonTrainingTargets: API_BASE_URL + '/non-training/target/save',
+    expenditureSummary: API_BASE_URL + '/progress/monitoring/expenditure-summary',
   },
 
 

@@ -47,6 +47,8 @@
                         <i class="fas fa-rupee-sign"></i> Training expenditure</button>
                     <button type="button" role="tab" [attr.aria-selected]="view === 'nonTraining'" [class.on]="view === 'nonTraining'" (click)="view = 'nonTraining'">
                         <i class="fas fa-briefcase"></i> Non-training expenditure</button>
+                    <button type="button" role="tab" [attr.aria-selected]="view === 'targetAchievement'" [class.on]="view === 'targetAchievement'" (click)="view = 'targetAchievement'">
+                        <i class="fas fa-bullseye"></i> Target &amp; Achievement</button>
                 </div>
                 <button type="button" class="ai-launch" (click)="assistant.open()" title="Open RAMP AI Insights (Ctrl + K)">
                     <span class="ai-launch-orb" aria-hidden="true"></span> Ask RAMP AI
@@ -313,6 +315,11 @@
         <!-- Non-training expenditure page (loads its own spend and budget rows) -->
         <app-non-training-summary *ngIf="view === 'nonTraining'" [dateFrom]="dateFrom" [dateTo]="dateTo"
                                   [isAgencyUser]="isAgencyUser" [agencyId]="loginsessionDetails?.agencyId ?? null"></app-non-training-summary>
+
+        <!-- Target & Achievement: consolidated training + non-training targets vs actuals -->
+        <app-target-achievement *ngIf="view === 'targetAchievement'"
+                                [isAgencyUser]="isAgencyUser"
+                                [agencyId]="loginsessionDetails?.agencyId ?? null"></app-target-achievement>
 
         <!-- AI insights: charts generated from a question (spec from OpenAI via the backend, numbers from the loaded data) -->
     </section>

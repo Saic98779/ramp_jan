@@ -1,0 +1,232 @@
+<div class="panel">
+
+  <!-- Loading -->
+  <div class="ta-loading" *ngIf="loading">
+    <i class="fas fa-circle-notch fa-spin"></i> Loading target &amp; achievement data…
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- ── KPI Summary ─────────────────────────────────────────────────────── -->
+    <div class="ta-kpi-grid">
+
+      <div class="ta-kpi" style="border-top:2px solid #22d3ee">
+        <div class="ta-kpi-label"><i class="fas fa-bullseye"></i> Physical Target</div>
+        <div class="ta-kpi-value">{{ formatCount(totalPhysTarget) }}</div>
+        <div class="ta-kpi-sub">Training + Non-Training combined</div>
+      </div>
+
+      <div class="ta-kpi" style="border-top:2px solid #34d399">
+        <div class="ta-kpi-label"><i class="fas fa-users"></i> Physical Achievement</div>
+        <div class="ta-kpi-value">{{ formatCount(totalPhysAchievement) }}</div>
+        <div class="ta-kpi-pct" [class]="pctClass(physPct)">{{ physPct }}%</div>
+      </div>
+
+      <div class="ta-kpi" style="border-top:2px solid #fbbf24">
+        <div class="ta-kpi-label"><i class="fas fa-rupee-sign"></i> Financial Target</div>
+        <div class="ta-kpi-value" [title]="formatInr(totalFinTarget)">{{ compactInr(totalFinTarget) }}</div>
+        <div class="ta-kpi-sub">Budget allocated</div>
+      </div>
+
+      <div class="ta-kpi" style="border-top:2px solid #f472b6">
+        <div class="ta-kpi-label"><i class="fas fa-chart-line"></i> Financial Achievement</div>
+        <div class="ta-kpi-value" [title]="formatInr(totalFinAchievement)">{{ compactInr(totalFinAchievement) }}</div>
+        <div class="ta-kpi-pct" [class]="pctClass(finPct)">{{ finPct }}%</div>
+      </div>
+
+    </div>
+
+    <!-- ── Section tabs ───────────────────────────────────────────────────── -->
+    <div class="ta-section-tabs">
+      <button type="button" [class.on]="section === 'training'" (click)="section = 'training'">
+        <i class="fas fa-chalkboard-teacher"></i> Training &nbsp;<span class="badge">{{ trainingAll.length }}</span>
+      </button>
+      <button type="button" [class.on]="section === 'nonTraining'" (click)="section = 'nonTraining'">
+        <i class="fas fa-briefcase"></i> Non-Training &nbsp;<span class="badge">{{ nonTrainingAll.length }}</span>
+      </button>
+    </div>
+
+    <!-- ══════════════════════ TRAINING TABLE ════════════════════════════════ -->
+    <div *ngIf="section === 'training'">
+
+      <div class="ta-toolbar">
+        <input class="ta-search" type="text" placeholder="Search agency, activity or sub-activity…"
+               [(ngModel)]="tSearch" (ngModelChange)="onTSearchChange()">
+        <button class="ta-export-btn" (click)="exportTraining()" title="Export to Excel">
+          <i class="fas fa-file-excel"></i> Export
+        </button>
+      </div>
+
+      <div class="ta-table-wrap" *ngIf="tPaged.length; else tEmpty">
+        <table class="ta-table">
+          <thead>
+            <tr>
+              <th style="width:34px">#</th>
+              <th (click)="tSortBy('agencyName')" [class.sorted]="tSortKey==='agencyName'">
+                Agency <i class="fas" [class]="tSortIcon('agencyName')"></i></th>
+              <th (click)="tSortBy('activityName')" [class.sorted]="tSortKey==='activityName'">
+                Activity <i class="fas" [class]="tSortIcon('activityName')"></i></th>
+              <th (click)="tSortBy('subActivityName')" [class.sorted]="tSortKey==='subActivityName'">
+                Sub-Activity <i class="fas" [class]="tSortIcon('subActivityName')"></i></th>
+
+              <th class="num" (click)="tSortBy('physicalTarget')" [class.sorted]="tSortKey==='physicalTarget'"
+                  title="Physical Target">Phys. Target <i class="fas" [class]="tSortIcon('physicalTarget')"></i></th>
+              <th class="num" (click)="tSortBy('programs')" [class.sorted]="tSortKey==='programs'"
+                  title="Programs conducted">Programs <i class="fas" [class]="tSortIcon('programs')"></i></th>
+              <th class="num" (click)="tSortBy('participants')" [class.sorted]="tSortKey==='participants'"
+                  title="Participants trained">Participants <i class="fas" [class]="tSortIcon('participants')"></i></th>
+              <th class="num" title="Physical achievement %">Phys. %</th>
+
+              <th class="num" (click)="tSortBy('financialTarget')" [class.sorted]="tSortKey==='financialTarget'"
+                  title="Financial Target">Fin. Target <i class="fas" [class]="tSortIcon('financialTarget')"></i></th>
+              <th class="num ta-approved" (click)="tSortBy('approved')" [class.sorted]="tSortKey==='approved'">
+                Approved <i class="fas" [class]="tSortIcon('approved')"></i></th>
+              <th class="num ta-rejected" (click)="tSortBy('rejected')" [class.sorted]="tSortKey==='rejected'">
+                Rejected <i class="fas" [class]="tSortIcon('rejected')"></i></th>
+              <th class="num ta-needclar" (click)="tSortBy('needClarification')" [class.sorted]="tSortKey==='needClarification'">
+                Need Clarif. <i class="fas" [class]="tSortIcon('needClarification')"></i></th>
+              <th class="num" (click)="tSortBy('finTotal')" [class.sorted]="tSortKey==='finTotal'">
+                Total <i class="fas" [class]="tSortIcon('finTotal')"></i></th>
+              <th class="num" title="Financial achievement %">Fin. %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of tPaged; let i = index">
+              <td style="color:#475569">{{ tPage * pageSize + i + 1 }}</td>
+              <td class="dim bold">{{ r.agencyName }}</td>
+              <td class="dim">{{ r.activityName }}</td>
+              <td class="dim">{{ r.subActivityName }}</td>
+
+              <td class="num">{{ r.physicalTarget | number }}</td>
+              <td class="num">{{ r.physicalAchievement?.programCount != null ? (r.physicalAchievement!.programCount | number) : '—' }}</td>
+              <td class="num bold">{{ r.physicalAchievement?.participantCount | number }}</td>
+              <td class="num">
+                <span class="ta-pct-badge" [class]="pctClass(pct(r.physicalAchievement?.participantCount ?? 0, r.physicalTarget))">
+                  {{ pct(r.physicalAchievement?.participantCount ?? 0, r.physicalTarget) }}%
+                </span>
+              </td>
+
+              <td class="num" [title]="formatInr(r.financialTarget)">{{ compactInr(r.financialTarget) }}</td>
+              <td class="num ta-approved" [title]="formatInr(r.financialAchievement?.approved ?? 0)">{{ compactInr(r.financialAchievement?.approved ?? 0) }}</td>
+              <td class="num ta-rejected" [title]="formatInr(r.financialAchievement?.rejected ?? 0)">{{ compactInr(r.financialAchievement?.rejected ?? 0) }}</td>
+              <td class="num ta-needclar" [title]="formatInr(r.financialAchievement?.needClarification ?? 0)">{{ compactInr(r.financialAchievement?.needClarification ?? 0) }}</td>
+              <td class="num bold" [title]="formatInr(r.financialAchievement?.sumOfAllThree ?? 0)">{{ compactInr(r.financialAchievement?.sumOfAllThree ?? 0) }}</td>
+              <td class="num">
+                <span class="ta-pct-badge" [class]="pctClass(pct(r.financialAchievement?.sumOfAllThree ?? 0, r.financialTarget))">
+                  {{ pct(r.financialAchievement?.sumOfAllThree ?? 0, r.financialTarget) }}%
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #tEmpty>
+        <div class="ta-empty"><i class="fas fa-inbox"></i><br>No training data available.</div>
+      </ng-template>
+
+      <div class="ta-pagination" *ngIf="tPageCount > 1">
+        <button [disabled]="tPage === 0" (click)="tGoTo(0)"><i class="fas fa-angle-double-left"></i></button>
+        <button [disabled]="tPage === 0" (click)="tGoTo(tPage - 1)"><i class="fas fa-angle-left"></i></button>
+        <ng-container *ngFor="let p of range(tPageCount)">
+          <button *ngIf="p >= tPage - 2 && p <= tPage + 2" [class.on]="p === tPage" (click)="tGoTo(p)">{{ p + 1 }}</button>
+        </ng-container>
+        <button [disabled]="tPage === tPageCount - 1" (click)="tGoTo(tPage + 1)"><i class="fas fa-angle-right"></i></button>
+        <button [disabled]="tPage === tPageCount - 1" (click)="tGoTo(tPageCount - 1)"><i class="fas fa-angle-double-right"></i></button>
+        <span style="color:#475569;font-size:12px">Page {{ tPage + 1 }} / {{ tPageCount }}</span>
+      </div>
+
+    </div><!-- /training -->
+
+    <!-- ══════════════════════ NON-TRAINING TABLE ════════════════════════════ -->
+    <div *ngIf="section === 'nonTraining'">
+
+      <div class="ta-toolbar">
+        <input class="ta-search" type="text" placeholder="Search agency, activity or sub-activity…"
+               [(ngModel)]="ntSearch" (ngModelChange)="onNtSearchChange()">
+        <button class="ta-export-btn" (click)="exportNonTraining()" title="Export to Excel">
+          <i class="fas fa-file-excel"></i> Export
+        </button>
+      </div>
+
+      <div class="ta-table-wrap" *ngIf="ntPaged.length; else ntEmpty">
+        <table class="ta-table">
+          <thead>
+            <tr>
+              <th style="width:34px">#</th>
+              <th (click)="ntSortBy('agencyName')" [class.sorted]="ntSortKey==='agencyName'">
+                Agency <i class="fas" [class]="ntSortIcon('agencyName')"></i></th>
+              <th (click)="ntSortBy('activityName')" [class.sorted]="ntSortKey==='activityName'">
+                Activity <i class="fas" [class]="ntSortIcon('activityName')"></i></th>
+              <th (click)="ntSortBy('subActivityName')" [class.sorted]="ntSortKey==='subActivityName'">
+                Sub-Activity <i class="fas" [class]="ntSortIcon('subActivityName')"></i></th>
+
+              <th class="num" (click)="ntSortBy('physicalTarget')" [class.sorted]="ntSortKey==='physicalTarget'"
+                  title="Physical Target">Phys. Target <i class="fas" [class]="ntSortIcon('physicalTarget')"></i></th>
+              <th class="num" (click)="ntSortBy('participants')" [class.sorted]="ntSortKey==='participants'"
+                  title="Physical Achievement">Achievement <i class="fas" [class]="ntSortIcon('participants')"></i></th>
+              <th class="num" title="Physical achievement %">Phys. %</th>
+
+              <th class="num" (click)="ntSortBy('financialTarget')" [class.sorted]="ntSortKey==='financialTarget'"
+                  title="Financial Target">Fin. Target <i class="fas" [class]="ntSortIcon('financialTarget')"></i></th>
+              <th class="num ta-approved" (click)="ntSortBy('approved')" [class.sorted]="ntSortKey==='approved'">
+                Approved <i class="fas" [class]="ntSortIcon('approved')"></i></th>
+              <th class="num ta-rejected" (click)="ntSortBy('rejected')" [class.sorted]="ntSortKey==='rejected'">
+                Rejected <i class="fas" [class]="ntSortIcon('rejected')"></i></th>
+              <th class="num ta-needclar" (click)="ntSortBy('needClarification')" [class.sorted]="ntSortKey==='needClarification'">
+                Need Clarif. <i class="fas" [class]="ntSortIcon('needClarification')"></i></th>
+              <th class="num" (click)="ntSortBy('finTotal')" [class.sorted]="ntSortKey==='finTotal'">
+                Total <i class="fas" [class]="ntSortIcon('finTotal')"></i></th>
+              <th class="num" title="Financial achievement %">Fin. %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of ntPaged; let i = index">
+              <td style="color:#475569">{{ ntPage * pageSize + i + 1 }}</td>
+              <td class="dim bold">{{ r.agencyName }}</td>
+              <td class="dim">{{ r.activityName }}</td>
+              <td class="dim">{{ r.subActivityName }}</td>
+
+              <td class="num">{{ r.physicalTarget | number }}</td>
+              <td class="num bold">{{ r.physicalAchievement?.participantCount | number }}</td>
+              <td class="num">
+                <span class="ta-pct-badge" [class]="pctClass(pct(r.physicalAchievement?.participantCount ?? 0, r.physicalTarget))">
+                  {{ pct(r.physicalAchievement?.participantCount ?? 0, r.physicalTarget) }}%
+                </span>
+              </td>
+
+              <td class="num" [title]="formatInr(r.financialTarget)">{{ compactInr(r.financialTarget) }}</td>
+              <td class="num ta-approved" [title]="formatInr(r.financialAchievement?.approved ?? 0)">{{ compactInr(r.financialAchievement?.approved ?? 0) }}</td>
+              <td class="num ta-rejected" [title]="formatInr(r.financialAchievement?.rejected ?? 0)">{{ compactInr(r.financialAchievement?.rejected ?? 0) }}</td>
+              <td class="num ta-needclar" [title]="formatInr(r.financialAchievement?.needClarification ?? 0)">{{ compactInr(r.financialAchievement?.needClarification ?? 0) }}</td>
+              <td class="num bold" [title]="formatInr(r.financialAchievement?.sumOfAllThree ?? 0)">{{ compactInr(r.financialAchievement?.sumOfAllThree ?? 0) }}</td>
+              <td class="num">
+                <span class="ta-pct-badge" [class]="pctClass(pct(r.financialAchievement?.sumOfAllThree ?? 0, r.financialTarget))">
+                  {{ pct(r.financialAchievement?.sumOfAllThree ?? 0, r.financialTarget) }}%
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #ntEmpty>
+        <div class="ta-empty"><i class="fas fa-inbox"></i><br>No non-training data available.</div>
+      </ng-template>
+
+      <div class="ta-pagination" *ngIf="ntPageCount > 1">
+        <button [disabled]="ntPage === 0" (click)="ntGoTo(0)"><i class="fas fa-angle-double-left"></i></button>
+        <button [disabled]="ntPage === 0" (click)="ntGoTo(ntPage - 1)"><i class="fas fa-angle-left"></i></button>
+        <ng-container *ngFor="let p of range(ntPageCount)">
+          <button *ngIf="p >= ntPage - 2 && p <= ntPage + 2" [class.on]="p === ntPage" (click)="ntGoTo(p)">{{ p + 1 }}</button>
+        </ng-container>
+        <button [disabled]="ntPage === ntPageCount - 1" (click)="ntGoTo(ntPage + 1)"><i class="fas fa-angle-right"></i></button>
+        <button [disabled]="ntPage === ntPageCount - 1" (click)="ntGoTo(ntPageCount - 1)"><i class="fas fa-angle-double-right"></i></button>
+        <span style="color:#475569;font-size:12px">Page {{ ntPage + 1 }} / {{ ntPageCount }}</span>
+      </div>
+
+    </div><!-- /non-training -->
+
+  </ng-container>
+
+</div>
