@@ -1,5 +1,5 @@
 .table-scroll-container {
-  max-height: 250px; /* You can adjust this height */
+  max-height: 480px; /* Increased to use available vertical space below the table */
   overflow-y: auto;
   position: relative;
 }
@@ -8,4 +8,182 @@
   position: sticky;
   top: 0;
   z-index: 1; /* Ensures the header stays on top of the scrolling content */
+}
+/* Action buttons styling */
+.table td.text-center {
+  white-space: nowrap;
+}
+
+.table .btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  min-width: 32px;
+}
+
+/* Ensure buttons stay in one line */
+td.text-center .btn {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Add spacing between action buttons */
+td.text-center .btn + .btn {
+  margin-left: 0.25rem;
+}
+
+/* For better alignment in action columns */
+td.text-center {
+  vertical-align: middle !important;
+}
+
+/* Prevent text wrapping in table cells */
+.table-bordered td {
+  white-space: nowrap;
+}
+
+/* Allow wrapping only for specific columns like details */
+.table-bordered td:not(.text-center) {
+  white-space: normal;
+}
+
+/* 
+.dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-card {
+  background: white;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  border: 1px solid #e5e7eb;
+}
+
+.dashboard-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.physical-icon {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.achievement-icon {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  color: white;
+}
+
+.financial-icon {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+}
+
+.success-icon {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.dashboard-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 0.375rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.dashboard-value.success {
+  color: #10b981;
+}
+
+.dashboard-select,
+.dashboard-input {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.dashboard-select:focus,
+.dashboard-input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+@media (max-width: 768px) {
+  .dashboard-metrics {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .dashboard-value {
+    font-size: 1.125rem;
+  }
+}
+
+/* Custom light-themed tooltip for long-text table cells */
+.cell-tooltip-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.cell-tooltip-wrap .cell-tooltip {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: normal;
+  width: max-content;
+  max-width: 360px;
+  z-index: 1000;
+  pointer-events: none;
+  transition: opacity 120ms ease-in-out;
+}
+.cell-tooltip-wrap:hover .cell-tooltip,
+.cell-tooltip-wrap:focus-within .cell-tooltip {
+  visibility: visible;
+  opacity: 1;
 }

@@ -98,6 +98,8 @@ export class BulkExpenditureComponent implements OnInit {
         this.BulkExpenditureForm.get('ifscCode')?.updateValueAndValidity();
          this.BulkExpenditureForm.get('checkNo')?.updateValueAndValidity();
         this.BulkExpenditureForm.get('checkDate')?.updateValueAndValidity();
+        this.BulkExpenditureForm.get('unitCost')?.setValidators([Validators.required, Validators.min(0), Validators.max(5000)]);
+        this.BulkExpenditureForm.get('unitCost')?.updateValueAndValidity();
       }
       else if(val=='BANK_TRANSFER'){
         this.BulkExpenditureForm.get('bankName')?.setValidators([Validators.required]);
@@ -118,6 +120,8 @@ export class BulkExpenditureComponent implements OnInit {
         this.BulkExpenditureForm.get('ifscCode')?.updateValueAndValidity();
          this.BulkExpenditureForm.get('checkNo')?.updateValueAndValidity();
         this.BulkExpenditureForm.get('checkDate')?.updateValueAndValidity();
+        this.BulkExpenditureForm.get('unitCost')?.setValidators([Validators.required, Validators.min(0)]);
+        this.BulkExpenditureForm.get('unitCost')?.updateValueAndValidity();
       }
       else if(val=='UPI'){
         this.BulkExpenditureForm.get('bankName')?.setValidators(null);
@@ -138,6 +142,8 @@ export class BulkExpenditureComponent implements OnInit {
         this.BulkExpenditureForm.get('ifscCode')?.updateValueAndValidity();
          this.BulkExpenditureForm.get('checkNo')?.updateValueAndValidity();
         this.BulkExpenditureForm.get('checkDate')?.updateValueAndValidity();
+        this.BulkExpenditureForm.get('unitCost')?.setValidators([Validators.required, Validators.min(0)]);
+        this.BulkExpenditureForm.get('unitCost')?.updateValueAndValidity();
       }
        else if(val=='CHEQUE'){
         this.BulkExpenditureForm.get('bankName')?.setValidators(null);
@@ -158,6 +164,8 @@ export class BulkExpenditureComponent implements OnInit {
         this.BulkExpenditureForm.get('checkNo')?.updateValueAndValidity();
         this.BulkExpenditureForm.get('checkDate')?.updateValueAndValidity();
         this.BulkExpenditureForm.get('ifscCode')?.updateValueAndValidity();
+        this.BulkExpenditureForm.get('unitCost')?.setValidators([Validators.required, Validators.min(0)]);
+        this.BulkExpenditureForm.get('unitCost')?.updateValueAndValidity();
       }
     }
     closeModal(): void {
@@ -179,7 +187,7 @@ export class BulkExpenditureComponent implements OnInit {
     //   this.sessionForm.patchValue({ uploaFiles: file });
     // }
     const input = event.target as HTMLInputElement;
-    const maxSize = 500 * 1024; // 50KB
+    const maxSize = 1 * 1024 * 1024; // 1MB
     let urlsList: any = [];
 
     if (input.files) {
@@ -191,7 +199,7 @@ export class BulkExpenditureComponent implements OnInit {
         // this.toastrService.error('Invalid file type selected. Only images, and pdf files are allowed.', 'File Upload Error');
       }
       else if (fileSize > maxSize) {
-        this.fileErrors = `File size exceeds the maximum limit of 500KB.`;
+        this.fileErrors = `File size exceeds the maximum limit of 1MB.`;
         return;
     }
       for (let i = 0; i < validFiles.length; i++) {
@@ -395,6 +403,14 @@ getExpenseIdByName(expenseName: string): number | undefined {
       // open mode
       isEdit:any=false
   Expenditureid:any=''
+  selectedTxnItem: any = null;
+  openTransactionsModal(item: any): void {
+    this.selectedTxnItem = item;
+    const el = document.getElementById('transactionsModal');
+    if (!el) return;
+    const modal = new bootstrap.Modal(el);
+    modal.show();
+  }
   OpenModal(type:any,item?:any):any{
     this.fileErrors='';  
     const modal1 = new bootstrap.Modal(document.getElementById('bulkModal'));

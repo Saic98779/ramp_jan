@@ -54,14 +54,32 @@
             </div>
           </div>
           <div class="card-body mb-3">
-            <button class="btn btn-secondary mb-3" type="button" (click)="goBack()">
+                <nav>
+            <div class="nav nav-tabs mb-3 d-flex justify-content-between align-items-center" id="nav-tab" role="tablist">
+              <div class="d-flex">
+                <button [ngClass]="{ 'active':activeTab==='nav-twos'}" (click)="onTabChange('nav-twos')"
+                  class="nav-link active text-primary fw-600" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-twos" type="button"
+                  role="tab" aria-controls="nav-home" aria-selected="true">Training Targets Vs Achivements</button>
+                <button [ngClass]="{ 'active':activeTab==='nav-ones'}" (click)="onTabChange('nav-ones')"
+                  class="nav-link active text-primary fw-600 ms-2" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-ones" type="button"
+                  role="tab" aria-controls="nav-home" aria-selected="true">Non Training Targets Vs Achivements</button>
+              </div>
+               <button class="btn btn-secondary mb-3" type="button" (click)="goBack()">
               <i class="bi bi-arrow-left"></i> Back
             </button>
+            </div>
+          </nav>
+          <div class="tab-content border bg-light" id="nav-tabContent">
+             <div class="tab-pane fade active show mb-3" id="nav-twos" role="tabpanel" aria-labelledby="nav-home-tab"
+              [ngClass]="{ 'active':activeTab==='nav-twos'}" *ngIf="activeTab==='nav-twos'">
+             <div class="m-3">
+                <div class="card-body mb-3">
+          
             <h6 class="fw-bold mb-3">Training Targets Vs Achivements</h6>
             <!--  id=view-physical-table  -->
             <div class="table-container">
               <table  class="table table-bordered table-striped nowrap w-100 fsize-10">
-                <thead class="bg-lime-green text-white">
+                <thead class="bg-lime-green">
                   <tr>
                     <th class="text-center sticky-col-1" rowspan="4">Activity Name</th>
                     <th class="text-center sticky-col-2" rowspan="4">Sub Activity Name</th>
@@ -97,24 +115,24 @@
                       <td class="sticky-col-2">{{item?.subActivityName}}</td>
                       <td>{{item?.totalTarget}}</td>
                       <td>{{item?.totalAchieved}}</td>
-                      <td>{{item?.totalFinancialTarget}}</td>
-                      <td>{{item?.totalFinancialAchieved}}</td>
+                      <td>{{item?.totalFinancialTarget | commaSeperationIndia}}</td>
+                      <td>{{item?.totalFinancialAchieved | commaSeperationIndia}}</td>
                       <td>{{item?.trainingTargetQ1}}</td>
                       <td>{{item?.achievedQ1}}</td>
-                      <td>{{item?.financialTargetQ1}}</td>
-                      <td>{{item?.financialAchievedQ1}}</td>
+                      <td>{{item?.financialTargetQ1 | commaSeperationIndia}}</td>
+                      <td>{{item?.financialAchievedQ1 | commaSeperationIndia}}</td>
                       <td>{{item?.trainingTargetQ2}}</td>
                       <td>{{item?.achievedQ2}}</td>
-                      <td>{{item?.financialTargetQ2}}</td>
-                      <td>{{item?.financialAchievedQ2}}</td>
+                      <td>{{item?.financialTargetQ2 | commaSeperationIndia}}</td>
+                      <td>{{item?.financialAchievedQ2 | commaSeperationIndia}}</td>
                       <td>{{item?.trainingTargetQ3}}</td>
                       <td>{{item?.achievedQ3}}</td>
-                      <td>{{item?.financialTargetQ3}}</td>
-                      <td>{{item?.financialAchievedQ3}}</td>
+                      <td>{{item?.financialTargetQ3 | commaSeperationIndia}}</td>
+                      <td>{{item?.financialAchievedQ3 | commaSeperationIndia}}</td>
                       <td>{{item?.trainingTargetQ4}}</td>
                       <td>{{item?.achievedQ4}}</td>
-                      <td>{{item?.financialTargetQ4}}</td>
-                      <td>{{item?.financialAchievedQ4}}</td>
+                      <td>{{item?.financialTargetQ4 | commaSeperationIndia}}</td>
+                      <td>{{item?.financialAchievedQ4 | commaSeperationIndia}}</td>
                     </tr>
                   </tbody>
                   <tbody *ngIf="!tableList?.length">
@@ -128,12 +146,19 @@
             
         
           </div>
-          <div class="card-body">
+             </div>
+
+            </div>
+           
+            <div class="tab-pane fade active show mb-3" id="nav-ones" role="tabpanel" aria-labelledby="nav-home-tab"
+              [ngClass]="{ 'active':activeTab==='nav-ones'}" *ngIf="activeTab==='nav-ones'">
+            <div class="m-3">
+                <div class="card-body">
             <h6 class="fw-bold mb-3">Non Training Targets Vs Achivements</h6>
             <!--  id=view-physical-table  -->
             <div class="table-container" >
               <table  class="table table-bordered table-striped nowrap w-100 fsize-10">
-                <thead class="bg-lime-green text-white">
+                <thead class="bg-lime-green">
                   <tr>
                     <th class="text-center sticky-col-1" rowspan="4">Activity Name</th>
                     <th class="text-center sticky-col-2" rowspan="4">Sub Activity Name</th>
@@ -169,24 +194,24 @@
                     <td class="sticky-col-2">{{item?.subActivityName}}</td>
                     <td>{{item?.totalTarget}}</td>
                     <td>{{item?.totalAchieved}}</td>
-                    <td>{{item?.totalFinancialTarget}}</td>
-                    <td>{{item?.totalFinancialAchieved}}</td>
+                    <td>{{item?.totalFinancialTarget | commaSeperationIndia}}</td>
+                    <td>{{item?.totalFinancialAchieved | commaSeperationIndia}}</td>
                     <td>{{item?.trainingTargetQ1}}</td>
-                    <td>{{item?.achievedQ1}}</td>
-                    <td>{{item?.financialTargetQ1}}</td>
-                    <td>{{item?.financialAchievedQ1}}</td>
+                    <td>{{item?.achievedQ1 }}</td>
+                    <td>{{item?.financialTargetQ1 | commaSeperationIndia}}</td>
+                    <td>{{item?.financialAchievedQ1 | commaSeperationIndia}}</td>
                     <td>{{item?.trainingTargetQ2}}</td>
-                    <td>{{item?.achievedQ2}}</td>
-                    <td>{{item?.financialTargetQ2}}</td>
-                    <td>{{item?.financialAchievedQ2}}</td>
+                    <td>{{item?.achievedQ2 }}</td>
+                    <td>{{item?.financialTargetQ2 | commaSeperationIndia}}</td>
+                    <td>{{item?.financialAchievedQ2 | commaSeperationIndia}}</td>
                     <td>{{item?.trainingTargetQ3}}</td>
                     <td>{{item?.achievedQ3}}</td>
-                    <td>{{item?.financialTargetQ3}}</td>
-                    <td>{{item?.financialAchievedQ3}}</td>
+                    <td>{{item?.financialTargetQ3 | commaSeperationIndia}}</td>
+                    <td>{{item?.financialAchievedQ3 | commaSeperationIndia}}</td>
                     <td>{{item?.trainingTargetQ4}}</td>
                     <td>{{item?.achievedQ4}}</td>
-                    <td>{{item?.financialTargetQ4}}</td>
-                    <td>{{item?.financialAchievedQ4}}</td>
+                    <td>{{item?.financialTargetQ4 | commaSeperationIndia}}</td>
+                    <td>{{item?.financialAchievedQ4 | commaSeperationIndia}}</td>
                     <!-- <ng-container *ngFor="let list of this.tableheaderList; let i = index;">
                       <ng-container *ngIf="getYearData(item, list) as yearData">
                         <td>{{yearData.total || 0}}</td>
@@ -220,6 +245,15 @@
             
         
           </div>
+           
+            </div>
+
+            </div>
+          </div>
+
+          </div>
+          
+         
         </div>
       </div>
     </section>

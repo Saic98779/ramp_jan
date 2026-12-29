@@ -8,6 +8,7 @@ import 'datatables.net-buttons-dt';
 import 'datatables.net-responsive-dt';
 declare var $: any;
 import { LoaderService } from '@app/common_components/loader-service.service';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-view-program-agencies',
@@ -165,11 +166,19 @@ onDateRangeChange() {
       data: 'endDate',
       title: 'End Date'
   },
-    { 
-        data: 'startTime',
-        title: 'In Time',
-        className: 'text-center'
-    },
+  { 
+      data: 'programTitle',
+      title: 'Title Of Program'
+  },
+  { 
+      data: 'status',
+      title: 'Status',
+  },
+    // { 
+    //     data: 'startTime',
+    //     title: 'In Time',
+    //     className: 'text-center'
+    // },
     // { 
     //     data: 'endTime',
     //     title: 'Out Time',
@@ -183,32 +192,13 @@ onDateRangeChange() {
         return data ? data : '';
       }
   },
-  { 
-    title: 'District',
-    orderable: false ,
-    render: function(data, type, row, meta:any) {
-      // console.log(data,meta,type, row)
-        return row?.district ? row?.district : '-';   
-    },
-    className: 'dt-center'
-},
     { 
-      data: 'programType',
-      title: 'Budget Head'
-  },
-      { 
         data: 'agencyName',
         orderable: false,
         title: 'Agency Name'
     },
-    { 
-      data: 'programTitle',
-      title: 'Title Of Program'
-  },
-    { 
-      data: 'status',
-      title: 'Status',
-  },
+    
+    
         { 
             data: 'activityName',
             orderable: false,
@@ -222,6 +212,16 @@ onDateRangeChange() {
             return data ? data : '';
           }
       },
+  { 
+    title: 'District',
+    orderable: false ,
+    render: function(data, type, row, meta:any) {
+      // console.log(data,meta,type, row)
+        return row?.district ? row?.district : '-';   
+    },
+    className: 'dt-center'
+},
+   
        
       
       
@@ -233,6 +233,11 @@ onDateRangeChange() {
             data: 'spocContactNo',
             title: 'SPOC Contact No.'
         },
+  //        { 
+  //     data: 'programType',
+  //     title: 'Budget Head'
+  // },
+    
         // { 
         //   data: null,
         //   title: 'Edit / Delete',
@@ -528,4 +533,136 @@ onDateRangeChange() {
       link.remove();
       this.loader.hide();
     }
+
+    // ---------- Download the currently-selected status tab as Excel ----------
+    isStatusDownloadLoading: boolean = false;
+    private readonly statusTabLabels: Record<string, string> = {
+      programsScheduled: 'Scheduled',
+      programsOverdue: 'Overdue',
+      programsYetToBegin: 'Yet to Begin',
+      programsInProcess: 'In Progress',
+      programsCompletedDataPending: 'Completed Data Pending',
+      programExpenditureUpdated: 'Expenditure Updated',
+      programExpenditureApproved: 'Expenditure Verified'
+    };
+    get statusDownloadLabel(): string {
+      const key = this.StatusData || 'programsScheduled';
+      return this.statusTabLabels[key] || 'Programs';
+    }
+    private formatDateDDMMYYYY(d: any): string {
+      if (!d || Object.prototype.toString.call(d) !== '[object Date]' || isNaN(d.getTime())) return '';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}-${month}-${year}`;
+    }
+    downloadStatusTab(): void {
+      const agency = this.selectedAgencyId !== undefined && this.selectedAgencyId !== null && this.selectedAgencyId !== ''
+        ? this.selectedAgencyId
+        : this.agencyId;
+      if (agency === undefined || agency === null || agency === '') {
+        this.toastrService.info('Please select an agency first.');
+        return;
+      }
+      const status = this.StatusData || 'programsScheduled';
+      const fromDate = this.formatDateDDMMYYYY(this.dateRange?.start);
+      const toDate = this.formatDateDDMMYYYY(this.dateRange?.end);
+      const base = `${APIS.programCreation.getProgramsListByAgencyByStatusDetails}${agency}?status=${status}`;
+      const dateParams = (fromDate ? `&fromDate=${fromDate}` : '') + (toDate ? `&toDate=${toDate}` : '');
+      // Step 1: tiny probe to learn totalElements, so step 2 only fetches what
+      // actually exists (admin's "All Agencies" view can be 8-9 MB / ~70s
+      // otherwise and users give up before the request returns).
+      this.isStatusDownloadLoading = true;
+      this.loader?.show?.('Preparing download…');
+      this._commonService.getDataByUrl(`${base}&page=0&size=1${dateParams}`).subscribe({
+        next: (probe: any) => {
+          const total = Number(probe?.totalElements) || (Array.isArray(probe?.data) ? probe.data.length : 0);
+          if (!total) {
+            this.isStatusDownloadLoading = false;
+            this.loader?.hide?.();
+            this.toastrService.info('No records to download for this tab.');
+            return;
+          }
+          this.loader?.show?.(`Downloading ${total} rows…`);
+          this._commonService.getDataByUrl(`${base}&page=0&size=${total}${dateParams}`).subscribe({
+            next: (res: any) => {
+              this.isStatusDownloadLoading = false;
+              this.loader?.hide?.();
+              const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+              if (!rows.length) {
+                this.toastrService.info('No records to download for this tab.');
+                return;
+              }
+              this.exportRowsAsXlsx(rows, `Programs_${this.statusDownloadLabel.replace(/\s+/g, '_')}.xlsx`);
+            },
+            error: (err: any) => {
+              this.isStatusDownloadLoading = false;
+              this.loader?.hide?.();
+              this.toastrService.error(err?.message || err?.error?.message || 'Failed to download programs.');
+            }
+          });
+        },
+        error: (err: any) => {
+          this.isStatusDownloadLoading = false;
+          this.loader?.hide?.();
+          this.toastrService.error(err?.message || err?.error?.message || 'Failed to download programs.');
+        }
+      });
+    }
+    private exportRowsAsXlsx(rows: any[], fileName: string): void {
+      // Column order + headers mirror the on-screen DataTable.
+      const columns: { header: string; key: string }[] = [
+        { header: 'Start Date', key: 'startDate' },
+        { header: 'End Date', key: 'endDate' },
+        { header: 'Title Of Program', key: 'programTitle' },
+        { header: 'Status', key: 'status' },
+        { header: 'Program Location', key: 'programLocationName' },
+        { header: 'Agency Name', key: 'agencyName' },
+        { header: 'Type Of Activity', key: 'activityName' },
+        { header: 'Sub Activity', key: 'subActivityName' },
+        { header: 'District', key: 'district' },
+        { header: 'SPOC Name', key: 'spocName' },
+        { header: 'SPOC Contact No.', key: 'spocContactNo' }
+      ];
+      const header = ['S.No', ...columns.map(c => c.header)];
+      const body = rows.map((row, i) => [
+        i + 1,
+        ...columns.map(c => (row?.[c.key] === null || row?.[c.key] === undefined) ? '' : row[c.key])
+      ]);
+      const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, 'Programs');
+      XLSX.writeFile(workbook, fileName);
+    }
   }
+
+
+  //  <tr *ngFor="let item of tableList; let i = index">
+
+  //                                   <td>{{ i + 1 }}</td>
+  //                                   <td *ngIf="loginsessionDetails?.userRole == 'AGENCY_MANAGER' || loginsessionDetails?.userRole == 'AGENCY_EXECUTOR'
+  //                                   || loginsessionDetails?.userRole == 'ADMIN'">
+  //                                       <!-- (click)="sessionDetails(item)" data-bs-toggle="modal" data-bs-target="#viewModal" -->
+  //                                       <button type="button" class="btn btn-default btn-sm text-lime-green"
+  //                                           title="Sessions" data-bs-toggle="modal" data-bs-target="#viewModal"
+  //                                           (click)="sessionDetails(item)" title="View"><span
+  //                                               class="bi bi-eye"></span></button>
+  //                                       <!-- <button type="button" class="btn btn-default btn-sm text-primary mx-2" title="Edit" (click)="editProgram(item)"><span class="bi bi-pencil"></span></button> -->
+  //                                       <!-- <button type="button" class="btn btn-default btn-sm text-danger" title="Delete"><span class="bi bi-trash"></span></button> -->
+  //                                   </td>
+  //                                   <td>{{ item.status }}</td>
+  //                                   <td>{{ item.activityName }}</td>
+  //                                   <td>{{ item.subActivityName }}</td>
+  //                                   <td>{{ item.programType }}</td>
+  //                                   <!-- <td>{{ item.programDetails }}</td> -->
+  //                                   <td>{{ item.programTitle }}</td>
+  //                                   <!-- <td>{{ item.noOfDays }}</td> -->
+  //                                   <td>{{ item.startDate }}</td>
+  //                                   <td>{{ item.endDate }}</td>
+  //                                   <td class="text-center">{{ item.startTime }}</td>
+  //                                   <!-- <td class="text-center">{{ item.endTime }}</td> -->
+  //                                   <td>{{ item.spocName }}</td>
+  //                                   <td>{{ item.spocContactNo }}</td>
+  //                                   <td>{{ item.programLocationName }}</td>
+                                    
+  //                               </tr>

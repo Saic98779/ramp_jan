@@ -6,27 +6,54 @@
               <div class="row"> 
                <h6 class="fw-bold mb-3">Add MoMSME Report Data By monthly </h6>
             </div>
-            <div class="row align-items-center mb-2">
-              <div class="col-12 col-sm-12 col-md-4 col-lg-3">
+            <div class="row align-items-center mb-2 mt-2">
+              <div class="col-12 col-sm-12 col-md-4 col-lg-2">
                 <!-- <h6 class="fw-600 mb-2 mb-sm-2 mb-md-0">Quarterly Progress Monitoring</h6> -->
             
               </div>
-              <div class="col-12 col-sm-5 col-md-4 col-lg-3">
+              <div class="col-12 col-sm-5 col-md-4 col-lg-2">
                 
                <mat-form-field appearance="outline" class="w-100">
                             <mat-label>List Of Intervention</mat-label>
-                                <mat-select [(ngModel)]="selectedAgencyId" (selectionChange)="GetProgramsByAgency($any($event).value)">
+                                <mat-select [(ngModel)]="selectedInterventionId" (selectionChange)="GetCompoentsBasedIntervention($any($event).value)">
                                 <mat-select-filter [array]="agencyList"  (filteredReturn)="agencyListFiltered = $event">
                                 </mat-select-filter>
                                 <!-- <mat-option value="-1" >All Agencies</mat-option> -->
-                                <mat-option *ngFor="let list of agencyListFiltered" [value]="list.moMSMEActivityId">
-                                {{ list.intervention }}
+                                <mat-option *ngFor="let list of agencyListFiltered" [value]="list">
+                                {{ list }}
                                 </mat-option>
                             </mat-select>
                             </mat-form-field>
               </div>
-           
-              <div class="col-12 col-sm-5 col-md-4 col-lg-3">
+               <div class="col-12 col-sm-5 col-md-4 col-lg-2">
+                
+               <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Components</mat-label>
+                                <mat-select [(ngModel)]="selectedComponent" (selectionChange)="GetActivitiessBasedComponent($any($event).value)">
+                                <mat-select-filter [array]="compoentData"  (filteredReturn)="filteredComponentList = $event">
+                                </mat-select-filter>
+                                <!-- <mat-option value="-1" >All Agencies</mat-option> -->
+                                <mat-option *ngFor="let list of filteredComponentList" [value]="list">
+                                {{ list }}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+              </div>
+               <div class="col-12 col-sm-5 col-md-4 col-lg-2">
+                
+               <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>List Of Activities</mat-label>
+                                <mat-select [(ngModel)]="selectedAgencyId" (selectionChange)="GetProgramsByAgency($any($event).value)">
+                                <mat-select-filter [array]="ActivitiesData"  (filteredReturn)="fiteredActivitiesList = $event" [displayMember]="'activity'">
+                                </mat-select-filter>
+                                <!-- <mat-option value="-1" >All Agencies</mat-option> -->
+                                <mat-option *ngFor="let list of fiteredActivitiesList" [value]="list.moMSMEActivityId">
+                                {{ list.activity }}
+                                </mat-option>
+                            </mat-select>
+                            </mat-form-field>
+              </div>
+              <div class="col-12 col-sm-5 col-md-4 col-lg-2">
             
                 <mat-form-field appearance="outline" class="w-100">
                             <mat-label>List Of FY</mat-label>
@@ -40,7 +67,7 @@
                             </mat-select>
                             </mat-form-field>
               </div>
-              <div class="col-12 col-sm-12 col-md-4 col-lg-3">
+              <div class="col-12 col-sm-12 col-md-4 col-lg-2">
                  <mat-form-field appearance="outline" class="w-100">
                  <mat-label>List Of Months</mat-label>
                                 <mat-select [(ngModel)]="selectedMonthName" (selectionChange)="getSelectedMonth($any($event).value)">
@@ -61,7 +88,7 @@
             <!--  id=view-physical-table  -->
             <div class="table-container">
               <table  class="table table-bordered table-striped nowrap w-100 fsize-10">
-                <thead class="bg-lime-green text-white">
+                <thead class="bg-lime-green">
                   <tr>
                     <th class="text-center sticky-col-1" rowspan="4" colspan="1" >Actions </th>
                     <th   class="text-center sticky-col-2" rowspan="4">Intervention</th>
@@ -120,9 +147,15 @@
                   <tr  *ngFor="let row of getTableData ; let i = index" >
                          <ng-container *ngIf="!isAddingRow">
                       <td class="text-center sticky-col-1">
-                        <button class="btn btn-default text-lime-green btn-sm" (click)="editRow()" aria-label="Edit Row">
+                         <div class="d-flex justify-content-center align-items-center gap-2">
+                           <button class="btn btn-default text-lime-green btn-sm" (click)="editRow(row)" aria-label="Edit Row">
                           <i class="bi bi-pencil-square fw-bold"></i>
                         </button>
+                         <button class="btn btn-default text-lime-green btn-sm" [ngClass]="{'disabled':checkValidation(row)}" (click)="confirmationForPush(row)" aria-label="Push to MoMSME" title="Push to MoMSME">
+                         <i class="bi bi-send" alt="Push to MoMSME"></i>
+                        </button>
+                         </div>
+                       
                       </td>
                      </ng-container>
                      <ng-container *ngIf="isAddingRow">
@@ -143,11 +176,11 @@
                     
                       <td class="text-center">{{ row?.physicalTarget ?? 0 }}</td>
                       <td class="text-center">{{ row?.physicalAchievement ?? 0 }}</td>
-                      <td class="text-center">{{ row?.financialTarget ?? 0 }}</td>
-                      <td class="text-center">{{ row?.financialAchievement ?? 0 }}</td>
+                      <td class="text-center">{{ (row?.financialTarget ?? 0)  | commaSeperationIndia }}</td>
+                      <td class="text-center">{{ (row?.financialAchievement ?? 0)   | commaSeperationIndia }}</td>
                       <ng-container *ngIf="!isAddingRow">
                         <td class="text-center">{{ row?.currentPhysicalAchievement ?? 0 }}</td>
-                        <td class="text-center">{{ row?.currentFinancialAchievement ?? 0 }}</td>
+                        <td class="text-center">{{ (row?.currentFinancialAchievement ?? 0)   | commaSeperationIndia }}</td>
                       </ng-container>
                       <ng-container *ngIf="isAddingRow">
                         <td class="text-center"><input class="form-control form-control-sm" style="width: fit-content;" type="number" [(ngModel)]="newRow.currentPhysicalAchievement"></td>
@@ -174,7 +207,7 @@
                       <td class="text-center"><input class="form-control form-control-sm" type="number" style="width: fit-content;" [(ngModel)]="newRow.currentMonthMoMSMEBenefitedDto.sc"></td>
                       <td class="text-center"><input class="form-control form-control-sm" type="number" style="width: fit-content;" [(ngModel)]="newRow.currentMonthMoMSMEBenefitedDto.obc"></td>
                       </ng-container>
-                      <td>  <button class="btn btn-outline-secondary btn-sm"(click)="viewRow(row)" data-bs-toggle="modal" data-bs-target="#viewRowModal"title="View"> <i class="bi bi-eye"></i></button></td>
+                      <td>  <button class="btn btn-lime-green btn-sm"(click)="viewRow(row)" data-bs-toggle="modal" data-bs-target="#viewRowModal"title="View"> <i class="bi bi-eye"></i></button></td>
                     
                   </tr>
                     <!-- <tr *ngIf="!errorMessage">
@@ -267,7 +300,7 @@
       </div>
       <div class="modal-body">
         <table class="table table-bordered">
-            <thead class="bg-lime-green text-white">
+            <thead class="bg-lime-green">
                 <tr>
                     <th colspan="4">Targets v/s Achievements {{selectedFinancialYear}}</th>
                     <th colspan="5">MSME's Benifitted</th>
@@ -292,8 +325,8 @@
                 <tr *ngFor="let data of viewRowData ; let i = index" >
                   <td>{{data?.cumulativeMoMSMEBenefitedDto?.physicalTarget}}</td>
                   <td>{{data?.cumulativeMoMSMEBenefitedDto?.physicalAchievement}}</td>
-                  <td>{{data?.cumulativeMoMSMEBenefitedDto?.financialTarget}}</td>
-                  <td>{{data?.cumulativeMoMSMEBenefitedDto?.financialAchievement}}</td>
+                  <td>{{data?.cumulativeMoMSMEBenefitedDto?.financialTarget   | commaSeperationIndia}}</td>
+                  <td>{{data?.cumulativeMoMSMEBenefitedDto?.financialAchievement   | commaSeperationIndia}}</td>
                   <td>{{data?.cumulativeMoMSMEBenefitedDto?.total}}</td>
                   <td>{{data?.cumulativeMoMSMEBenefitedDto?.women}}</td>
                   <td>{{data?.cumulativeMoMSMEBenefitedDto?.sc}}</td>
@@ -303,6 +336,25 @@
                 </tr>
             </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="exampleModalDeleteProgram" tabindex="-1" role="dialog"
+  aria-labelledby="exampleModalDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalDeleteLabel">Push To MOMSE</h5>
+        <button type="button" class="btn-close" (click)="closeModalDelete()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to Push To MOMSE?.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModalDelete()">No</button>
+        <button type="button" class="btn btn-lime-green"
+          (click)="pushtoMomse(pushedDataOfMomse)">Yes</button>
       </div>
     </div>
   </div>

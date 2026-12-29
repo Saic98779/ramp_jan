@@ -27,7 +27,7 @@ export class ViewCompletedComponent implements OnInit {
     
       ngOnInit(): void {
         this.loginsessionDetails = JSON.parse(sessionStorage.getItem('user') || '{}');  
-        if(this.loginsessionDetails.userRole == 'ADMIN') {
+        if(this.loginsessionDetails.userRole == 'ADMIN' || this.loginsessionDetails.userRole == 'SPIU') {
           this.getAgenciesList()
         }
         else{
@@ -77,7 +77,7 @@ export class ViewCompletedComponent implements OnInit {
         
       }
       getProgramsByAgency() {
-        this._commonService.getDataByUrl(`${APIS.programCreation.getProgramsListByAgency+'/'+ this.agencyId}`).subscribe({
+        this._commonService.getDataByUrl(`${APIS.programCreation.getProgramsListByAgency+'/'+this.agencyId}`).subscribe({
           next: (res: any) => {
             this.agencyProgramList = res?.data
             this.agencyProgramListFiltered=this.agencyProgramList

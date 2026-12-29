@@ -36,7 +36,7 @@ export class FinanceExpenditureComponent implements OnInit {
     
     this.activeTab = 'nav-five';
     this.loginsessionDetails = JSON.parse(sessionStorage.getItem('user') || '{}');  
-    if(this.loginsessionDetails.userRole == 'ADMIN') {
+    if(this.loginsessionDetails.userRole == 'ADMIN' || this.loginsessionDetails.userRole == 'FINANCE') {
       this.getAgenciesList()
     }
     else{
@@ -497,7 +497,7 @@ getAgenciesList() {
     return this.RemarkForm.controls;
   }
   formDetailsRemark() {
-    if(this.loginsessionDetails?.userRole == 'ADMIN'){
+    if(this.loginsessionDetails?.userRole == 'ADMIN' || this.loginsessionDetails?.userRole == 'FINANCE'){
        this.RemarkForm = new FormGroup({
       spiuComments: new FormControl("", [Validators.required]),
       agencyComments: new FormControl("", ),
@@ -517,7 +517,7 @@ getAgenciesList() {
     }
    
   }
-  imageUrlDownloadPath = `https://metaverseedu.in/`;
+  imageUrlDownloadPath = `https://ramp-tg.metaversedu.in/`;
   imagePreviewUrl: any
    type:any=''
     showImagePreview(url: any, value: string,type:any) {
@@ -555,14 +555,14 @@ openRemarks(item:any){
       let payload:any
       let url:any
       if(this.expenditureType=='PRE' || this.expenditureType=='POST'){
-        if(this.loginsessionDetails?.userRole != 'ADMIN'){
+        if(this.loginsessionDetails?.userRole != 'ADMIN' && this.loginsessionDetails?.userRole != 'FINANCE'){
            url=APIS.programExpenditure.saveRemarks
         }
         else{
           url=APIS.programExpenditure.saveRemarks+'?status='+this.fRemark['status'].value
         }
         
-        if(this.loginsessionDetails?.userRole == 'ADMIN'){
+        if(this.loginsessionDetails?.userRole == 'ADMIN' || this.loginsessionDetails?.userRole == 'FINANCE'){
             payload={
             "userId": this.loginsessionDetails?.userId,
             "spiuComments": this.fRemark['spiuComments'].value,
@@ -580,14 +580,14 @@ openRemarks(item:any){
       }
     }
       else{
-        if(this.loginsessionDetails?.userRole != 'ADMIN'){
+        if(this.loginsessionDetails?.userRole != 'ADMIN' && this.loginsessionDetails?.userRole != 'FINANCE'){
            url=APIS.programExpenditure.saveRemarksBulk
         }
         else{
             url=APIS.programExpenditure.saveRemarksBulk+'?status='+this.fRemark['status'].value
         }
       
-          if(this.loginsessionDetails?.userRole == 'ADMIN'){
+          if(this.loginsessionDetails?.userRole == 'ADMIN' || this.loginsessionDetails?.userRole == 'FINANCE'){
             payload={
             "userId": this.loginsessionDetails?.userId,
             "spiuComments": this.fRemark['spiuComments'].value,
@@ -624,7 +624,7 @@ openRemarks(item:any){
 
             }
   downloadPDF(url:any){
-    let linkUrl = 'https://metaverseedu.in/'+url
+    let linkUrl = 'https://ramp-tg.metaversedu.in/'+url
     const link = document.createElement("a");
     link.setAttribute("download", linkUrl);
     link.setAttribute("target", "_blank");
@@ -634,7 +634,7 @@ openRemarks(item:any){
     link.remove();
   }
   downloadImage(url:any) {
-  const imageUrl = 'https://metaverseedu.in/'+url;
+  const imageUrl = 'https://ramp-tg.metaversedu.in/'+url;
 
   // const fileName = 'ProgramScreenshot.png'; // Optional: rename the file
 
@@ -811,6 +811,8 @@ openRemarks(item:any){
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
        this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0), Validators.max(5000)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
 
     }
     else if(val=='BANK_TRANSFER'){
@@ -832,6 +834,8 @@ openRemarks(item:any){
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
        this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
     }
     else if(val=='UPI'){
       this.PrePostExpenditureForm.get('bankName')?.setValidators(null);
@@ -852,6 +856,8 @@ openRemarks(item:any){
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
        this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
     }
       else if(val=='CHEQUE'){
       this.PrePostExpenditureForm.get('bankName')?.setValidators(null);
@@ -872,6 +878,8 @@ openRemarks(item:any){
       this.PrePostExpenditureForm.get('ifscCode')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkNo')?.updateValueAndValidity();
       this.PrePostExpenditureForm.get('checkDate')?.updateValueAndValidity();
+      this.PrePostExpenditureForm.get('cost')?.setValidators([Validators.required, Validators.min(0)]);
+      this.PrePostExpenditureForm.get('cost')?.updateValueAndValidity();
     }
   }
   formDetailsBulk() {
@@ -917,7 +925,7 @@ openRemarks(item:any){
   getHeadOfExpenseId(val:any){
     this.GetItemsData=[]
     if(val){
-      this._commonService.getDataByUrl(APIS.programExpenditure.getItemByExpenses+'='+val,)?.subscribe({
+      this._commonService.getDataByUrl(APIS.programExpenditure.getItemByExpenses+'='+val+'&agencyId='+this.agencyId,)?.subscribe({
         next: (data: any) => {
          if(data){
            this.GetItemsData = data;
@@ -938,6 +946,8 @@ openRemarks(item:any){
          if(data){
            this.getBulkByItem = data;
            this.BulkExpenditureForm.patchValue({"purchasedQuantity": this.getBulkByItem?.purchasedQuantity,"unitCost": this.getBulkByItem?.unitCost,"purchaseDate":this.convertToISOFormat(this.getBulkByItem?.purchaseDate),"consumedQuantityFromBulk": this.getBulkByItem?.consumedQuantity,"bulkExpenditureId": this.getBulkByItem?.bulkExpenditureId,"availableQuantity": this.getBulkByItem?.availableQuantity})
+           // unit cost just changed with the item - the old allocated cost is stale
+           this.calcCostAllocated(this.fBulk['consumedQuantity'].value)
          }
         },
         error: (err: any) => {
@@ -947,7 +957,14 @@ openRemarks(item:any){
     }
   }
   calcCostAllocated(Val:any){
-    this.fBulk['allocatedCost'].setValue(Val*this.fBulk['unitCost'].value)
+    const qty = Number(Val);
+    const unitCost = Number(this.fBulk['unitCost'].value);
+    if (!qty || !unitCost || isNaN(qty) || isNaN(unitCost)) {
+      this.fBulk['allocatedCost'].setValue('');
+      return;
+    }
+    // round to paise, the raw product carries float noise (e.g. 338.4912959 * 3)
+    this.fBulk['allocatedCost'].setValue(Number((qty * unitCost).toFixed(2)));
   }
   
   isEdit:any=false
@@ -957,7 +974,14 @@ openRemarks(item:any){
     this.Expenditureid=''
     this.fileErrors='';  
      this.editUploadUrl=''
+     setTimeout(() => {
+       const fileInput = document.getElementById('files') as HTMLInputElement;
+       if (fileInput) {
+         fileInput.value = '';
+       }
+     }, 100);
    if(type=='add'){
+    this.uploadedFiles=null
     this.isEdit=false
     if(this.programCreationMain.value.activityId && this.programCreationMain.value.subActivityId && this.programCreationMain.value.programId){
       this.PrePostExpenditureForm.reset()
@@ -981,13 +1005,13 @@ openRemarks(item:any){
     }
    }
    else{
+     this.uploadedFiles=item?.uploadBillUrl
      this.editUploadUrl=item?.uploadBillUrl;
     if(item?.expenditureType=='PRE' || item?.expenditureType=='POST'){
       this.Expenditureid=item?.programExpenditureId
       this.isEdit=true
       console.log(item)
       this.PrePostExpenditureForm.reset()
-      item['uploadBillUrl']=''
       this.modeOfPayment(item?.modeOfPayment)
       this.programCreationMain.patchValue({...item})
       this.PrePostExpenditureForm.patchValue({...item,headOfExpenseId:this.getExpenseIdByName(item?.headOfExpense),billDate:this.convertToISOFormat(item?.billDate),checkDate:this.convertToISOFormat(item?.checkDate)})
@@ -1048,7 +1072,7 @@ openRemarks(item:any){
     return allowedExtensions.includes(fileExtension || '');
   }
   fileErrors:any=''
-  uploadedFiles: any = [];
+  uploadedFiles: any;
   onFileChange(event: any) {
     this.fileErrors=''
     // const file = event.target.files[0];
@@ -1057,7 +1081,7 @@ openRemarks(item:any){
     //   this.sessionForm.patchValue({ uploaFiles: file });
     // }
     const input = event.target as HTMLInputElement;
-    const maxSize = 500 * 1024; // 50KB
+    const maxSize = 1 * 1024 * 1024; // 1MB
     let urlsList: any = [];
 
     if (input.files) {
@@ -1072,7 +1096,7 @@ openRemarks(item:any){
         // this.toastrService.error('Invalid file type selected. Only images, and pdf files are allowed.', 'File Upload Error');
       }
       else if (fileSize > maxSize) {
-        this.fileErrors = `File size exceeds the maximum limit of 500KB.`;
+        this.fileErrors = `File size exceeds the maximum limit of 1MB.`;
         return;
     }
       for (let i = 0; i < validFiles.length; i++) {
@@ -1084,9 +1108,14 @@ openRemarks(item:any){
       //this.sessionForm.get('uploaFiles')?.setValue(validFiles);
       // Save valid files separately
       this.uploadedFiles = validFiles;
+      console.log(this.uploadedFiles)
       // this.sessionForm.patchValue({ videoUrls: urlsList });
     }
   }
+  removeFile(): void {
+     this.uploadedFiles=null   
+   }
+   
   //save pre and post expenditure 
   ExpenditureSubmit(){
    this.PrePostExpenditureForm.value.checkDate=this.PrePostExpenditureForm.value.checkDate?moment(this.PrePostExpenditureForm.value.checkDate).format('DD-MM-YYYY'):null;
@@ -1100,7 +1129,7 @@ openRemarks(item:any){
     const formData = new FormData();
      
        formData.append("request", JSON.stringify(payload));
-      if (this.PrePostExpenditureForm.value.uploadBillUrl) {
+      if ( this.uploadedFiles[0]) {
         formData.append("files", this.uploadedFiles[0]);
         }
         if(this.isEdit){
@@ -1313,17 +1342,21 @@ openRemarks(item:any){
     UpdateExpenditure(item:any){
 
     }
-
+    checkExpenditure(data: any): boolean {
+      // Returns true if all records in data have status 'Approved'
+      if (!Array.isArray(data)) return false;
+      return data.every((item: any) => item.status === 'APPROVED' || item.status === 'Approved' );
+    }
     sessionSubmissionFinal() {
               let data = {}
-              this._commonService.add(`${APIS.programCreation.updateSessionByStatus}${this.programCreationMain.value.programId}?status=Program Expenditure Updated`, data).subscribe({
+              this._commonService.add(`${APIS.programCreation.updateSessionByStatus}${this.programCreationMain.value.programId?this.programCreationMain.value.programId:this.programIds}?status=Program Expenditure Approved`, data).subscribe({
                 next: (data: any) => {
                   console.log('Response from API:', data);
                   this.toastrService.success('Program Expenditure Details Submitted Successfully', "");
                   this.closeConfirmSession();
                   this.getExpenditureDataBoth = ''
                   this.programCreationMain.reset()
-                  this.onAgencyChange()
+                  this.getProgramsByAgencyAdmin(this.agencyId)
                 },
                 error: (err: any) => {
                   this.closeConfirmSession();        

@@ -52,7 +52,7 @@
 
 
 .table-container {
-  max-height: 350px; 
+  max-height: 500px; 
   overflow: auto; /* Enables both vertical and horizontal scrolling */
   border: 1px solid #dee2e6;
 }
@@ -64,7 +64,7 @@
 
 .table-container thead th {
   position: sticky;
-  background-color: #8dc63f; /* Match .bg-lime-green */
+  background-color: #f8bc81; /* Match .bg-lime-green */
   z-index: 2;
 }
 
@@ -129,7 +129,7 @@
 
 .table-container thead th {
   position: sticky;
-  background-color: #8dc63f; /* Match .bg-lime-green */
+  background-color: #f8bc81; /* Match .bg-lime-green */
   z-index: 2;
 }
 
@@ -153,7 +153,7 @@
 /* Make sure thead cells have borders */
 .table-container thead th {
   position: sticky;
-  background-color: #07c540; /* Match .bg-lime-green */
+  /* background-color: #07c540;  */
   z-index: 2;
   /* Add border to all sides */
   border: 1px solid #dee2e6 !important;

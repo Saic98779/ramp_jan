@@ -133,7 +133,7 @@ export class ProgramCreationComponent implements OnInit, AfterViewInit {
     this.programCreationMain = new FormGroup({
       activityId: new FormControl("", [Validators.required]),
       subActivityId: new FormControl("", [Validators.required]),
-      programType: new FormControl("", [Validators.required]),
+      // programType: new FormControl("", [Validators.required]),
       //programDetails: new FormControl("", [Validators.required]),new FormControl("",[Validators.pattern(/^[^\s].*/)]),
       programTitle: new FormControl("", [Validators.required, Validators.pattern(/^[^\s].*/)]),
       startDate: new FormControl("", [Validators.required]),
@@ -144,7 +144,7 @@ export class ProgramCreationComponent implements OnInit, AfterViewInit {
       spocName: new FormControl("", [Validators.required,Validators.pattern(/^[A-Za-z][A-Za-z .]*$/)]), //Validators.required
       spocContactNo: new FormControl("", [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]),
       programLocation: new FormControl("", [Validators.required]),
-      kpi: new FormControl("", [Validators.required]),
+      // kpi: new FormControl("", [Validators.required]),
     }, { validators: this.validateDates as ValidatorFn });
     // Mark all controls as touched to show validation errors immediately
     //Object.values(this.programCreationMain.controls).forEach(control => control.markAsTouched());
@@ -237,9 +237,15 @@ export class ProgramCreationComponent implements OnInit, AfterViewInit {
     maindata['agencyId'] = Number(this.agencyId)
     maindata['activityId'] = Number(this.programCreationMain.value?.activityId)
     maindata['subActivityId'] = Number(this.programCreationMain.value?.subActivityId)
+    maindata['userId'] = JSON.parse(sessionStorage.getItem('user') || '{}').userId
     this.loading = true;
     if(this.programId) {
       maindata['programId'] = Number(this.programId)
+      console.log(this.ProgramupdatingData,'ProgramupdatingData',maindata);
+      if(this.ProgramupdatingData.status){
+         maindata['status'] = this.ProgramupdatingData.status;
+      }
+      
       this._commonService.add(APIS.programCreation.updateProgram, maindata).subscribe({
         next: (data) => {      
           this.loading = false;    
@@ -371,15 +377,17 @@ export class ProgramCreationComponent implements OnInit, AfterViewInit {
     return `${year}-${month}-${day}`; // Convert to yyyy-MM-dd format
   }
   isedit:boolean = false
+  ProgramupdatingData:any
   getProgramDetailsById(programId: string) {
     this.isedit=true
     this._commonService.getById(APIS.programCreation.getSingleProgramsList, programId).subscribe({
       next: (data: any) => {
         const program = data.data;
+        this.ProgramupdatingData = data.data;
         this.programCreationMain.patchValue({
           activityId: program.activityId,
           subActivityId: program.subActivityId,
-          programType: program.programType,
+          // programType: program.programType,
           //programDetails: program.programDetails,
           programTitle: program.programTitle,
           startDate: this.convertToISOFormat(program.startDate),
@@ -389,7 +397,7 @@ export class ProgramCreationComponent implements OnInit, AfterViewInit {
           spocName: program.spocName,
           spocContactNo: program.spocContactNo,
           programLocation: program.programLocation,
-          kpi: program.kpi,
+          // kpi: program.kpi,
         });
 
         if (this.programCreationMain.invalid) {

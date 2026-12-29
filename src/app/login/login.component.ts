@@ -17,7 +17,8 @@ export class LoginComponent implements OnInit {
         private formBuilder: FormBuilder,
         private route: ActivatedRoute,
         private router: Router,
-        private authenticationService: AuthenticationService
+        private authenticationService: AuthenticationService,
+        
     ) {
         // redirect to home if already logged in
         if (this.authenticationService.userValue) {
@@ -26,18 +27,19 @@ export class LoginComponent implements OnInit {
     }
 
     ngOnInit() {
+       
         this.loginForm = this.formBuilder.group({
-            username: ['', Validators.required],
+            username: ['', [Validators.required, Validators.email]],
             password: ['', Validators.required]
         });
     }
-
+  
     // convenience getter for easy access to form fields
     get f() { return this.loginForm.controls; }
 
     onSubmit() {
         this.submitted = true;
-
+        
         // stop here if form is invalid
         if (this.loginForm.invalid) {
             return;
@@ -51,13 +53,17 @@ export class LoginComponent implements OnInit {
                     //this.router.navigateByUrl('/program-creation');
                     this.loading = false;
                             sessionStorage.setItem('user', JSON.stringify(res.data));
-                            if(res?.data.userRole === Role.Admin){
+                            if(res?.data.userRole === Role.Admin || res?.data.userRole === Role.SPIU){
                                 if(res?.data?.userId=='districts@gmail.com'){
                                 this.router.navigateByUrl('/ViewPrograms-district-wise'); 
                                 }
                                 else{
                                     this.router.navigateByUrl('/veiw-program');
                                 }     
+                        }
+                         else if(res?.data.userRole === Role.DATA_ENTRY || res?.data.userRole == Role.SERP || res?.data.userRole == Role.MEPMA
+                        ) {
+                            this.router.navigateByUrl('/veiw-program-creation');
                         }
                         else if(res?.data.userRole === Role.AGENCY_MANAGER
                             || res?.data.userRole === Role.AGENCY_EXECUTOR
@@ -68,12 +74,26 @@ export class LoginComponent implements OnInit {
                         ) {
                             this.router.navigateByUrl('/participant-details');
                         }
+                         else if(res?.data.userRole === Role.DEVELOPER) {
+                            //   if(res.data.userId=='sample@gmail.com'){
+                            //     this.router.navigateByUrl('/sample-screen-ui');
+                            //     return;
+                            // }
+                            this.router.navigateByUrl('/help-support');
+                        }
+                          else if(res?.data.userRole === Role.DIC) {
+                            this.router.navigateByUrl('/veiw-program-dic');
+                        }
+                        else if(res?.data.userRole === Role.FINANCE) {
+                            this.router.navigateByUrl('/expenditure-verification');
+                        }
                         else{
                             this.router.navigateByUrl('/global-dashboard');
                         }
                 },
                 error: error => {
-                    this.error = 'Server Error. Please try again later.';
+                    console.log('error:', error);
+                    this.error = error;
                     this.loading = false;
                 }
             });

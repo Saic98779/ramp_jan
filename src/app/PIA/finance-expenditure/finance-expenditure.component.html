@@ -4,9 +4,9 @@
             <div class="card-header bg-transparent">
                 <div class="row align-items-center mb-3">
                     <div class="col-12 col-sm-6 col-md-6 col-lg-6">
-                        <h6 class="fw-600 mb-2 mb-sm-0">Expenditure Verification</h6>
+                        <h6 class="fw-600 mb-2 mb-sm-0">Training Expenditure <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">Verification</ng-container></h6>
                     </div>
-                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
+                    <ng-container *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">
                         <div class="col-12 col-sm-3 col-md-3 col-lg-3">
                             <!-- <label for="Agencies" style="font-weight: 600;">List Of Agencies</label>
                             <select class="form-select" [(ngModel)]="agencyId" (change)="getProgramsByAgencyAdmin($any($event.target).value)">     -->
@@ -44,7 +44,7 @@
                             </mat-form-field>
                         </div>
                     </ng-container>   
-                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN'">
+                    <ng-container *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'FINANCE'">
                         <div class="col-12 col-sm-3 col-md-3 col-lg-3">
                             <!-- <label for="Agencies" style="font-weight: 600;">List Of Programs</label>
                             <select class="form-select" [(ngModel)]="programIds" (change)="dropdownProgramsList($event,'table')"> -->
@@ -70,10 +70,10 @@
             <div class="card-body">
                  <div class="table-container">
                             <table  class="table table-bordered nowrap w-100">
-                                <thead class="bg-lime-green text-white">
+                                <thead class="bg-lime-green">
                                     <tr>
                                        
-                                        <th>Edit</th>
+                                        <th *ngIf="loginsessionDetails.agencyId">Edit</th>
                                         <th>S.No</th>
                                         <th>Type Of Expenditure</th>
                                         <th>Head of Expense</th>
@@ -81,14 +81,15 @@
                                         <th>Bill No.</th>
                                         <th>Bill Date</th>
                                         <th>Payee Name</th>
-                                        <th>Bank</th>
-                                        <th>IFSC Code</th>
+                                        <!-- <th>Bank</th>
+                                        <th>IFSC Code</th> -->
                                         <th>Mode of Payment</th>
                                         <th>Status</th>
+                                        <th>Purpose</th>
                                         <th>Upload Bill/Invoice</th>
                                          <th>SPIU Comment</th>
                                         <th>Agency Response</th>
-                                         <th class="text-center">Add {{this.loginsessionDetails?.userRole == 'ADMIN'?'SPIU Comment':'Agency Response'}}</th>
+                                         <th class="text-center">Add {{this.loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'?'SPIU Comment':'Agency Response'}}</th>
                                       
                                       
                                     </tr>
@@ -96,20 +97,21 @@
                                 <tbody *ngIf="getExpenditureDataBoth?.length">
                                     <tr  *ngFor="let item of getExpenditureDataBoth; let i=index">
                                          
-                                     <td class="text-center">
-                                        <button type="button" class="btn btn-default text-lime-green btn-sm" [ngClass]="{'disabled':item?.status=='APPROVED'}"  (click)="OpenModal('edit',item)"><span class="bi bi-pencil"></span></button>
+                                     <td *ngIf="loginsessionDetails.agencyId" class="text-center">
+                                        <button type="button"  [ngClass]="{'disabled':item?.status=='APPROVED'}" class="btn btn-default text-lime-green btn-sm" [ngClass]="{'disabled':item?.status=='APPROVED'}"  (click)="OpenModal('edit',item)"><span class="bi bi-pencil"></span></button>
                                     </td>
                                         <td class="text-start">{{i+1}}</td>
                                         <td>{{item?.expenditureType}}</td>
                                         <td>{{item?.headOfExpense}}</td>
-                                        <td>{{(item?.cost?item?.cost:item?.allocatedCost) | number:'1.0-1'}}</td>
+                                        <td>{{(item?.cost?item?.cost:item?.allocatedCost) | commaSeperationIndia}}</td>
                                         <td>{{item?.billNo}}</td>
                                         <td>{{item?.billDate}}</td>
                                         <td>{{item?.payeeName}}</td>
-                                        <td>{{item?.bankName}}</td>
-                                        <td>{{item?.ifscCode}}</td>
+                                        <!-- <td>{{item?.bankName}}</td>
+                                        <td>{{item?.ifscCode}}</td> -->
                                         <td>{{item?.modeOfPayment}}</td>
                                         <td>{{item?.status}}</td>
+                                        <td>{{item?.purpose}}</td>
                                            <td *ngIf="item?.uploadBillUrl?.split('.')[1]!='pdf'">
                                                  <ng-container *ngIf="item?.uploadBillUrl?.split('public_html/')?.[1]">
                                                        <a (click)="showImagePreview(imageUrlDownloadPath,item?.uploadBillUrl?.split('public_html/')?.[1],'img')" rel="noopener noreferrer">
@@ -125,6 +127,7 @@
                                                <a (click)="showImagePreview(imageUrlDownloadPath,item?.uploadBillUrl?.split('public_html/')?.[1],'pdf')"> <i class="fas fa-file-pdf"></i></a>
                                             </ng-container>
                                          </td>
+                                       
                                            <td *ngIf="item?.spiuComments?.length>1">
                                                 <i class="bx docu-hv-text" style="position: relative;">
                                                     {{item?.spiuComments[0]}}..
@@ -148,7 +151,7 @@
                                                 {{item?.agencyComments?.[0]}}                        
                                             </td>
                                               <td class="text-center">
-                                        <button type="button"  class="btn btn-default text-lime-green btn-sm"  (click)="openRemarks(item)"><span class="bi bi-pencil"></span></button>
+                                        <button type="button" [ngClass]="{'disabled':item?.status=='APPROVED'}" class="btn btn-default text-lime-green btn-sm"  (click)="openRemarks(item)"><span class="bi bi-pencil"></span></button>
                                     </td>
                                         <!-- <td>{{item?.remarksOrResponse}}</td> -->
                                         <!-- <td>{{item?.purpose}}</td> -->
@@ -158,12 +161,16 @@
                                 </tbody>
                                 <tbody *ngIf="getExpenditureDataBoth?.length">
                                     <tr>
-                                        <td></td>
+                                        <td *ngIf="loginsessionDetails.agencyId"></td>
                                         <td></td>
                                         <td></td>
                                        
                                         <td>Total</td>
-                                        <td>{{TotalAmount | number:'1.0-1'}}</td>
+                                        <td>{{TotalAmount | commaSeperationIndia}}</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -181,7 +188,11 @@
                                 </tbody>
                               
                             </table>
+          
                         </div>
+            </div>
+              <div class="mb-3 me-3">
+                <button type="button"  style='margin-left: 20px;' [ngClass]="{'disabled':getExpenditureDataBoth?.length==0 || !checkExpenditure(getExpenditureDataBoth)}" class="btn btn-secondary me-2" data-bs-toggle="modal" data-bs-target="#exampleModalDeleteConfirm">Program Expenditure Verfied</button>
             </div>
             
         </div>
@@ -194,13 +205,13 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="addRemarkslabel">Add {{loginsessionDetails?.userRole == 'ADMIN'?'Remarks':'Response'}}</h5>
+                <h5 class="modal-title" id="addRemarkslabel">Add {{loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'?'Remarks':'Response'}}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
             </div>
             <div class="modal-body">
                <form [formGroup]="RemarkForm">
                     <div class="row">
-                          <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
+                          <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">
                             
                             <div class="form-floating mb-3">
                                <select class="form-select" formControlName="status"  name="status" id="status" >
@@ -214,16 +225,16 @@
                             style="color: red;">Status is required</div>
                             
                         </div>
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole == 'ADMIN'">
-                            <div class="form-floating mb-3">
-                                <input type="text" class="form-control" formControlName="spiuComments"  name="spiuComments" id="consumed" >
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12"  *ngIf="loginsessionDetails?.userRole == 'ADMIN' || loginsessionDetails?.userRole == 'FINANCE'">
+                            <div class="form-floating mb-3" *ngIf="fRemark['status'].value !== 'APPROVED'">
+                                <input type="text" class="form-control" formControlName="spiuComments" name="spiuComments" id="consumed">
                                 <label for="consumed">SPIU Comments</label>
                             </div>
                             <div *ngIf="fRemark['spiuComments'].touched && !fRemark['spiuComments'].valid"  class="error"
                             style="color: red;">SPIU Comments is required</div>
                             
                         </div>
-                         <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole != 'ADMIN'">
+                         <div class="col-12 col-sm-12 col-md-12 col-lg-12" *ngIf="loginsessionDetails?.userRole != 'ADMIN' && loginsessionDetails?.userRole != 'FINANCE'">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" formControlName="agencyComments"  name="agencyComments" id="consumed" >
                                 <label for="consumed">Agency Response</label>
@@ -247,7 +258,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">File Preview</h6>
+                <h6 class="modal-title" id="addResourceLabel">File Preview</h6>
                 
                 <a href="{{imagePreviewUrl}}" style="margin-left: 491px;" target="_blank" class="btn btn-secondary" *ngIf="imagePreviewUrl">Download</a>
                 
@@ -276,7 +287,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">{{isEdit?'Edit':'Add'}} {{this.expenditureType=='PRE'?'Pre':'Post'}} Event Expenditure</h6>
+                <h6 class="modal-title" id="addResourceLabel">{{isEdit?'Edit':'Add'}} {{this.expenditureType=='PRE'?'Pre':'Post'}} Event Expenditure</h6>
                 <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -393,18 +404,36 @@
                             </div>
                            
                         </div>
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                    <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                        <div class="form-floating mb-3">
+                            <input type="file" id="files" class="form-control" [disabled]="uploadedFiles"
+                            (change)="onFileChange($event)">
+                            <label for="uploadBill" for="files">Upload Bill Invoice</label>
+                        </div>
+
+                        <div *ngIf=" uploadedFiles" class="mt-2">
+                            <div class="d-flex align-items-center mb-1">
+                            <span
+                                class="me-2">{{  this.uploadedFiles[0].name?uploadedFiles[0]?.name:uploadedFiles?.split('/').pop() }}</span>
+                            <!-- -->
+                            <button type="button" (click)="removeFile()" class="btn btn-sm btn-lime-green">
+                                <span class="bi bi-trash"></span>
+                            </button>
+                            </div>
+                        </div>
+                        </div>
+                        <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                             <div class="form-floating mb-3">
                                 <input type="file" class="form-control" id="upload" placeholder="upload file" (change)="onFileChange($event)" formControlName="uploadBillUrl"  name="uploadBillUrl">
                                 <label for="upload">upload bill/invoice</label>
                             </div>
                             <div *ngIf="fileErrors" class="error">{{fileErrors}}</div>
-                        </div>
+                        </div> -->
                     </div>
                 </form>
                 <div style="float: left;" class="text-danger mb-2">
                     <strong>Note:</strong> Please upload files in .jpg, .jpeg, ,.png or .pdf format only.
-                    <br> Maximum file size: 500kb
+                    <br> Maximum file size: 1MB
                 </div>
                 <div class="text-end mt-3" >
                     <button type="button" class="btn btn-lime-green" data-bs-dismiss="modal" [ngClass]="{'disabled': PrePostExpenditureForm.invalid || fileErrors}" (click)="ExpenditureSubmit()">{{isEdit?'Update':'Add'}} Expenditure</button>
@@ -420,7 +449,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h6 class="modal-title text-white" id="addResourceLabel">Bulk Expenditure</h6>
+                <h6 class="modal-title" id="addResourceLabel">Bulk Expenditure</h6>
                 <button type="button" class="btn-close me-1" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -502,7 +531,7 @@
                             </div>
                             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
                                 <div class="form-floating mb-3">
-                                    <input type="text" readonly class="form-control" formControlName="unitCost"   name="unitCost"  id="bill" placeholder="bill">
+                                    <input type="text" readonly class="form-control" [value]="(fBulk['unitCost'].value | number:'1.2-2') || ''"   name="unitCost"  id="bill" placeholder="bill">
                                     <label for="bill">Unit Price</label>
                                 </div>
                                 <div *ngIf="fPre['cost'].errors?.['pattern']" class="error">
@@ -560,3 +589,22 @@
     </div>
 </div>
 <!-- end:: bulk expenditure modal -->
+
+<div class="modal fade" id="exampleModalDeleteConfirm" tabindex="-1" role="dialog" aria-labelledby="exampleModalDeleteConfirmLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalDeleteConfirmLabel">Program Expenditure Verification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to submit all the verified expenditures for the current program? You will not be able to add or modify any Expenditure after submission.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-lime-green" (click)="sessionSubmissionFinal()">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
